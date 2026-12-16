@@ -30,3 +30,4 @@ import PrnCore.Mathematics.Expression
 import PrnCore.Mathematics.Rewrite
 import PrnCore.Mathematics.Domain
 import PrnCore.Mathematics.Interval
+import PrnCore.Mathematics.Numerical

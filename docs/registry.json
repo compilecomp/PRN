@@ -710,6 +710,270 @@
       "name": "run_experiment",
       "path": "experiments/exp02_math_core.py",
       "summary": "Runs the four design.md section 60 regression problems in order, prints the per-problem artifact lines, and returns the total failure count that drives the experiment's non-zero exit."
+    },
+    {
+      "id": "CS-128",
+      "name": "reference_chain_marginal",
+      "path": "benchmarks/math_category_applied.py",
+      "summary": "The independent referee for the marginal derivation: the four-term expansion of P(C=1) multiplied out directly with Fraction arithmetic, never through the expression AST the core uses."
+    },
+    {
+      "id": "CS-129",
+      "name": "reference_is_prime",
+      "path": "benchmarks/math_category_discrete.py",
+      "summary": "The independent referee for primality: a plain trial-division loop written inside the benchmark so it shares no code with the discrete module it judges."
+    },
+    {
+      "id": "CS-130",
+      "name": "_gradient_step",
+      "path": "prn_core/control/learned.py",
+      "summary": "One training step: computes the loss gradient and nudges every parameter downhill by the fixed learning rate."
+    },
+    {
+      "id": "CS-131",
+      "name": "init_learned_controller",
+      "path": "prn_core/control/learned.py",
+      "summary": "Creates the starting weights and biases of the learned strategy controller's neural network from one explicit random key, so the same key always yields the same controller."
+    },
+    {
+      "id": "CS-132",
+      "name": "learned_controller_nll",
+      "path": "prn_core/control/learned.py",
+      "summary": "Measures how wrong the controller currently is: the mean cross-entropy of its action scores against the target actions on a training batch."
+    },
+    {
+      "id": "CS-133",
+      "name": "train_learned_controller",
+      "path": "prn_core/control/learned.py",
+      "summary": "Trains the controller on a labeled batch for a fixed number of gradient steps inside one jax.lax.scan, returning the final parameters together with the full loss history."
+    },
+    {
+      "id": "CS-134",
+      "name": "binomial_exact",
+      "path": "prn_core/mathematics/discrete/combinatorics.py",
+      "summary": "Computes the binomial coefficient 'n choose k' exactly with the multiplicative recurrence, so the answer is an exact integer for any arguments in range."
+    },
+    {
+      "id": "CS-135",
+      "name": "validate_adjacency",
+      "path": "prn_core/mathematics/discrete/graph_properties.py",
+      "summary": "Checks that an adjacency matrix is a legal simple graph: square, symmetric, zero diagonal, and entries only 0 or 1, raising a distinct message for each violation."
+    },
+    {
+      "id": "CS-136",
+      "name": "extended_gcd",
+      "path": "prn_core/mathematics/discrete/number_theory.py",
+      "summary": "Runs the extended Euclidean algorithm so it returns (g, x, y) with a*x + b*y == g exactly, for any sign of the inputs."
+    },
+    {
+      "id": "CS-137",
+      "name": "is_prime_exact",
+      "path": "prn_core/mathematics/discrete/number_theory.py",
+      "summary": "Decides primality exactly by trial division up to the square root, for any integer."
+    },
+    {
+      "id": "CS-138",
+      "name": "modular_inverse",
+      "path": "prn_core/mathematics/discrete/number_theory.py",
+      "summary": "Finds the exact modular inverse (the x with value*x congruent to 1) using the extended Euclidean result, returning the positive representative."
+    },
+    {
+      "id": "CS-139",
+      "name": "linear_recurrence_term",
+      "path": "prn_core/mathematics/discrete/recurrences.py",
+      "summary": "Computes one term of an integer linear recurrence exactly by iterating the recurrence with unbounded integers, following the documented oldest-first coefficient convention."
+    },
+    {
+      "id": "CS-140",
+      "name": "chain_marginal_probability",
+      "path": "prn_core/mathematics/integration/probability_math.py",
+      "summary": "Derives the marginal P(C=1) of the three-variable chain as a real expression tree: the four law-of-total-probability products are built as AST nodes and summed, then evaluated exactly by the symbolic evaluator."
+    },
+    {
+      "id": "CS-141",
+      "name": "expectation_exact",
+      "path": "prn_core/mathematics/integration/probability_math.py",
+      "summary": "Computes the exact expectation of a list of values under an exactly-normalized probability list, building the weighted sum as an expression tree and evaluating it exactly."
+    },
+    {
+      "id": "CS-142",
+      "name": "joint_marginal_probability",
+      "path": "prn_core/mathematics/integration/probability_math.py",
+      "summary": "Derives the joint P(A=1, C=1) as an expression tree built from the network parameters and evaluates it exactly through the symbolic evaluator."
+    },
+    {
+      "id": "CS-143",
+      "name": "_as_fraction",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Turns one raw entry (an int, a string like '3/5', or a Fraction) into an exact Fraction, and rejects floats and booleans loudly so a silent decimal-to-fraction guess can never sneak into exact arithmetic."
+    },
+    {
+      "id": "CS-144",
+      "name": "_gauss_jordan_reduce",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "The shared exact Gauss-Jordan reduction engine: it reduces an augmented Fraction matrix while returning every pivot choice so callers can distinguish a true zero pivot (singular) from a pivot found lower in the column."
+    },
+    {
+      "id": "CS-145",
+      "name": "_require_fraction_matrix",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Checks that a matrix is a well-formed rectangle of exact Fractions before any linear-algebra kernel runs on it, raising with the row and column of the first problem found."
+    },
+    {
+      "id": "CS-146",
+      "name": "matrix_determinant",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Computes the determinant of a square matrix exactly using Gaussian elimination over Fractions, multiplying the pivots and tracking the sign of every row swap."
+    },
+    {
+      "id": "CS-147",
+      "name": "matrix_from_rows",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Builds an exact matrix from raw rows of ints, strings, or Fractions by converting every entry to an exact Fraction after checking the shape is rectangular."
+    },
+    {
+      "id": "CS-148",
+      "name": "matrix_inverse",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Computes the exact inverse of a square nonsingular matrix by Gauss-Jordan elimination on the augmented identity, returning a matrix of exact Fractions."
+    },
+    {
+      "id": "CS-149",
+      "name": "matrix_product",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Multiplies two exact matrices with Fraction arithmetic so the product of the entries is exact, never a float approximation."
+    },
+    {
+      "id": "CS-150",
+      "name": "matrix_rank",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Computes the exact rank of any rectangular Fraction matrix by row-echelon reduction and counting the nonzero rows."
+    },
+    {
+      "id": "CS-151",
+      "name": "matrix_transpose",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Flips an exact matrix so rows become columns, preserving every entry exactly."
+    },
+    {
+      "id": "CS-152",
+      "name": "brute_greatest_common_divisor",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Finds the greatest common divisor by scanning downward from the smaller value \u2014 the independent brute-force referee for the Euclid implementation."
+    },
+    {
+      "id": "CS-153",
+      "name": "pascal_triangle_value",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Builds Pascal's triangle row by row inside the test as the independent reference for binomial coefficients."
+    },
+    {
+      "id": "CS-154",
+      "name": "reference_is_prime",
+      "path": "tests/test_discrete_math.py",
+      "summary": "The test-local trial-division primality referee, independent of the number-theory module under test."
+    },
+    {
+      "id": "CS-155",
+      "name": "test_geometric_series_matches_closed_form_and_conventions",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Checks the geometric series sums against the closed-form Fraction reference and the documented zero-count convention."
+    },
+    {
+      "id": "CS-156",
+      "name": "test_is_prime_agrees_with_test_local_trial_division",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Compares the core's primality verdict against the test-local trial division over a fixed range of values."
+    },
+    {
+      "id": "CS-157",
+      "name": "test_linear_recurrence_matches_tribonacci_reference",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Compares the recurrence engine's tribonacci terms against the test-built reference sequence."
+    },
+    {
+      "id": "CS-158",
+      "name": "test_linear_recurrence_rejects_invalid_contracts",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Checks that empty coefficients, mismatched initial terms, and negative indices each raise their documented ValueError."
+    },
+    {
+      "id": "CS-159",
+      "name": "test_prime_factors_reconstruct_value_with_prime_factors",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Checks that the prime factorization multiplies back to the original value and that each factor passes the test-local primality referee."
+    },
+    {
+      "id": "CS-160",
+      "name": "test_validate_adjacency_rejects_malformed_matrices",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Checks that non-square, asymmetric, nonzero-diagonal, and non-0/1 adjacency matrices each raise their documented ValueError."
+    },
+    {
+      "id": "CS-161",
+      "name": "tribonacci_reference_sequence",
+      "path": "tests/test_discrete_math.py",
+      "summary": "Builds the tribonacci sequence term by term inside the test as the reference for the general recurrence engine."
+    },
+    {
+      "id": "CS-162",
+      "name": "make_task_batch",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Builds one synthetic strategy task batch from an explicit key: features plus the ground-truth optimal action per task."
+    },
+    {
+      "id": "CS-163",
+      "name": "test_different_key_different_parameters",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Checks that a different key produces different controller parameters."
+    },
+    {
+      "id": "CS-164",
+      "name": "test_learned_beats_deterministic_baseline",
+      "path": "tests/test_learned_controller.py",
+      "summary": "The Phase 6 verdict: on a held-out batch where the optimal action depends on the features, the trained controller must get more tasks right than the fixed deterministic baseline."
+    },
+    {
+      "id": "CS-165",
+      "name": "test_proposal_marker_and_valid_actions",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Checks that every returned proposal carries the not-a-guarantee marker and an in-range action index."
+    },
+    {
+      "id": "CS-166",
+      "name": "test_same_features_same_proposal_action",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Checks that the same feature vector always yields the same proposal action from the same parameters."
+    },
+    {
+      "id": "CS-167",
+      "name": "test_same_key_identical_parameters",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Checks that the same key produces bit-identical controller parameters."
+    },
+    {
+      "id": "CS-168",
+      "name": "trained_experiment",
+      "path": "tests/test_learned_controller.py",
+      "summary": "Runs the full Phase 6 comparison once: train on one batch, evaluate learned and deterministic baseline on a held-out batch, and return the counts plus the loss history."
+    },
+    {
+      "id": "CS-169",
+      "name": "test_matrix_from_rows_converts_exact_entries",
+      "path": "tests/test_linear_matrices.py",
+      "summary": "Checks that matrix construction accepts ints, strings, and Fractions as exact entries while rejecting the malformed inputs loudly."
+    },
+    {
+      "id": "CS-170",
+      "name": "test_asymmetric_chain_hand_reference",
+      "path": "tests/test_probability_math.py",
+      "summary": "Checks the bridge on an asymmetric network (where the naive four-term transcription and the correct law-of-total-probability form differ) against hand-computed Fractions."
+    },
+    {
+      "id": "CS-171",
+      "name": "test_regression_chain_marginal_joint_conditional",
+      "path": "tests/test_probability_math.py",
+      "summary": "Checks the bridge's derived marginal, joint, and conditional for the regression network against the independent hand-computed Fractions 113/250, 37/125, and 74/113."
     }
   ]
 }

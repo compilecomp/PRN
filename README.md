@@ -1,5 +1,5 @@
 # CEP:FILE: README.md
-# CEP:WHAT: The repository front page: what PRN is, what the v0.1 and v0.2 waves delivered, the roadmap status against design.md v0.3, how to run every gate locally, and where the rules and records live.
+# CEP:WHAT: The repository front page: what PRN is, what the v0.1, v0.2, and v0.3 waves delivered, the roadmap status against design.md v0.3, how to run every gate locally, and where the rules and records live.
 # CEP:WHY: The documentation standard requires a purpose statement and the repository must be usable by a reviewer on a clean machine; the design.md Part XI correspondence and the CEP&CC enforcement contracts are summarized here with links to their records.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -78,6 +78,37 @@ standard is `doc standard.md`.
   skipped (the skips are the Lean-interface tests when the toolchain is
   absent; the CI Lean job runs them with the toolchain installed).
 
+## What the v0.3 wave adds (design.md v0.3 roadmap completion)
+
+- **formal/PrnCore/Mathematics/Numerical.lean** (Lean 4, zero dependencies,
+  zero sorry/axiom/native_decide): the numerical-soundness certificates of
+  roadmap Phase 4 - bisection bracket preservation and nested containment,
+  the exact bracket-halving width bound, midpoint containment, and the
+  monotone quadrature left-right ordering, all over Rat.
+- **prn_core/mathematics/linear/** (stdlib-only): exact rational matrix
+  algebra - determinant, inverse, rank, exact system solve, and product -
+  over fractions.Fraction with loud singular and malformed-input failures.
+- **prn_core/mathematics/discrete/** (stdlib-only): exact combinatorics,
+  number theory (gcd, extended gcd, modular inverse, primality, factorization),
+  integer linear recurrences, and graph property checks (the handshake lemma).
+- **prn_core/mathematics/integration/probability_math.py**: the design.md
+  section 27 bridge - chain marginals, joints, and conditionals derived
+  through the expression AST and evaluated exactly, plus exact expectations
+  and the section 25 exact constraint indicator semantics.
+- **prn_core/control/learned.py** (JAX): the Phase 6 learned mathematical
+  strategy controller - a bounded MLP over problem features trained against
+  exact teacher targets with jax.lax.scan, emitting proposals explicitly
+  marked as proposals (never guarantees, design.md section 31), plus the
+  deterministic-baseline comparison harness with separate counts.
+- **benchmarks/run_math_suite.py**: the PRN-MathBench gate now covers all
+  eight design.md section 46 categories; the Linear, Discrete, and Applied
+  categories were added with independent references (NumPy linear algebra,
+  the standard library, brute-force loops, scipy.integrate.quad, and analytic
+  constants), with the interval soundness rows kept as their own family.
+- **tests/**: 4 new test files (23 total); the suite is 227 passed + 11
+  skipped (the skips are the Lean-interface tests when the toolchain is
+  absent; the CI Lean job runs them with the toolchain installed).
+
 ## Roadmap status against design.md v0.3 Part XIV
 
 | Phase | Status |
@@ -85,10 +116,10 @@ standard is `doc standard.md`.
 | 1. Verified probabilistic foundation | Complete (v0.1) |
 | 2. Initial mathematical foundation | Complete (v0.2) |
 | 3. Probabilistic learning | Complete (v0.1 core + v0.2 amortized inference with exact teachers) |
-| 4. Numerical mathematics | Python engine complete; interval soundness proven in Lean (Rat); remaining numerical certificates are later Lean work |
-| 5. Formal mathematical reasoning | Interface complete: kernel-only PROVEN, counterexample support, certificates |
-| 6. Mathematical strategy learning | Deterministic baseline controller complete; learned controller is a later wave |
-| 7. Discovery and advanced inference | Discovery subsystem complete; SMC/HMC/NUTS, flows, and structural learning are deferred by design.md section 58's own scope guard |
+| 4. Numerical mathematics | Complete (v0.2 Python engine + v0.3 Lean numerical certificates: bisection bracket soundness, nested containment, the halving width bound, and quadrature ordering) |
+| 5. Formal mathematical reasoning | Complete (v0.2 interface: kernel-only PROVEN, counterexample support, certificates) |
+| 6. Mathematical strategy learning | Complete (v0.2 deterministic controller + v0.3 learned controller evaluated against the deterministic baseline) |
+| 7. Discovery and advanced inference | Discovery subsystem complete; SMC/HMC/NUTS, flows, and structural learning remain deferred by design.md section 58's own scope guard |
 
 ## Running the gates
 
@@ -147,3 +178,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | --- | --- |
 | 0.1.0 | Initial wave: Lean formalization (zero unproven obligations), JAX discrete core, lint engine, benchmark gate, and records. |
 | 0.2.0 | Mathematical core wave: Lean Mathematics modules (Expression, Rewrite, Domain, Interval), the Python mathematical core, the numerical engine, the Lean verification interface, discovery, the deterministic controller, amortized inference, the MathBench gate, and the exp02 milestone experiment. |
+| 0.3.0 | Roadmap completion wave: Lean Numerical certificates (Phase 4), the learned strategy controller with its deterministic-baseline evaluation (Phase 6), the exact linear algebra and discrete mathematics subsystems, the mathematics-to-probability bridge, and the Linear, Discrete, and Applied PRN-MathBench categories. |

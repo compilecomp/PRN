@@ -1,5 +1,5 @@
 # CEP:FILE: benchmarks/run_math_suite.py
-# CEP:WHAT: The PRN-MathBench gate (design.md section 46): six independent evaluation categories (algebra, calculus, numerical, interval, discovery, formal), each printing per-problem metrics against declared tolerances with independent reference implementations, a summary table, and a non-zero exit on any tolerance breach.
+# CEP:WHAT: The PRN-MathBench gate (design.md section 46): all eight declared evaluation categories (algebra, calculus, linear, discrete, numerical, interval as the numerical soundness family, discovery, formal, applied), each printing per-problem metrics against declared tolerances with independent reference implementations, a summary table, and a non-zero exit on any tolerance breach.
 # CEP:WHY: design.md section 44 forbids a single combined score (different capabilities need different measurements), section 46 defines the mathematical benchmark suite categories, and section 46.2 mandates independent reference implementations (stdlib fractions.Fraction arithmetic, plain math central differences, scipy.optimize.brentq, and local brute-force loops; never prn_core itself as ground truth); the formal category maps an absent Lean toolchain to the design.md section 19 UNSUPPORTED status so the gate continues in the CI python job.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -13,12 +13,16 @@
 
 import sys
 from fractions import Fraction
-from typing import NamedTuple
 
 import numpy
 from scipy.optimize import brentq
 
 from benchmarks import math_suite_adapter as adapter
+from benchmarks.math_category_applied import category_applied
+from benchmarks.math_category_discrete import category_discrete
+from benchmarks.math_category_linear import category_linear
+from benchmarks.math_suite_rows import ProblemOutcome
+from benchmarks.math_suite_rows import outcome
 
 # Fixture constants (named per the CEP&CC magic-number ban).
 # Boolean-problem encoding: metric 0 passes against tolerance 0, metric 1 fails.
@@ -110,40 +114,6 @@ K_FIRST_DIVISOR: int = 2
 # Formal category status strings (design.md section 19 vocabulary).
 K_STATUS_PROVEN: str = "PROVEN"
 K_STATUS_UNSUPPORTED: str = "UNSUPPORTED"
-
-
-class ProblemOutcome(NamedTuple):
-    # CEP:WHAT: One benchmark problem's measured outcome: problem name, metric, declared tolerance, detail line, and the pass flag.
-    # CEP:WHY: design.md section 44 requires per-problem reporting with no combined score, so every row carries its own metric and tolerance.
-    # CEP:STATUS: complete
-    # CEP:FAILURE: none; a breached tolerance sets passed False.
-    # CEP:ASSUMES: metric and tolerance share one scale per problem.
-    # CEP:COST: data only.
-    # CEP:EVIDENCE: this suite's printed report.
-    # CEP:SECURITY: no untrusted input.
-    problem: str
-    metric: float
-    tolerance: float
-    detail: str
-    passed: bool
-
-
-# CEP:WHAT: Builds one problem outcome row, deriving the pass flag from the metric-tolerance comparison.
-# CEP:WHY: Centralizing the comparison keeps the gate rule (exit non-zero on any breach) implemented exactly once.
-# CEP:STATUS: complete
-# CEP:FAILURE: none.
-# CEP:ASSUMES: metric and tolerance are floats on one scale.
-# CEP:COST: constant.
-# CEP:EVIDENCE: this suite's printed report.
-# CEP:SECURITY: no untrusted input.
-def outcome(problem, metric, tolerance, detail):
-    return ProblemOutcome(
-        problem=problem,
-        metric=metric,
-        tolerance=tolerance,
-        detail=detail,
-        passed=metric <= tolerance,
-    )
 
 
 # CEP:WHAT: The exact-rational maximum deviation of measured values from reference values over probe points.
@@ -805,10 +775,13 @@ def run_math_suite():
     for category in (
         category_algebra,
         category_calculus,
+        category_linear,
+        category_discrete,
         category_numerical,
         category_interval,
         category_discovery,
         category_formal,
+        category_applied,
     ):
         name, rows = category()
         print(f"[{name}]")

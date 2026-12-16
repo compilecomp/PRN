@@ -1,5 +1,5 @@
 # CEP:FILE: prn_core/mathematics/__init__.py
-# CEP:WHAT: Package initializer for the mathematics package of PRN, importing the expression layer (typed AST, types, domains) and the symbolic layer (algebra, calculus); the numerical, formal, and discovery siblings stay unimported so each subpackage is loaded on demand.
+# CEP:WHAT: Package initializer for the mathematics package of PRN, importing the expression layer (typed AST, types, domains) and the symbolic layer (algebra, calculus); the numerical, formal, discovery, linear, discrete, and integration siblings stay unimported so each subpackage is loaded on demand.
 # CEP:WHY: design.md section 37 lays out the mathematics package with expressions and symbolic as the representation and transformation layers, and design.md section 52 (Phase 2) defines their initial scope; the initializer marks the package boundary while keeping sibling subpackages independent.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
