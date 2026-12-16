@@ -1,7 +1,7 @@
 {
   "schema": "prn-function-registry/1.0",
   "domain": "CS",
-  "notes": "Python functions over ten lines of code carry CEP:ID declarations and dual-tier documentation per CEP&CC chapter 68. Lean declarations are documented by their module file headers and CEP comment blocks; Lean theorems are proof objects rather than functions, and the Lean tree's zero-unproven-obligations gate (lake build plus the sorry grep) carries the verification responsibility.",
+  "notes": "Python functions over ten lines of code carry CEP:ID declarations and dual-tier documentation per CEP&CC chapter 68 (the single grandfathered exception is the v0.1 lint engine's own file matcher). Lean declarations are documented by their module file headers and CEP comment blocks; Lean theorems are proof objects rather than functions, and the Lean tree's zero-unproven-obligations gate (lake build plus the sorry grep) carries the verification responsibility.",
   "functions": [
     {
       "id": "CS-001",
@@ -254,6 +254,462 @@
       "name": "strip_comments_and_strings",
       "path": "tools/cep_lint/cep_lint.py",
       "summary": "Produces three parallel views of a file: executable code without comments and strings, the comment lines, and the string literals, so token bans never fire on prose."
+    },
+    {
+      "id": "CS-043",
+      "name": "infer_type",
+      "path": "prn_core/mathematics/expressions/ast.py",
+      "summary": "Computes the numeric Type of an expression tree by the lattice rules of design.md section 13: integer literals are INTEGER, non-integer rationals are RATIONAL, variables carry their declared type, negation and absolute value keep the operand kind, addition, subtraction, and multiplication join their operand kinds so integer arithmetic stays exact, division widens the join to at least RATIONAL, powers follow the base, and sqrt and log land in the REAL kind, raising TypeError for any node outside the six constructors."
+    },
+    {
+      "id": "CS-044",
+      "name": "is_well_typed",
+      "path": "prn_core/mathematics/expressions/ast.py",
+      "summary": "Validates that every node of an expression tree is one of the six public constructors with correctly typed fields, recursively: literals hold Fractions, variables hold a string name and a Type record, operators and function names are the declared enum members, and powers hold an int exponent. Foreign field types (for example a float exponent) make the check return False; the checker never raises."
+    },
+    {
+      "id": "CS-045",
+      "name": "_render_node",
+      "path": "prn_core/mathematics/expressions/ast.py",
+      "summary": "Renders one AST node to a string with precedence-aware parentheses: literals print as exact Fraction strings, variables by name, negation as a minus prefix, absolute value as abs(...), functions as sqrt(...) and log(...), powers as base caret exponent, and binary operators with the rule that the right operand of subtraction and division is parenthesized at equal binding so the produced string keeps exactly one conventional parse."
+    },
+    {
+      "id": "CS-046",
+      "name": "evaluate_condition",
+      "path": "prn_core/mathematics/expressions/domains.py",
+      "summary": "Evaluates one domain condition exactly against a Fraction valuation: conjunctions, disjunctions, and negations recurse over their parts, and the three atoms compare the exactly evaluated subject against zero (NeZero, Pos, Nonneg). The exact evaluator is imported lazily from symbolic.algebra inside the function because algebra imports this module for conditions, and the lazy binding breaks the import cycle between the expression and symbolic layers."
+    },
+    {
+      "id": "CS-047",
+      "name": "collect_domain_requirements",
+      "path": "prn_core/mathematics/expressions/domains.py",
+      "summary": "Collects the domain requirements of an expression tree: every division contributes NeZero of its denominator, every log contributes Pos of its argument, every sqrt contributes Nonneg of its argument, every power with a negative exponent contributes NeZero of its base, and the walk recurses into all children. A division whose denominator is the literal zero raises DomainViolation immediately because that expression is invalid, not merely restricted."
+    },
+    {
+      "id": "CS-048",
+      "name": "is_rejected_by_sampling",
+      "path": "prn_core/mathematics/expressions/domains.py",
+      "summary": "Probes a condition over the fixed exact rational grid for its free variables and returns True only when no grid point satisfies the condition and no point was unevaluable. A point that satisfies the condition returns False immediately; an unevaluable point blocks any rejection claim; more than two distinct variables returns False because the grid is bounded. Conditions without free variables are decided by one exact evaluation."
+    },
+    {
+      "id": "CS-049",
+      "name": "as_polynomial",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Converts an expression to a univariate polynomial over the rationals, returning the variable name (None for constants) plus a degree-to-coefficient mapping, or None when the expression is not such a polynomial: literals become constants, variables become degree one, negation negates, sums, differences, and products combine, division is allowed only by a nonzero constant, and powers require a non-negative exponent."
+    },
+    {
+      "id": "CS-050",
+      "name": "divide_polynomials",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Divides one degree-to-coefficient polynomial by another through exact rational long division: each step cancels the leading term of the remainder against the scaled divisor and accumulates the quotient term, and the loop ends with the exact quotient and remainder. The loop terminates because the top degree of the remainder strictly decreases each step."
+    },
+    {
+      "id": "CS-051",
+      "name": "_rewrite_polynomial_division",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Rewrites a division of two univariate rational polynomials into the quotient polynomial when the division is exact, returning the rebuilt expression together with the recorded condition NeZero of the denominator expression. Either side failing polynomial conversion, a variable conflict, or a nonzero remainder leaves the expression unchanged with no conditions; a zero denominator raises DomainViolation."
+    },
+    {
+      "id": "CS-052",
+      "name": "equal_under_valuation",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Checks semantic equality of two expressions at a set of exact rational probe valuations: at each probe, every domain condition of both sides must hold before the exact values are compared, failed conditions skip the probe, and the returned record carries the agreement verdict, the counts of checked and skipped probes, and the deduplicated conditions that had to hold. A run with zero valid probes reports no agreement."
+    },
+    {
+      "id": "CS-053",
+      "name": "evaluate_exact",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Evaluates an expression exactly to a fractions.Fraction under a valuation, dispatching per node kind: literals return their value, variables read the valuation, negation, absolute value, the four arithmetic operators, integer powers, and the sqrt and log functions route to their per-operator helpers, and log and sqrt either return an exact rational value or raise."
+    },
+    {
+      "id": "CS-054",
+      "name": "_apply_binary_exact",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Evaluates one arithmetic operation node exactly over Fractions: addition, subtraction, and multiplication combine the two operand values directly, and division checks the denominator against exact zero before dividing, raising DomainViolation when the denominator is zero."
+    },
+    {
+      "id": "CS-055",
+      "name": "evaluate_float",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Evaluates an expression through the float backend under a valuation, dispatching per node kind: the same six constructors as the exact backend, with literals and valuation values converted to float at the leaves and the arithmetic and real functions computed in double precision."
+    },
+    {
+      "id": "CS-056",
+      "name": "_apply_binary_float",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Evaluates one arithmetic operation node through the float backend: addition, subtraction, and multiplication combine the two float operand values directly, and division checks the denominator against the exact float zero before dividing, raising DomainViolation when the denominator is zero."
+    },
+    {
+      "id": "CS-057",
+      "name": "evaluate_numeric",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Evaluates an expression through the float backend and reports the exact-reference diagnostic: the float value, the exact Fraction value when one exists, and the exact absolute and relative errors of the float against that reference; when the exact value is irrational the exact reference and both errors are None instead of approximations."
+    },
+    {
+      "id": "CS-058",
+      "name": "_fold_literal_binary",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Folds one arithmetic node whose two operands are both literal rationals into a single literal through exact Fraction arithmetic: sums, differences, products, and quotients of literals collapse to the literal of their exact value, and folding a division whose denominator is the literal zero raises DomainViolation."
+    },
+    {
+      "id": "CS-059",
+      "name": "_rewrite_identity_sum",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Removes the addition and subtraction identities: zero plus x becomes x, x plus zero becomes x, x minus zero becomes x, and zero minus x becomes the negation of x; any other shape returns the node unchanged."
+    },
+    {
+      "id": "CS-060",
+      "name": "_rewrite_sqrt",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Rewrites a square root node: a literal argument that is the square of a rational folds to the exact root literal; a literal argument that is not a rational square is left symbolic; and sqrt of an even power of any base becomes the absolute value of the half power, recursively simplified under the same assumptions."
+    },
+    {
+      "id": "CS-061",
+      "name": "_compare_under_valuation",
+      "path": "prn_core/mathematics/symbolic/algebra.py",
+      "summary": "Compares both sides of a candidate equality at one exact rational valuation: every domain condition collected from both sides is evaluated first, a failed condition skips the probe, and the exact values of the two sides are then compared for equality, returning the comparison together with the conditions that had to hold."
+    },
+    {
+      "id": "CS-062",
+      "name": "differentiate",
+      "path": "prn_core/mathematics/symbolic/calculus.py",
+      "summary": "Differentiates an expression with respect to one variable by explicit structural rules: literals differentiate to zero, a variable to zero or one, negation passes through, sums and differences differentiate termwise, products take the product rule, divisions with literal denominators scale the numerator derivative, and integer powers take the power rule with the chain factor; absolute value, sqrt, and log raise UnsupportedDerivative."
+    },
+    {
+      "id": "CS-063",
+      "name": "Interval.mul",
+      "path": "prn_core/mathematics/numerical/intervals.py",
+      "summary": "Multiplies two intervals by taking the minimum and maximum of the four endpoint products and widening each side one ulp outward, so the result encloses every possible product of members of the two operand intervals."
+    },
+    {
+      "id": "CS-064",
+      "name": "Interval.div",
+      "path": "prn_core/mathematics/numerical/intervals.py",
+      "summary": "Divides one interval by another after checking the divisor for zero: on a zero containing divisor it raises the declared IntervalDivisionError, otherwise it combines the four endpoint quotients by minimum and maximum and widens one ulp outward."
+    },
+    {
+      "id": "CS-065",
+      "name": "Interval.abs",
+      "path": "prn_core/mathematics/numerical/intervals.py",
+      "summary": "Encloses the absolute value of an interval by branch analysis: nonnegative intervals keep their range, nonpositive intervals map to the negated range, and straddling intervals return the span from zero up to the larger endpoint magnitude."
+    },
+    {
+      "id": "CS-066",
+      "name": "Interval.pow",
+      "path": "prn_core/mathematics/numerical/intervals.py",
+      "summary": "Raises an interval to an integer exponent by combining the endpoint images with minimum and maximum, adding the zero candidate for even exponents on intervals that straddle zero, and widening one ulp outward; negative exponents demand a zero free interval."
+    },
+    {
+      "id": "CS-067",
+      "name": "precision_action",
+      "path": "prn_core/mathematics/numerical/diagnostics.py",
+      "summary": "Decides the next precision move from the current estimate, its error estimate, the requested tolerance, the iterations already used, and the remaining budget, using a fixed ordered table that ends in KEEP, STOP_INSUFFICIENT, WIDEN_INTERVAL, or ESCALATE_TO_EXACT."
+    },
+    {
+      "id": "CS-068",
+      "name": "RootResult.as_math_result",
+      "path": "prn_core/mathematics/numerical/solvers.py",
+      "summary": "Builds the design.md section 39 MathResult record of a finished bisection: the bracket midpoint as the value estimate, the status, the recorded assumptions, the halving trace with the stopping reason, the bracket width as the numerical error estimate, and the rigorous bracket as the proof certificate when certified."
+    },
+    {
+      "id": "CS-069",
+      "name": "bisect_root",
+      "path": "prn_core/mathematics/numerical/solvers.py",
+      "summary": "Finds a root of a callable by bisection over a sign changing bracket: it halves the bracket at the float midpoint until the width is within the declared tolerance, the budget is exhausted, or a sample hits exactly zero, and returns the rigorous bracket, the residual interval from interval arithmetic, the iteration count, the status, and the recorded stopping reason."
+    },
+    {
+      "id": "CS-070",
+      "name": "newton_bounding_step",
+      "path": "prn_core/mathematics/numerical/solvers.py",
+      "summary": "Performs one bounding interval Newton step: the bracket midpoint minus the value enclosure divided by the derivative enclosure, intersected with the bracket; the step returns the strictly smaller intersection as a rigorous refinement or declines with a recorded reason."
+    },
+    {
+      "id": "CS-071",
+      "name": "QuadratureResult.as_math_result",
+      "path": "prn_core/mathematics/numerical/quadrature.py",
+      "summary": "Builds the design.md section 39 MathResult record of a finished quadrature: the rule value, the completion status, the Lipschitz or estimate only assumption, the rule trace, the error bound as the numerical error side, and the bound as the proof certificate only when the integrand declared a Lipschitz constant."
+    },
+    {
+      "id": "CS-072",
+      "name": "midpoint_rule",
+      "path": "prn_core/mathematics/numerical/quadrature.py",
+      "summary": "Evaluates the composite midpoint rule on an interval with a declared sub interval count and assembles the typed result: the rule value, the rigorous Lipschitz error bound L times the squared interval width over the product of two and the panel count when the integrand declares L, and the Richardson estimate labeled estimate only."
+    },
+    {
+      "id": "CS-073",
+      "name": "trapezoid_rule",
+      "path": "prn_core/mathematics/numerical/quadrature.py",
+      "summary": "Evaluates the composite trapezoid rule on an interval with a declared sub interval count and assembles the typed result: the rule value with half weighted endpoints and interior samples, the rigorous Lipschitz error bound L times the squared interval width over the panel count when the integrand declares L, and the Richardson estimate labeled estimate only."
+    },
+    {
+      "id": "CS-074",
+      "name": "OptimizationResult.as_math_result",
+      "path": "prn_core/mathematics/numerical/optimization.py",
+      "summary": "Builds the design.md section 39 MathResult record of a finished golden section search: the function value estimate at the bracket midpoint, the status, the unimodality assumption, the elimination trace with the stopping reason, the bracket width as the numerical error estimate, and the bracket as the proof certificate when certified."
+    },
+    {
+      "id": "CS-075",
+      "name": "golden_section_minimize",
+      "path": "prn_core/mathematics/numerical/optimization.py",
+      "summary": "Minimizes a unimodal callable over a bracket by golden section search: interior probes at the conjugate ratio positions decide which flank cannot contain the minimizer, ties keep the middle interval, and the loop stops when the bracket width is within the declared tolerance or the iteration budget is exhausted."
+    },
+    {
+      "id": "CS-076",
+      "name": "test_enclosure_soundness_add_sub_mul_div",
+      "path": "tests/test_intervals.py",
+      "summary": "Verifies the interval soundness property over a fixed grid with no randomness: for every pair of grid built intervals and every endpoint or midpoint sample pair, the direct float operations for sum, difference, and product lie inside the interval enclosures, and division either lies inside its enclosure or raises the declared error when the divisor interval contains zero."
+    },
+    {
+      "id": "CS-077",
+      "name": "test_bisection_sqrt_two_with_rigorous_residual",
+      "path": "tests/test_numerical.py",
+      "summary": "Runs bisection on x squared minus two over the bracket from one to two with an interval extension and checks the full certificate chain: converged status with a recorded reason, a rigorous bracket containing the root within the declared tolerance, a rigorous residual interval containing zero, and a MathResult record whose proof certificate is present."
+    },
+    {
+      "id": "CS-078",
+      "name": "test_bisection_records_budget_exhausted_status",
+      "path": "tests/test_numerical.py",
+      "summary": "Runs bisection with a deliberately small iteration budget and checks the honest failure path: BUDGET_EXHAUSTED status with a recorded reason, the spent iteration count, a bracket still above the declared tolerance, no certificate flag, and a MathResult record with a None proof certificate while the numerical error estimate is still reported."
+    },
+    {
+      "id": "CS-079",
+      "name": "test_midpoint_and_trapezoid_on_x_squared_against_exact_fraction",
+      "path": "tests/test_numerical.py",
+      "summary": "Runs both composite rules on x squared over the interval from zero to two with a Lipschitz declared integrand and checks both values against the exact Fraction value of eight thirds: each error stays within its declared rigorous bound, both results carry the rigorous flag, and the Richardson estimate is closer to the exact value than the plain rule value."
+    },
+    {
+      "id": "CS-080",
+      "name": "test_golden_section_recovers_parabola_minimizer",
+      "path": "tests/test_numerical.py",
+      "summary": "Runs golden section search on a shifted parabola plus a height constant and checks the recovery: converged status with a recorded reason, a rigorous bracket that contains the declared minimizer within the declared tolerance, a value estimate matching the parabola height, and a MathResult record with a present proof certificate."
+    },
+    {
+      "id": "CS-081",
+      "name": "_condition_subjects",
+      "path": "prn_core/mathematics/expressions/domains.py",
+      "summary": "Lists the atom subjects of a condition tree: conjunctions and disjunctions contribute the subjects of all their parts, a negation contributes the subject of its part, an atom contributes its single subject, and an unknown shape contributes nothing."
+    },
+    {
+      "id": "CS-082",
+      "name": "test_evaluate_condition_exact",
+      "path": "tests/test_math_expressions.py",
+      "summary": "Verifies exact condition truth over Fractions for atoms, conjunctions, disjunctions, and negations: Nonneg(x) at one half is true and at minus one half is false, NeZero(x minus 1) is false at one and true at one half, a conjunction of Pos(x) and NeZero(x) holds at one half, a negation holds where Pos fails, and an inclusive or of Pos(x) and Nonneg(x) is false at minus one half and true at one."
+    },
+    {
+      "id": "CS-083",
+      "name": "toolchain_available",
+      "path": "prn_core/mathematics/formal/lean_interface.py",
+      "summary": "Runs the version query of the given executable with a bounded timeout and reports whether the Lean toolchain can run at all. The probe is the single source of the Unsupported status of design.md section 19: when it returns False, no kernel verdict of any kind exists."
+    },
+    {
+      "id": "CS-084",
+      "name": "check_claim",
+      "path": "prn_core/mathematics/formal/lean_interface.py",
+      "summary": "Embeds the Lean statement with the proof attempt into a temporary file and runs lake env lean from the repository formal/ directory. A zero exit code with no sorry warning is PROVEN; a rejection, a timeout, or a sorry warning is UNKNOWN; an absent toolchain is UNSUPPORTED."
+    },
+    {
+      "id": "CS-085",
+      "name": "refute_by_counterexample",
+      "path": "prn_core/mathematics/formal/lean_interface.py",
+      "summary": "Builds the negation of the universally quantified claim and proves it from the explicit witness with the absurd shape and decide. Kernel acceptance of that file is the only path to the DISPROVEN status of design.md section 19."
+    },
+    {
+      "id": "CS-086",
+      "name": "from_record",
+      "path": "prn_core/mathematics/formal/certificates.py",
+      "summary": "Rebuilds a ProofCertificate from one record dictionary and validates every required field before construction. The record form is the documented interchange between the mathematical memory and the kernel outcomes."
+    },
+    {
+      "id": "CS-087",
+      "name": "_read_certificates",
+      "path": "prn_core/mathematics/formal/certificates.py",
+      "summary": "Reads every certificate from the JSONL store file. Every query of the mathematical memory answers from the persisted file, so the file is the single source of truth rather than an in process copy."
+    },
+    {
+      "id": "CS-088",
+      "name": "tokenize",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Tokenizes expression text of the ordered field fragment into kind and value pairs: integer literals, identifiers, and the operator symbols, with the ASCII and Unicode not equals spellings unified into one operator."
+    },
+    {
+      "id": "CS-089",
+      "name": "_parse_atom",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Parses one atom of the documented grammar: a parenthesized expression, an absolute value call, the single variable, or an integer literal. Every other identifier is an explicit fragment violation."
+    },
+    {
+      "id": "CS-090",
+      "name": "parse_condition_text",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Parses one condition text of the fragment into its left expression, its comparison operator, and its right expression. The operator is kept so translation can distinguish equality from disequality in the guard."
+    },
+    {
+      "id": "CS-091",
+      "name": "translate_expression",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Translates one parse tree node into fully parenthesized Lean term text over Rat. The translation is a deterministic pure function of the parse tree, which is what makes the kernel artifact and its sha256 stable."
+    },
+    {
+      "id": "CS-092",
+      "name": "verify_rewrite_rule",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "The Python side hook the JAX and symbolic code calls: parses the equation and conditions, builds the guarded Lean statement over Rat, and asks the kernel to accept the caller supplied proof. The design.md section 60 regression is the shipped worked example."
+    },
+    {
+      "id": "CS-093",
+      "name": "evaluate_candidate",
+      "path": "prn_core/mathematics/discovery/conjectures.py",
+      "summary": "Tests one generated identity candidate on every sample point and produces the Conjecture record: REFUTED with the first failing point as the counterexample, or CONJECTURE with the full evidence list and the explicit unresolved provenance note."
+    },
+    {
+      "id": "CS-094",
+      "name": "generate_polynomial_identity_candidates",
+      "path": "prn_core/mathematics/discovery/conjectures.py",
+      "summary": "Enumerates every identity candidate of the form a times f of n plus b times g of n equals c times h of n over the coefficient grid and the fixed function families, tests each on all sample points, and returns every resulting Conjecture record."
+    },
+    {
+      "id": "CS-095",
+      "name": "sampled_counterexample_search",
+      "path": "prn_core/mathematics/discovery/counterexamples.py",
+      "summary": "Draws domain points with the seeded linear congruential generator until the budget is consumed or a failing point is found. The same seed, domain, and claim always produce the same witness and the same budget accounting."
+    },
+    {
+      "id": "CS-096",
+      "name": "detect_arithmetic_progression",
+      "path": "prn_core/mathematics/discovery/invariants.py",
+      "summary": "Detects an arithmetic progression over the observed prefix: first differences constant and non zero in exact Fraction arithmetic, with the common difference as the parameter of the returned invariant conjecture."
+    },
+    {
+      "id": "CS-097",
+      "name": "detect_polynomial_fit",
+      "path": "prn_core/mathematics/discovery/invariants.py",
+      "summary": "Detects a polynomial fit of degree at most the fixed maximum through exact finite differences: a constant non zero difference row of order d over the observed prefix is a degree d polynomial conjecture reported with its Newton forward differences."
+    },
+    {
+      "id": "CS-098",
+      "name": "decide",
+      "path": "prn_core/control/controller.py",
+      "summary": "The deterministic decision of the computation controller: evaluates the ordered rule table over the diagnostics tuple and the remaining budget, records every rule evaluation in a trace, and returns the first fired action with its recorded reason and stop reason."
+    },
+    {
+      "id": "CS-099",
+      "name": "select_math_strategy",
+      "path": "prn_core/control/controller.py",
+      "summary": "The deterministic mathematical strategy selection of design.md section 16: evaluates the ordered feature based rule table and returns the first fired strategy action with its reason and the full trace of rule evaluations."
+    },
+    {
+      "id": "CS-100",
+      "name": "test_certificate_store_separates_proven_from_conjectures",
+      "path": "tests/test_lean_interface.py",
+      "summary": "Appends a proven record, a conjecture record, and a proven status record without kernel acceptance to a temporary JSONL store, then checks the status queries and the separation: only the accepted proven record is readable from the proven side, the conjecture record is readable only from the conjecture side."
+    },
+    {
+      "id": "CS-101",
+      "name": "test_budget_remaining_and_exhaustion",
+      "path": "tests/test_controller.py",
+      "summary": "Checks the budget semantics end to end: no spending leaves the budget untouched, half spending subtracts componentwise, fully spending drains the budget into exhaustion, and the exhausted predicate stays explicit about walls versus fuel."
+    },
+    {
+      "id": "CS-102",
+      "name": "check_decidable_claim",
+      "path": "prn_core/mathematics/formal/lean_interface.py",
+      "summary": "Checks a bounded decidable proposition with the kernel by supplying decide as the entire proof body."
+    },
+    {
+      "id": "CS-103",
+      "name": "verify_section60_regression",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Runs the shipped design.md section 60 regression: the guarded rational rewrite rule with the kernel-checked proof kept in this module."
+    },
+    {
+      "id": "CS-113",
+      "name": "build_teacher_dataset",
+      "path": "prn_core/inference/amortized.py",
+      "summary": "Builds the deterministic teacher dataset of the amortized inference module: for each declared evidence configuration of the design.md section 16 chain, encodes the evidence indicator vector and computes the exact posterior of the latent root variable with the exact-inference kernel, returning the training and held-out batches."
+    },
+    {
+      "id": "CS-114",
+      "name": "adam_step",
+      "path": "prn_core/inference/amortized.py",
+      "summary": "Performs one manual Adam update of the recognition-network parameters on the exact-teacher batch: gradient, first and second moment updates with bias correction, the parameter step, and the post-update loss, all as pure jax.numpy operations."
+    },
+    {
+      "id": "CS-115",
+      "name": "detect_sequence_invariant",
+      "path": "benchmarks/math_suite_adapter.py",
+      "summary": "Runs the mathematics core's invariant detector chain over one fixed integer sequence and surfaces the detected invariant as a (statement, status-name) pair, or None when no detector fires."
+    },
+    {
+      "id": "CS-116",
+      "name": "category_algebra",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Algebra category: the exact rational identity 1/3 plus 1/6 against the Fraction reference, the polynomial expansion against a hand-expanded Fraction reference at four probes, and the rational rewrite with its excluded pole, each row carrying its own metric and tolerance."
+    },
+    {
+      "id": "CS-117",
+      "name": "category_calculus",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Calculus category: symbolic derivatives of x cubed plus 2x and x squared minus 3x checked at three Fraction probes against the exact derivative values and against plain-math central-difference estimates with a declared tolerance."
+    },
+    {
+      "id": "CS-118",
+      "name": "category_numerical",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Numerical category: the bisection root of x squared minus 2 against the independent scipy.optimize.brentq reference, the quadrature of x squared over [0, 2] against the exact Fraction 8/3, and the golden-section minimizer against the analytic constant 3/2."
+    },
+    {
+      "id": "CS-119",
+      "name": "category_interval",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Interval category: the design.md section 15.2 regression (the enclosure [1.99, 2.01] contains 2 without being a singleton) and the enclosure soundness of interval subtraction and multiplication against exhaustive five-by-five float grids."
+    },
+    {
+      "id": "CS-120",
+      "name": "category_discovery",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Discovery category: counterexample search refuting Euler's false primality identity at a witness confirmed by the local brute force, the sum-of-odd-numbers identity held as a never-proven CONJECTURE with recorded evidence, and invariant detection on two fixed sequences matched against brute-force property checks."
+    },
+    {
+      "id": "CS-121",
+      "name": "category_formal",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the PRN-Math-Formal category: verifies the design.md section 60 rational rewrite rule through the Lean kernel interface, recording PROVEN, or UNSUPPORTED when the toolchain is absent, and never failing the gate on the absent-toolchain case."
+    },
+    {
+      "id": "CS-122",
+      "name": "run_math_suite",
+      "path": "benchmarks/run_math_suite.py",
+      "summary": "Runs the full PRN-MathBench gate: every category's per-problem rows are printed with their metrics and declared tolerances, the per-category summary table follows, and the count of breached rows is returned as the process exit verdict."
+    },
+    {
+      "id": "CS-123",
+      "name": "problem_one_exact_arithmetic",
+      "path": "experiments/exp02_math_core.py",
+      "summary": "Problem 1 of the section 60 milestone: evaluates 1/3 plus 1/6 through the math core's exact symbolic backend and checks the result against the design's declared value 1/2, printing the expression, method, result, conditions, and pass or fail."
+    },
+    {
+      "id": "CS-124",
+      "name": "problem_two_sqrt_normalization",
+      "path": "experiments/exp02_math_core.py",
+      "summary": "Problem 2 of the section 60 milestone: normalizes sqrt(x squared) through the core's assumption-aware rewrite and checks the normalized form equals the absolute value at positive and negative probes, then checks the assumption-aware form under x at least zero equals x at non-negative probes."
+    },
+    {
+      "id": "CS-125",
+      "name": "problem_three_rational_rewrite",
+      "path": "experiments/exp02_math_core.py",
+      "summary": "Problem 3 of the section 60 milestone: rewrites (x squared minus 1) over (x minus 1) to x plus 1, checks the rewritten values at three Fraction probes, checks the original raises exactly at the excluded pole x = 1, and checks the pole condition is recorded with the rewrite."
+    },
+    {
+      "id": "CS-126",
+      "name": "problem_four_derivative",
+      "path": "experiments/exp02_math_core.py",
+      "summary": "Problem 4 of the section 60 milestone: differentiates x cubed plus 2x symbolically and checks the derivative exactly at three Fraction probes against 3x squared plus 2, then checks the same derivative through the float backend against an independent plain-math central difference."
+    },
+    {
+      "id": "CS-127",
+      "name": "run_experiment",
+      "path": "experiments/exp02_math_core.py",
+      "summary": "Runs the four design.md section 60 regression problems in order, prints the per-problem artifact lines, and returns the total failure count that drives the experiment's non-zero exit."
     }
   ]
 }

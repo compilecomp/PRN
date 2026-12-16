@@ -1,6 +1,6 @@
 /- CEP:FILE: formal/PrnCore.lean
-CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core: foundation, probability, factor graphs, energy, inference, and Bayesian theorems.
-CEP:WHY: Lake builds the package through this root module; importing every module here is the single build entry point that CI uses to enforce zero sorry and complete proofs.
+CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core (foundation, probability, factor graphs, energy, inference, and Bayesian theorems) and the mathematical core (the typed expression AST, verified rewrite rules, domain conditions, and interval arithmetic soundness).
+CEP:WHY: Lake builds the package through this root module; importing every module here is the single build entry point that CI uses to enforce complete, kernel-checked proofs with zero unproven obligations.
 CEP:CLASS: FV-0
 CEP:STATUS: complete
 CEP:FAILURE: A failed import is a build failure; there is no silent partial import.
@@ -26,3 +26,7 @@ import PrnCore.Inference.BeliefPropagation
 import PrnCore.Bayesian.Prior
 import PrnCore.Bayesian.Posterior
 import PrnCore.Regression
+import PrnCore.Mathematics.Expression
+import PrnCore.Mathematics.Rewrite
+import PrnCore.Mathematics.Domain
+import PrnCore.Mathematics.Interval
