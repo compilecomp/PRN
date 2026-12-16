@@ -1,295 +1,1160 @@
-# **PRN: Full Technical Design Specification**
+# PRN: Full Technical Design Specification
 
-Probabilistic Reasoning Network · Version 0.2 · Research architecture
+**Probabilistic Reasoning Network**  
+**Version 0.3 · Integrated Research Architecture**
 
-Python + JAX
+**Core technologies:** Python, JAX, Lean 4, Mathlib  
+**Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
+**Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
 
-Lean-first formalization
+---
 
-Hybrid probabilistic architecture
+# Part I. Project definition
 
-I would treat this as a proper research and engineering project, not just an experimental neural network.
+## 1. Purpose
 
-There are three deliverables:
+PRN is a hybrid reasoning architecture intended to solve problems involving:
 
-1. **A mathematical specification** that defines exactly what PRN is.
-2. **A Lean formalization** that establishes the correctness of the mathematical core.
-3. **A JAX implementation** that implements the specification and can be evaluated against established probabilistic reasoning benchmarks.
+- Probabilistic inference.
+- Mathematical reasoning.
+- Uncertainty estimation.
+- Structured dependency reasoning.
+- Numerical computation.
+- Symbolic manipulation.
+- Formal mathematical verification.
+- Mathematical discovery.
+- Adaptive allocation of computational resources.
 
-One important distinction: Lean can establish that our inference equations and transformations satisfy their stated properties. It cannot automatically establish that a neural approximation is accurate, that an implementation is bug-free, or that the architecture is statistically effective. Those require separate verification and empirical testing.
+PRN is not intended to be one enormous neural network that attempts to learn every mathematical operation and reasoning procedure from examples.
 
-I also want to make one architectural improvement to our previous proposal.
+Instead, it combines several specialized computational systems behind a common reasoning architecture.
 
-**PRN should distinguish the probabilistic model from the inference algorithm.**
+The central design principle is:
 
-The model defines the probability distribution. The inference engine approximates answers about that distribution. The learning system trains both the model and its inference machinery.
+> Use learned systems to propose and recognize. Use mathematical systems to calculate and manipulate. Use probabilistic systems to estimate uncertainty. Use formal systems to verify claims.
 
-That separation is essential for meaningful evaluation.
+This separation is essential. A neural network producing a convincing answer does not establish that the answer is mathematically correct. A symbolic transformation does not automatically establish that its assumptions are satisfied. A numerical approximation does not become exact merely because it has many decimal places.
 
-# **Part I. Formal architecture**
+PRN must preserve those distinctions throughout its implementation.
 
-## **1. System definition**
+## 2. Research goals
+
+The architecture should aim to achieve:
+
+1. High posterior accuracy on probabilistic inference problems.
+2. Strong mathematical problem-solving capabilities.
+3. Reliable uncertainty estimation.
+4. Correct handling of assumptions, constraints, and mathematical domains.
+5. Efficient inference under limited computational resources.
+6. Scalability from small computers to large distributed systems.
+7. Verifiable mathematical operations wherever practical.
+8. Strong generalization to previously unseen problem structures.
+9. Reproducible experimental results.
+10. Measurable improvements over established probabilistic and mathematical reasoning systems.
+
+There is no single metric that establishes whether PRN is the best system. We will evaluate reasoning accuracy, mathematical correctness, calibration, efficiency, reliability, and generalization separately.
+
+## 3. The architectural separation
+
+PRN consists of seven major subsystems.
+
+| Subsystem | Responsibility |
+|---|---|
+| Probabilistic core | Represents probability distributions and dependencies |
+| Inference engine | Computes posterior distributions and probabilistic queries |
+| Learning system | Learns factors, parameters, and inference approximations |
+| Mathematical reasoning | Solves mathematical problems and manipulates expressions |
+| Formal verification | Checks mathematical proofs and certified transformations |
+| Mathematical discovery | Generates conjectures and candidate mathematical relationships |
+| Computation controller | Allocates computational resources and selects methods |
+
+These systems communicate through explicit interfaces.
+
+No subsystem should silently replace another subsystem's responsibility.
+
+For example, mathematical reasoning can determine that a constraint is logically valid, but the probabilistic core remains responsible for incorporating that constraint into a probability model.
+
+Likewise, the neural network can propose a mathematical identity, but the formal verification system determines whether a proof establishes it.
+
+---
+
+# Part II. Formal system architecture
+
+## 4. Complete system definition
 
 Define PRN as:
 
-\\[ \mathcal{P}= (\mathcal{G},\mathcal{X},\mathcal{Z}, \Theta,\mathcal{E},\mathcal{Q}, \mathcal{I},\mathcal{C}) \\]
+\[
+\mathcal P =
+(
+\mathcal G,
+\mathcal X,
+\mathcal Z,
+\Theta,
+\mathcal E,
+\mathcal Q,
+\mathcal I,
+\mathcal C,
+\mathcal M,
+\mathcal V,
+\mathcal D
+)
+\]
 
 Where:
 
-| Symbol            | Component                    |
-| ----------------- | ---------------------------- |
-| \\(\mathcal{G}\\) | Factor graph representation  |
-| \\(\mathcal{X}\\) | Observation space            |
-| \\(\mathcal{Z}\\) | Latent variable space        |
-| \\(\Theta\\)      | Bayesian neural parameters   |
-| \\(\mathcal{E}\\) | Energy functions             |
-| \\(\mathcal{Q}\\) | Variational posterior family |
-| \\(\mathcal{I}\\) | Inference algorithms         |
-| \\(\mathcal{C}\\) | Computation controller       |
+| Symbol | Component |
+|---|---|
+| \(\mathcal G\) | Factor graph representation |
+| \(\mathcal X\) | Observation space |
+| \(\mathcal Z\) | Latent variable space |
+| \(\Theta\) | Bayesian neural parameters |
+| \(\mathcal E\) | Energy and potential functions |
+| \(\mathcal Q\) | Approximate posterior families |
+| \(\mathcal I\) | Inference algorithms |
+| \(\mathcal C\) | Computation controller |
+| \(\mathcal M\) | Mathematical reasoning engine |
+| \(\mathcal V\) | Formal verification system |
+| \(\mathcal D\) | Mathematical discovery system |
 
-The system accepts observations:
+PRN receives a problem, observations, a model or model specification, and a computational budget.
 
-\\[ x\in\mathcal{X} \\]
+It produces a result accompanied by diagnostics.
 
-And produces an approximate posterior:
+A general result should contain:
 
-\\[ q\_\phi(z,\theta,G\mid x) \\]
+- The calculated or inferred answer.
+- The method used.
+- The relevant assumptions.
+- The mathematical representation.
+- The approximation method, if any.
+- Numerical error information, when available.
+- Probabilistic uncertainty, when applicable.
+- Formal verification status, when applicable.
+- Computational cost.
+- Any unresolved conditions.
 
-From this posterior, it can calculate:
+The system should never represent missing verification as successful verification.
 
-- Marginal probabilities.
-- Conditional probabilities.
-- Predictive distributions.
-- Posterior expectations.
-- Credible intervals.
-- Uncertainty decompositions.
-- Approximate evidence.
-- Model comparisons.
+## 5. Factor graph representation
 
-The architecture should support discrete, continuous, and mixed variable domains.
+The canonical probabilistic representation remains a factor graph:
 
-## **2. Factor graph specification**
-
-Define a factor graph as:
-
-\\[ G=(V,F,E) \\]
-
-Where:
-
-\\[ V=\\{v_1,\ldots,v_n\\} \\]
-
-\\[ F=\\{f_1,\ldots,f_m\\} \\]
-
-\\[ E\subseteq V\times F \\]
-
-Every factor has an associated scope:
-
-\\[ S_k\subseteq V \\]
-
-The graph must satisfy:
-
-\\[ (v_i,f_k)\in E \iff v_i\in S_k \\]
-
-Each variable has a domain:
-
-\\[ X_i\in\mathcal{D}\_i \\]
-
-The complete state space is:
-
-\\[ \mathcal{D}= \prod\_{i=1}^{n}\mathcal{D}\_i \\]
-
-The factor graph represents a factorization, not necessarily a causal graph. We must preserve that distinction throughout the specification.
-
-### **Factor types**
-
-I propose four supported factor types.
-
-| Type       | Purpose                                      |
-| ---------- | -------------------------------------------- |
-| Analytic   | Known mathematical probability relationships |
-| Neural     | Learned nonlinear energy functions           |
-| Constraint | Validity constraints and domain restrictions |
-| Hybrid     | Analytic energy plus learned residual        |
-
-Each factor exposes:
-
-\\[ f_k:\mathcal{D}\_{S_k}\times\Theta_k\rightarrow\mathbb{R}\cup\\{+\infty\\} \\]
-
-This is an energy function.
-
-The full energy is:
-
-\\[ E\_\theta(z,x,G) = \sum\_{k=1}^{m}E\_{k,\theta_k}(z\_{S_k},x\_{S_k}) \\]
-
-The associated conditional distribution is:
-
-\\[ p\_\theta(z\mid x,G) = \frac{ \exp[-E\_\theta(z,x,G)] }{ Z\_\theta(x,G) } \\]
+\[
+G=(V,F,E)
+\]
 
 Where:
 
-\\[ Z\_\theta(x,G) = \int\_{\mathcal{Z}} \exp[-E\_\theta(z,x,G)]\\,dz \\]
+- \(V\) is the set of variable nodes.
+- \(F\) is the set of factor nodes.
+- \(E\) is the set of graph edges.
 
-The model is valid only when:
+Each factor has a scope:
 
-\\[ 0\<Z\_\theta(x,G)<\infty \\]
+\[
+S_k\subseteq V
+\]
 
-This condition deserves special attention in Lean and in implementation. Arbitrary neural energy functions do not automatically produce normalizable distributions.
+Graph adjacency must satisfy:
 
-For constrained variables, invalid states receive infinite energy, equivalently zero probability.
+\[
+(v_i,f_k)\in E
+\iff
+v_i\in S_k
+\]
 
-## **3. Hybrid energy functions**
+Every variable has a corresponding domain:
 
-For a hybrid factor:
+\[
+z_i\in\mathcal D_i
+\]
 
-\\[ E_k= E\_{k,\mathrm{analytic}} + \lambda_k E\_{k,\mathrm{neural}} \\]
+The full state space is:
 
-Here \\(\lambda_k\\) controls the learned correction.
+\[
+\mathcal Z=\prod_{i=1}^{n}\mathcal D_i
+\]
 
-The analytic component may represent known physical or mathematical relationships.
+A factor graph represents probabilistic factorization. It must not automatically be interpreted as a causal graph.
 
-The neural component learns the residual structure.
+Causal reasoning requires additional semantics for interventions, structural equations, and causal identification.
 
-We should constrain or regularize the neural component where necessary to prevent pathological energy behavior.
+## 6. Factor types
 
-For example, a continuous model might use a coercive energy function:
+PRN supports four primary factor types.
 
-\\[ E\_\theta(z) \geq a\\|z\\|^2-b \\]
+| Factor | Responsibility |
+|---|---|
+| Analytic | Represents known mathematical or probabilistic relationships |
+| Neural | Learns nonlinear relationships |
+| Constraint | Restricts valid states |
+| Hybrid | Combines an analytic relationship with a learned correction |
 
-for suitable \\(a>0\\) and finite \\(b\\).
+For consistency, the implementation should distinguish a factor's nonnegative potential from its energy.
 
-This is one sufficient route toward integrability in finite-dimensional Euclidean spaces, not a universal requirement for every distribution.
+Define:
 
-## **4. Bayesian parameter architecture**
+\[
+\psi_k(z_{S_k},x_{S_k};\theta_k)\geq 0
+\]
 
-The parameter system should represent epistemic uncertainty.
+The corresponding energy is:
+
+\[
+E_k=-\log\psi_k
+\]
+
+with:
+
+\[
+-\log 0=+\infty
+\]
+
+The total energy becomes:
+
+\[
+E_\theta(z,x,G)
+=
+\sum_{k=1}^{m}E_{k,\theta_k}(z_{S_k},x_{S_k})
+\]
+
+Equivalently, the unnormalized density is:
+
+\[
+\widetilde p_\theta(z\mid x,G)
+=
+\prod_{k=1}^{m}\psi_{k,\theta_k}(z_{S_k},x_{S_k})
+\]
+
+The normalizing constant is:
+
+\[
+Z_\theta(x,G)
+=
+\int_{\mathcal Z}
+\widetilde p_\theta(z\mid x,G)\,d\mu(z)
+\]
+
+The normalized distribution is:
+
+\[
+p_\theta(z\mid x,G)
+=
+\frac{
+\widetilde p_\theta(z\mid x,G)
+}{
+Z_\theta(x,G)
+}
+\]
+
+The model is valid only if:
+
+\[
+0<Z_\theta(x,G)<\infty
+\]
+
+Here, \(\mu\) is the declared reference measure over the state space. Discrete variables use counting measures; continuous variables require an appropriate reference measure. Mixed models must make this distinction explicit.
+
+This requirement is fundamental. Arbitrary neural energy functions do not automatically define normalizable probability distributions.
+
+### 6.1 Hybrid factors
+
+A hybrid factor has the form:
+
+\[
+E_k =
+E_{k,\mathrm{analytic}}
++
+\lambda_k E_{k,\mathrm{neural}}
+\]
+
+The analytic component represents known structure.
+
+The neural component learns residual relationships.
+
+The coefficient \(\lambda_k\) controls the learned contribution.
+
+Where necessary, neural energies should have constraints or regularization that ensure valid behavior.
+
+For certain continuous models, a sufficient normalizability condition may be:
+
+\[
+E_\theta(z)\geq a\|z\|^2-b
+\]
+
+for \(a>0\) and finite \(b\).
+
+This is a sufficient condition in suitable finite-dimensional settings, not a universal requirement for every possible distribution.
+
+## 7. Bayesian parameter architecture
+
+PRN must represent epistemic uncertainty in its learned parameters.
 
 Let:
 
-\\[ p(\theta) \\]
+\[
+p(\theta)
+\]
 
-be the prior and:
+be the parameter prior.
 
-\\[ q\_\phi(\theta) \\]
+After observing data \(D\):
 
-the learned approximate posterior.
+\[
+p(\theta\mid D)
+\propto
+p(D\mid\theta)p(\theta)
+\]
 
-Our predictive distribution integrates parameter uncertainty:
+The predictive distribution integrates over parameter uncertainty:
 
-\\[ p(z\mid x,D) = \int p\_\theta(z\mid x) p(\theta\mid D)d\theta \\]
+\[
+p(z\mid x,D)
+=
+\int
+p_\theta(z\mid x)
+p(\theta\mid D)\,d\theta
+\]
 
-We approximate it with:
+PRN approximates this using:
 
-\\[ q(z\mid x,D) = \int q\_\psi(z\mid x,\theta) q\_\phi(\theta)d\theta \\]
+\[
+q(z\mid x,D)
+=
+\int
+q_\psi(z\mid x,\theta)
+q_\phi(\theta)\,d\theta
+\]
 
-For implementation, the first posterior approximation will be a mean-field Gaussian:
+Initial parameter posterior families:
 
-\\[ q\_\phi(\theta) = \prod_j \mathcal{N}(\theta_j;\mu_j,\sigma_j^2) \\]
+1. Deterministic parameters.
+2. Mean-field Bayesian parameters.
+3. Structured Bayesian parameters, including low-rank covariance and more expressive posterior families.
 
-With:
+The initial Bayesian approximation is:
 
-\\[ \sigma_j=\operatorname{softplus}(\rho_j)+\epsilon \\]
+\[
+q_\phi(\theta)
+=
+\prod_j
+\mathcal N(\theta_j;\mu_j,\sigma_j^2)
+\]
 
-We should support three parameter modes:
+with:
 
-1. Deterministic.
-2. Mean-field Bayesian.
-3. Structured Bayesian, using low-rank covariance or more expressive posterior families.
+\[
+\sigma_j=\operatorname{softplus}(\rho_j)+\epsilon
+\]
 
-The default should be mean-field Bayesian for selected parameter groups, not necessarily every parameter.
+Mean-field approximation should be selective rather than automatically applied to every parameter.
 
-This is a computational compromise, and we will measure what it costs in posterior quality.
+PRN must separately evaluate whether a more expressive posterior justifies its computational cost.
 
-# **Part II. Inference algorithms**
+---
 
-## **5. Inference operator interface**
+# Part III. Probabilistic inference
 
-We should avoid coupling PRN to one inference algorithm.
+## 8. Inference operator interface
 
-Define an inference operator:
+The probabilistic model and the inference algorithm must remain separate.
 
-\\[ \mathcal{A}: (\mathcal{M},x,b,s) \rightarrow (q,d) \\]
+Define:
+
+\[
+\mathcal A:
+(\mathcal M,x,B,s)
+\rightarrow
+(q,d)
+\]
 
 Where:
 
-- \\(\mathcal{M}\\): probabilistic model.
-- \\(x\\): observations.
-- \\(b\\): computational budget.
-- \\(s\\): initial inference state.
-- \\(q\\): resulting approximate posterior.
-- \\(d\\): diagnostics.
+- \(\mathcal M\) is the probabilistic model.
+- \(x\) is the observation.
+- \(B\) is the computational budget.
+- \(s\) is the initial inference state.
+- \(q\) is the resulting posterior approximation.
+- \(d\) is the diagnostic information.
 
 Every inference algorithm must implement a common interface.
 
-I propose the following operators:
+### 8.1 Supported operators
 
-| Operator    | Algorithm                | Intended use                      |
-| ----------- | ------------------------ | --------------------------------- |
-| Exact       | Variable elimination     | Small discrete models             |
-| Exact       | Sum-product              | Trees and suitable junction trees |
-| Approximate | Loopy belief propagation | Sparse cyclic graphs              |
-| Approximate | Structured VI            | General latent-variable inference |
-| Approximate | Amortized inference      | Fast repeated inference           |
-| Sampling    | Importance sampling      | Posterior estimation              |
-| Sampling    | SMC                      | Sequential problems               |
-| Sampling    | HMC/NUTS                 | Differentiable continuous models  |
+| Category | Algorithm | Purpose |
+|---|---|---|
+| Exact | Variable elimination | Exact inference on tractable discrete models |
+| Exact | Sum-product | Trees and suitable junction trees |
+| Approximate | Loopy belief propagation | Cyclic factor graphs |
+| Approximate | Mean-field VI | Efficient posterior approximation |
+| Approximate | Structured VI | More expressive posterior approximation |
+| Approximate | Amortized inference | Repeated fast inference |
+| Sampling | Importance sampling | Posterior estimation |
+| Sampling | SMC | Sequential inference |
+| Sampling | HMC/NUTS | Continuous posterior sampling |
 
-An important addition: PRN should support *hybrid inference plans*.
+PRN should support hybrid inference plans.
 
-For example:
+For example, a graph might contain a tractable subgraph that can be solved exactly and a remaining component that requires approximate inference.
 
-\\[ G=G_1\cup G_2\cup G_3 \\]
+However, independently solving arbitrary graph partitions and combining their answers is not generally valid.
 
-We might perform exact inference on \\(G_1\\), variational inference on \\(G_2\\), and sampling on \\(G_3\\), provided the interfaces preserve the required dependencies and uncertainty.
+A hybrid plan must preserve dependencies across partitions. The interfaces between components must represent the required separator distributions or equivalent conditional information.
 
-This is preferable to forcing the entire graph through the same approximation.
+The system must record approximation introduced at every boundary.
 
-## **6. Message representation**
+## 9. Message representation
 
-This deserves a concrete specification.
+Represent a message as:
 
-Represent each message using a tagged distribution family:
-
-\\[ m= (\tau,\eta,\omega) \\]
+\[
+m=(\tau,\eta,\omega)
+\]
 
 Where:
 
-- \\(\tau\\): distribution family identifier.
-- \\(\eta\\): distribution parameters.
-- \\(\omega\\): optional auxiliary representation.
+- \(\tau\) identifies the distribution family.
+- \(\eta\) contains the family parameters.
+- \(\omega\) contains optional auxiliary information.
 
-Initial supported families:
+Initially supported families:
 
-1. Categorical.
-2. Bernoulli.
-3. Diagonal Gaussian.
-4. Multivariate Gaussian with low-rank covariance.
-5. Gaussian mixture.
-6. Normalizing flow.
-7. Log-potential representation for unnormalized messages.
+- Categorical.
+- Bernoulli.
+- Diagonal Gaussian.
+- Low-rank multivariate Gaussian.
+- Gaussian mixture.
+- Normalizing flow.
+- Unnormalized log-potential representation.
 
-For example, a categorical message is:
+The message operator must define family-specific multiplication, integration, normalization, and projection.
 
-\\[ m(x_i)= \operatorname{softmax}(\eta)\_i \\]
+When an exact update cannot be represented in the selected family:
 
-A Gaussian message is:
+\[
+\Pi_{\mathcal Q}(p)
+=
+\arg\min_{q\in\mathcal Q}
+D(p\parallel q)
+\]
 
-\\[ m(x_i)= \mathcal{N}(x_i;\mu,\Sigma) \\]
+The divergence direction must be specified by the operator.
 
-The message operator should support family-specific multiplication, integration, normalization, and projection.
+It must never be silently changed.
 
-For operations that cannot be represented exactly within a family, we introduce an explicit projection:
+Diagnostics must distinguish:
 
-\\[ \Pi\_{\mathcal{Q}}(p) = \arg\min\_{q\in\mathcal{Q}} D(p\parallel q) \\]
+1. Exact message updates.
+2. Approximation due to projection.
+3. Numerical error in the update.
+4. Uncertainty in the underlying model.
 
-The divergence direction is part of the operator specification. It must not be silently changed.
+## 10. Probabilistic outputs
 
-This gives us a clean distinction between mathematical message updates and approximation introduced by the message representation.
+The probabilistic core should expose:
 
-# **Part III. Learning system**
+- Marginal probabilities.
+- Conditional probabilities.
+- Joint probabilities.
+- Predictive distributions.
+- Posterior expectations.
+- Credible intervals.
+- Posterior parameter distributions.
+- Epistemic uncertainty.
+- Aleatoric uncertainty, when identifiable.
+- Approximate evidence.
+- Model comparison information.
 
-## **7. Training architecture**
+These outputs must retain their semantics.
 
-I would divide training into four independently testable subsystems.
+For example, a credible interval is not automatically a frequentist confidence interval.
+
+Likewise, numerical uncertainty in an inference calculation is not the same thing as posterior uncertainty.
+
+---
+
+# Part IV. Mathematical reasoning subsystem
+
+## 11. Mathematical reasoning overview
+
+Mathematical reasoning is a first-class PRN subsystem.
+
+It must not be reduced to a neural model that predicts mathematical answers.
+
+The mathematical subsystem consists of five cooperating engines:
+
+| Engine | Responsibility |
+|---|---|
+| Symbolic engine | Exact expression manipulation and algebraic reasoning |
+| Numerical engine | Numerical calculations and approximation |
+| Formal reasoning engine | Proof construction and theorem verification |
+| Learned reasoning engine | Problem interpretation, strategy proposals, and candidate generation |
+| Mathematical discovery engine | Conjecture generation and investigation |
+
+The learned reasoning engine coordinates and proposes. The other engines provide their respective computational capabilities.
+
+The system must identify whether a returned result is:
+
+- Exactly derived.
+- Numerically approximated.
+- Formally proven.
+- Empirically supported.
+- Conjectured.
+- Unresolved.
+
+These are distinct result categories.
+
+## 12. Mathematical problem representation
+
+Mathematical problems should be converted into a structured representation before execution.
+
+Define:
+
+\[
+\mathcal R =
+(
+A,
+C,
+H,
+G,
+T,
+U,
+B
+)
+\]
+
+Where:
+
+- \(A\): mathematical expression or problem AST.
+- \(C\): variable and type context.
+- \(H\): assumptions and hypotheses.
+- \(G\): mathematical goal.
+- \(T\): mathematical domains and type information.
+- \(U\): units and dimensional information.
+- \(B\): computational budget.
+
+Every mathematical problem should have an explicit domain.
+
+For example:
+
+\[
+\sqrt{x^2}=x
+\]
+
+is not universally valid over the real numbers.
+
+The correct identity is:
+
+\[
+\sqrt{x^2}=|x|
+\]
+
+The equality:
+
+\[
+\sqrt{x^2}=x
+\]
+
+requires:
+
+\[
+x\geq0
+\]
+
+PRN must preserve these conditions during every transformation.
+
+## 13. Mathematical expression representation
+
+Use a typed abstract syntax tree or equivalent expression DAG.
+
+The internal representation should support:
+
+- Integers.
+- Rational numbers.
+- Real expressions.
+- Complex expressions.
+- Algebraic numbers.
+- Variables.
+- Constants.
+- Addition.
+- Subtraction.
+- Multiplication.
+- Division.
+- Exponentiation.
+- Roots.
+- Logarithms.
+- Trigonometric functions.
+- Equations.
+- Inequalities.
+- Sets.
+- Sequences.
+- Matrices.
+- Vectors.
+- Tensors.
+- Functions.
+- Limits.
+- Derivatives.
+- Integrals.
+- Summations.
+- Products.
+- Relations.
+- Quantifiers.
+- Differential equations.
+
+The representation must preserve type information and domain restrictions.
+
+For example, logarithms over the real numbers require positive arguments:
+
+\[
+\log(x),\qquad x>0
+\]
+
+Division must preserve nonzero denominator requirements.
+
+Expressions involving complex values must preserve branch and domain semantics for functions such as logarithms and roots.
+
+### 13.1 Exact arithmetic
+
+The symbolic engine should use exact representations wherever practical.
+
+Examples:
+
+\[
+\frac{1}{3}+\frac{1}{6}=\frac{1}{2}
+\]
+
+This should be computed exactly, not through floating-point approximations.
+
+Supported exact representations should eventually include:
+
+- Arbitrary-precision integers.
+- Rational numbers.
+- Algebraic numbers.
+- Exact polynomial representations.
+- Exact matrices over supported coefficient fields.
+- Symbolic constants with declared semantics.
+
+Floating-point arithmetic must not silently replace exact arithmetic.
+
+### 13.2 Expression normalization
+
+PRN should provide canonical or normalized representations where mathematically appropriate.
+
+This includes:
+
+- Constant folding.
+- Rational simplification.
+- Polynomial normalization.
+- Common subexpression elimination.
+- Associative and commutative normalization.
+- Simplification under explicit assumptions.
+- Expression equivalence checking.
+
+However, normalization must preserve mathematical semantics.
+
+The system must distinguish syntactic equality from semantic equality.
+
+Two expressions may be mathematically equivalent without having identical syntax.
+
+## 14. Symbolic reasoning engine
+
+The symbolic engine performs exact mathematical transformations.
+
+Initial capabilities:
+
+**Algebra**
+- Polynomial expansion.
+- Factorization.
+- Rational expression simplification.
+- Equation manipulation.
+- Inequality manipulation.
+- Substitution.
+- Polynomial root analysis.
+
+**Linear algebra**
+- Matrix multiplication.
+- Matrix decomposition.
+- Determinants.
+- Matrix inverses under valid conditions.
+- Rank.
+- Eigenvalue calculations.
+- Linear systems.
+- Null spaces.
+- Vector spaces.
+
+**Calculus**
+- Differentiation.
+- Symbolic integration.
+- Limits.
+- Series expansions.
+- Chain rule.
+- Product rule.
+- Integration transformations.
+
+**Discrete mathematics**
+- Combinatorics.
+- Recurrences.
+- Graph properties.
+- Induction-related transformations.
+- Number-theoretic identities.
+
+**Advanced mathematics**
+- Tensor algebra.
+- Differential equations.
+- Optimization.
+- Probability identities.
+- Functional expressions.
+- Selected measure-theoretic operations.
+
+Every transformation must report its preconditions.
+
+For example:
+
+\[
+\frac{x^2-1}{x-1}=x+1
+\]
+
+requires:
+
+\[
+x\neq1
+\]
+
+The transformation is valid on its declared domain, not necessarily on every input.
+
+## 15. Numerical reasoning engine
+
+The numerical engine handles calculations that cannot practically or conveniently be completed symbolically.
+
+Its responsibilities include:
+
+- Numerical linear algebra.
+- Optimization.
+- Numerical integration.
+- Numerical differentiation.
+- Root finding.
+- Differential equation solving.
+- Numerical probability calculations.
+- Statistical calculations.
+- Numerical matrix decomposition.
+- Numerical approximation of symbolic expressions.
+
+Numerical algorithms must expose:
+
+- Working precision.
+- Stopping criteria.
+- Residuals.
+- Conditioning estimates where available.
+- Stability diagnostics.
+- Approximation error estimates where available.
+- Convergence status.
+- Resource consumption.
+
+### 15.1 Precision management
+
+PRN should support:
+
+1. Standard floating-point arithmetic.
+2. Higher-precision floating-point arithmetic.
+3. Arbitrary-precision arithmetic through appropriate backends.
+4. Exact arithmetic.
+5. Interval arithmetic.
+
+The numerical engine should increase precision when diagnostic evidence indicates that the current precision is insufficient.
+
+However, increasing precision does not automatically solve ill-conditioning.
+
+The system must distinguish numerical instability from mathematical sensitivity.
+
+### 15.2 Interval arithmetic
+
+Interval arithmetic should be used when rigorous numerical bounds are needed.
+
+For an interval:
+
+\[
+x\in[a,b]
+\]
+
+the result of an operation should enclose every possible result consistent with the input intervals, subject to the arithmetic implementation's correctness.
+
+For example:
+
+\[
+x\in[1.99,2.01]
+\]
+
+does not mean that \(x=2\).
+
+The numerical subsystem must preserve that distinction.
+
+Where rigorous interval bounds are unavailable, the result must be labeled as an estimate rather than a certificate.
+
+## 16. Mathematical strategy selection
+
+PRN should not always use the same mathematical method.
+
+Define a mathematical strategy controller:
+
+\[
+\pi_{\mathcal M}:
+(\mathcal R,d,B)
+\rightarrow
+a
+\]
+
+Where:
+
+- \(\mathcal R\) is the structured problem.
+- \(d\) is available diagnostic information.
+- \(B\) is the remaining budget.
+- \(a\) is the selected reasoning action.
+
+Possible actions include:
+
+- Apply symbolic simplification.
+- Solve numerically.
+- Generate an exact algebraic solution.
+- Attempt a formal proof.
+- Construct a counterexample.
+- Increase precision.
+- Change mathematical representation.
+- Use an independent solver.
+- Decompose the problem.
+- Request or infer additional assumptions.
+- Return an unresolved result.
+
+The strategy controller initially uses deterministic rules and measurable estimates.
+
+A learned strategy controller can be introduced later, provided it is evaluated against a deterministic baseline.
+
+The mathematical controller must not be allowed to alter the meaning of the mathematical problem merely to obtain an easier result.
+
+## 17. Learned mathematical reasoning
+
+The learned reasoning component provides capabilities that are difficult to implement entirely through symbolic rules.
+
+It may perform:
+
+- Mathematical problem classification.
+- Conversion of natural-language questions into structured expressions.
+- Selection of candidate solution methods.
+- Generation of intermediate lemmas.
+- Proposed algebraic transformations.
+- Proposed proof steps.
+- Identification of useful substitutions.
+- Recognition of mathematical patterns.
+- Candidate counterexample generation.
+- Decomposition of complex problems into subproblems.
+
+Its outputs are proposals, not automatically trusted results.
+
+A neural model suggesting a transformation must not cause the symbolic engine to accept that transformation without checking the relevant conditions.
+
+A neural model suggesting a proof must not cause the formal verification system to accept it without kernel verification.
+
+### 17.1 Independent proposal and verification
+
+The architecture should permit multiple independent solvers to propose solutions.
+
+For example:
+
+1. A learned reasoning model proposes a solution.
+2. A symbolic solver independently attempts the problem.
+3. A numerical solver tests the result when appropriate.
+4. The formal reasoning engine attempts a proof.
+5. PRN compares the results and records agreement or disagreement.
+
+Agreement between independent solvers is useful evidence, but it is not equivalent to a formal proof.
+
+The system must preserve the difference.
+
+---
+
+# Part V. Formal mathematical verification
+
+## 18. Lean 4 and Mathlib
+
+Lean 4 with Mathlib remains the primary formal verification backend.
+
+Its purpose is to establish mathematical statements from declared definitions and assumptions.
+
+Formal verification must have a strict trust boundary:
+
+> A mathematical claim is formally verified only when the proof is accepted by the trusted proof-checking kernel.
+
+The neural network may generate proof candidates, but it cannot determine whether a proof is valid.
+
+The symbolic system may simplify an expression, but it cannot independently certify a theorem merely by returning a result.
+
+## 19. Proof representation
+
+Every formal mathematical claim should contain:
+
+- A formal proposition.
+- A declared mathematical context.
+- Explicit assumptions.
+- A proof term or proof construction.
+- A kernel verification result.
+
+Verification status must be one of:
+
+| Status | Meaning |
+|---|---|
+| Proven | A valid proof has been accepted |
+| Disproven | A valid counterexample or refutation has been established |
+| Unknown | Neither proof nor disproof has been established |
+| Unsupported | The required formalization is unavailable |
+
+The system must never convert `Unknown` into `Proven` based on model confidence.
+
+## 20. Proof assistance
+
+The learned reasoning engine should assist formal reasoning by:
+
+- Searching for relevant lemmas.
+- Proposing intermediate propositions.
+- Suggesting proof tactics.
+- Generating Lean proof candidates.
+- Decomposing larger theorems.
+- Finding applicable Mathlib definitions.
+- Suggesting alternative proof strategies.
+
+A candidate proof is passed to Lean.
+
+Only successful kernel verification changes its status to `Proven`.
+
+## 21. Formalization targets
+
+The initial formalization should cover:
+
+**Mathematical expressions**
+- Expression typing.
+- Valid substitution.
+- Expression evaluation.
+- Domain conditions.
+
+**Symbolic transformations**
+- Soundness of rewrite rules.
+- Equality preservation.
+- Assumption preservation.
+- Preconditions for transformations.
+
+**Numerical mathematics**
+- Soundness of interval operations.
+- Bounds for selected numerical methods.
+- Error guarantees under declared assumptions.
+
+**Probabilistic mathematics**
+- Probability normalization.
+- Marginalization.
+- Conditioning.
+- Bayesian inference.
+- Factorization.
+- Exact inference.
+
+**Inference**
+- Sum-product correctness.
+- Variable elimination correctness.
+- Projection validity.
+- Conditional approximation guarantees.
+
+**Optimization**
+- Selected correctness properties for optimization algorithms.
+- Conditional convergence results where assumptions support them.
+
+## 22. Formal verification limits
+
+Lean can establish that a theorem follows from its assumptions.
+
+It does not automatically establish that:
+
+- The assumptions describe the real world.
+- A learned model accurately represents the real world.
+- A posterior approximation is close to the true posterior.
+- A numerical algorithm performs well on every hardware platform.
+- A neural strategy controller is optimal.
+- A mathematical conjecture is true merely because it passed many tests.
+
+PRN must distinguish proven mathematical properties from empirical performance.
+
+The Lean formalization should be connected to the JAX implementation through a documented correspondence.
+
+That correspondence can be strengthened over time through verified implementations, refinement proofs, and property-based testing. A matching formula in Lean and Python is not, by itself, a proof that the Python or JAX implementation is correct.
+
+---
+
+# Part VI. Mathematical discovery
+
+## 23. Discovery subsystem
+
+Mathematical discovery is a separate subsystem.
+
+Its purpose is to identify potentially useful mathematical relationships rather than simply solve questions with known answers.
+
+It should support:
+
+- Conjecture generation.
+- Identity discovery.
+- Invariant discovery.
+- Pattern detection.
+- Candidate lemma generation.
+- Counterexample search.
+- Relationship discovery between expressions.
+- Experimental exploration of mathematical structures.
+
+Define:
+
+\[
+\mathcal D:
+(O,K,B)
+\rightarrow
+(C,E)
+\]
+
+Where:
+
+- \(O\) is a collection of observations.
+- \(K\) is existing mathematical knowledge.
+- \(B\) is the discovery budget.
+- \(C\) is a set of conjectures.
+- \(E\) is supporting or contradicting evidence.
+
+The discovery process must be divided into three distinct stages:
+
+1. Conjecture generation.
+2. Candidate testing and counterexample search.
+3. Formal proof or explicit unresolved status.
+
+A conjecture is not a theorem.
+
+Passing a finite collection of numerical tests is not a proof.
+
+## 24. Mathematical memory
+
+PRN should eventually maintain a structured mathematical knowledge base.
+
+It should store:
+
+- Definitions.
+- Theorems.
+- Formal proofs.
+- Verified identities.
+- Known counterexamples.
+- Mathematical assumptions.
+- Useful lemmas.
+- Derived relationships.
+- Solver performance information.
+
+Every stored mathematical statement should retain its provenance and verification status.
+
+Proven statements should be stored separately from conjectures and empirical observations.
+
+The system must not introduce an unverified conjecture into its trusted mathematical foundation.
+
+---
+
+# Part VII. Integrating mathematical reasoning with probability
+
+## 25. Mathematical factors
+
+The mathematical subsystem must be able to contribute structured mathematical constraints to the factor graph.
+
+For a discrete variable, an exact constraint can be represented using:
+
+\[
+\psi_{\mathrm{constraint}}(z)=
+\begin{cases}
+1 & \text{if the constraint holds}\\
+0 & \text{otherwise}
+\end{cases}
+\]
+
+This gives invalid states zero probability.
+
+For a noisy observation or approximate relationship, use a probabilistic factor instead.
+
+For example:
+
+\[
+\psi_{\mathrm{soft}}(z)
+=
+\exp\left(
+-\frac{r(z)^2}{2\sigma^2}
+\right)
+\]
+
+where \(r(z)\) is the residual and \(\sigma\) represents the declared noise scale.
+
+The two kinds of factors must not be confused.
+
+An exact constraint says that invalid states are excluded.
+
+A soft factor says that some states are less likely than others.
+
+### 25.1 Continuous constraints
+
+Continuous equality constraints need special treatment.
+
+Simply assigning zero density to every state that fails an exact equality may produce a distribution with zero normalizing constant when the equality describes a lower-dimensional manifold.
+
+For example:
+
+\[
+x+y=1
+\]
+
+inside a two-dimensional continuous space describes a line, which has zero ordinary two-dimensional Lebesgue measure.
+
+PRN must represent such constraints using an appropriate conditional measure, reparameterization, constrained state space, or other mathematically valid construction.
+
+It must not silently assume that all continuous constraints can be represented like finite discrete indicator factors.
+
+## 26. Mathematical facts versus probabilistic uncertainty
+
+Formal mathematical facts and uncertain observations must remain separate.
+
+A theorem proved under assumptions is logically established under those assumptions.
+
+An observation from the real world may still be uncertain.
+
+For example:
+
+- A proven algebraic identity is a mathematical fact within its declared domain.
+- A measured physical parameter is an uncertain observation.
+- A neural prediction is an estimate.
+- A conjecture is unproven.
+
+The probabilistic model should represent uncertainty in observations and parameters, not turn every mathematical theorem into an arbitrary uncertain prediction.
+
+## 27. Probabilistic mathematical reasoning
+
+PRN should support problems where mathematical reasoning is used to build, inspect, or solve probabilistic models.
+
+Examples:
+
+- Deriving conditional distributions.
+- Verifying probability normalization.
+- Simplifying likelihood functions.
+- Solving constrained maximum-likelihood problems.
+- Deriving posterior relationships.
+- Checking sufficient conditions for normalizability.
+- Analyzing identifiability.
+- Determining whether an inference procedure has applicable correctness guarantees.
+- Deriving bounds on posterior quantities.
+
+This is one of the most important integrations in the architecture.
+
+Mathematical reasoning should improve the construction and analysis of probabilistic models, not merely operate as a separate calculator.
+
+---
+
+# Part VIII. Learning architecture
+
+## 28. Independent training subsystems
+
+Training should be divided into four independently testable subsystems.
 
 **A. Generative model training**
 
@@ -299,205 +1164,312 @@ Learns factor energies and probabilistic relationships.
 
 Learns to approximate posterior distributions.
 
-**C. Bayesian posterior training**
+**C. Bayesian parameter training**
 
 Learns distributions over neural parameters.
 
 **D. Structural learning**
 
-Learns probabilistic graph structures when they are not provided.
+Learns graph structure when the structure is unknown.
 
-These subsystems should not necessarily be trained simultaneously from the beginning.
+Mathematical reasoning models may have separate training objectives for problem interpretation, method selection, proof proposal, and conjecture generation.
 
-I recommend staged training followed by joint fine-tuning.
+They must not be trained in a way that bypasses the trusted mathematical verification boundary.
 
-## **7.1 Generative objective**
+## 29. Generative objective
 
-For a model with observations \\(x\\) and latent variables \\(z\\):
+For a joint model:
 
-\\[ p\_\theta(x,z) = \frac{\exp[-E\_\theta(x,z)]}{Z\_\theta} \\]
+\[
+p_\theta(x,z)
+=
+\frac{
+\exp[-E_\theta(x,z)]
+}{
+Z_\theta
+}
+\]
 
 The marginal likelihood is:
 
-\\[ p\_\theta(x) = \int p\_\theta(x,z)\\,dz \\]
+\[
+p_\theta(x)
+=
+\int p_\theta(x,z)\,dz
+\]
 
-We minimize:
+The reference objective is:
 
-\\[ \mathcal{L}\_{\mathrm{gen}} = -\mathbb{E}\_{p\_{\mathrm{data}}(x)} [\log p\_\theta(x)] \\]
+\[
+\mathcal L_{\mathrm{gen}}
+=
+-\mathbb E_{p_{\mathrm{data}}(x)}
+[\log p_\theta(x)]
+\]
 
-When the partition function cannot be computed exactly, use a declared estimator or an alternative statistically justified training objective.
+When the partition function cannot be calculated exactly, PRN must use a declared estimator or a statistically justified alternative objective.
 
-We should retain the exact likelihood objective as the reference definition even when the implementation uses approximations.
+The reference mathematical objective must remain explicit even when the implementation uses an approximation.
 
-## **7.2 Inference objective**
+## 30. Variational inference objective
 
-For the variational posterior:
+For:
 
-\\[ q\_\phi(z\mid x,\theta) \\]
+\[
+q_\psi(z\mid D,\theta)
+\]
 
-Define:
+and parameter posterior:
 
-\\[ \mathcal{L}\_{\mathrm{VI}} = \mathbb{E}\_{q\_\phi} [ \log q\_\phi(z\mid x,\theta) - \log p\_\theta(x,z) ] + \log p\_\theta(x) \\]
+\[
+q_\phi(\theta)
+\]
 
-This is the KL divergence:
+Define the joint approximation:
 
-\\[ D\_{\mathrm{KL}} (q\_\phi(z\mid x,\theta) \parallel p\_\theta(z\mid x)) \\]
+\[
+q(\theta,z\mid D)
+=
+q_\phi(\theta)
+q_\psi(z\mid D,\theta)
+\]
 
-The evidence term is constant with respect to \\(\phi\\).
+The joint evidence lower bound is:
 
-Thus, minimizing the first two terms trains the inference network.
+\[
+\begin{aligned}
+\operatorname{ELBO}
+=
+\mathbb E_q[
+&\log p(\theta)
++\log p(D,z\mid\theta)\\
+&-\log q_\phi(\theta)
+-\log q_\psi(z\mid D,\theta)
+]
+\end{aligned}
+\]
 
-Equivalently, maximize the ELBO:
+PRN maximizes this objective.
 
-\\[ \operatorname{ELBO} = \mathbb{E}\_{q\_\phi} [ \log p\_\theta(x,z) - \log q\_\phi(z\mid x,\theta) ] \\]
+Equivalently, the negative ELBO is the corresponding variational training loss.
 
-## **7.3 Bayesian objective**
+The objective already accounts for the parameter prior through the term involving \(p(\theta)\).
 
-For the parameter posterior:
+The implementation must not introduce an additional KL penalty for the same parameter prior relationship without a separate mathematical justification.
 
-\\[ q\_\phi(\theta) \\]
+## 31. Learning mathematical strategies
 
-We optimize:
+The mathematical reasoning controller may be trained to predict:
 
-\\[ \mathcal{L}\_{\mathrm{Bayes}} = D\_{\mathrm{KL}} (q\_\phi(\theta)\parallel p(\theta)) - \mathbb{E}\_{q\_\phi(\theta)} [ \log p\_\theta(D) ] \\]
+- Which solver is appropriate.
+- Whether symbolic or numerical methods are likely to succeed.
+- Whether formal proof search is worthwhile.
+- Whether additional precision is needed.
+- Whether problem decomposition is beneficial.
+- Which mathematical representations are suitable.
+- Which independent solvers should be consulted.
 
-When latent variables are present, we use a consistent joint ELBO:
+Its performance should be evaluated against deterministic strategies.
 
-\\[ \boxed{ \operatorname{ELBO} = \mathbb{E}\_{q\_\phi(\theta)q\_\phi(z\mid D,\theta)} [ \log p(D,z\mid\theta) ] - D\_{\mathrm{KL}}(q\_\phi(\theta)\parallel p(\theta)) - \mathbb{E}\_{q\_\phi(\theta)} [ D\_{\mathrm{KL}}( q\_\phi(z\mid D,\theta) \parallel p(z\mid\theta)) ] } \\]
+The controller's predictions must not be treated as mathematical guarantees.
 
-The objective is to maximize this bound.
+## 32. Training schedule
 
-## **7.4 Combined training**
+Recommended sequence:
 
-The initial training strategy should use:
+1. Train and validate analytic probabilistic factors.
+2. Implement and validate exact inference.
+3. Train neural energy factors on known graph structures.
+4. Train amortized inference networks using exact posterior targets where available.
+5. Introduce Bayesian parameter approximations.
+6. Add symbolic mathematical operations.
+7. Introduce structured mathematical problem representations.
+8. Add formal proof proposal and verification.
+9. Add numerical mathematics and precision control.
+10. Introduce mathematical discovery.
+11. Evaluate mathematical strategy selection.
+12. Jointly optimize components where joint training is justified.
 
-\\[ \mathcal{L} = -\operatorname{ELBO} + \lambda_s\mathcal{L}\_{\mathrm{structure}} + \lambda_r\mathcal{L}\_{\mathrm{regularization}} \\]
+Training components should remain independently ablatable.
 
-The ELBO already accounts for model fitting and Bayesian parameter regularization.
+---
 
-We should not add another independent KL penalty for the same parameters.
+# Part IX. Adaptive computation
 
-Structural learning is optional when the graph is supplied.
+## 33. Computation controller
 
-The regularization term may contain energy smoothness, architectural constraints, or other explicitly justified penalties.
+The computation controller allocates resources across PRN's subsystems.
 
-### **Training schedule**
+Define a computational budget:
 
-1. Train analytic factors and validate exact inference.
-2. Train neural factors with known graph structure.
-3. Train amortized inference networks using generated posterior targets.
-4. Introduce Bayesian parameter distributions.
-5. Introduce structural learning.
-6. Jointly optimize the trainable components.
-7. Evaluate on unseen graph structures and data-generating processes.
-
-A key idea here is to generate synthetic probabilistic models with known answers.
-
-We can use exact inference as a teacher for the learned inference system on tractable examples.
-
-This gives us direct supervision of posterior approximations rather than relying exclusively on indirect training signals.
-
-# **Part IV. Adaptive computation**
-
-## **8. Computation controller**
-
-The controller should be a separate module.
-
-Define a budget:
-
-\\[ B= (B\_{\mathrm{time}}, B\_{\mathrm{memory}}, B\_{\mathrm{iterations}}, B\_{\mathrm{samples}}) \\]
+\[
+B=
+(
+B_{\mathrm{time}},
+B_{\mathrm{memory}},
+B_{\mathrm{iterations}},
+B_{\mathrm{samples}},
+B_{\mathrm{precision}},
+B_{\mathrm{proof}}
+)
+\]
 
 The controller observes diagnostics:
 
-\\[ d_t= (r_t,\Delta_t,\widehat{\epsilon}\_t, ESS_t,c_t) \\]
+\[
+d_t=
+(
+r_t,
+\Delta_t,
+\widehat\epsilon_t,
+ESS_t,
+c_t,
+s_t
+)
+\]
 
 Where:
 
-- \\(r_t\\): message residual.
-- \\(\Delta_t\\): posterior change.
-- \\(\widehat{\epsilon}\_t\\): estimated approximation error, when available.
-- \\(ESS_t\\): effective sample size, when sampling.
-- \\(c_t\\): computational cost so far.
+- \(r_t\): inference residual.
+- \(\Delta_t\): change in posterior estimates.
+- \(\widehat\epsilon_t\): estimated error, when available.
+- \(ESS_t\): effective sample size.
+- \(c_t\): computational cost.
+- \(s_t\): current solver status.
 
-The controller chooses an action:
+The controller chooses:
 
-\\[ a_t=\pi\_\omega(d_t,B-c_t) \\]
+\[
+a_t=\pi_\omega(d_t,B-c_t)
+\]
 
-Possible actions:
+Possible actions include:
 
-- Continue message passing.
+- Continue inference.
+- Increase iteration count.
 - Change damping.
-- Increase distributional approximation complexity.
+- Increase posterior complexity.
 - Allocate more samples.
-- Switch inference operators.
-- Stop.
+- Switch inference algorithms.
+- Increase numerical precision.
+- Use an alternative mathematical solver.
+- Attempt formal verification.
+- Decompose the problem.
+- Stop computation.
 
-I would initially implement a deterministic rule-based controller.
+## 34. Adaptive stopping
 
-A learned controller introduces another source of uncertainty and makes debugging harder. We can train one later against a verified baseline.
+The system must distinguish stopping conditions.
 
-**Stopping policy:** stop when the computational budget is exhausted or a validated stopping criterion is satisfied. Never equate numerical convergence with posterior correctness.
+Examples:
 
-# **Part V. JAX implementation specification**
+- Numerical convergence.
+- Posterior approximation convergence.
+- Sufficient effective sample size.
+- Formal proof success.
+- Exhausted computation budget.
+- Solver failure.
+- Unresolved problem.
 
-## **9. Framework decisions**
+Numerical convergence does not establish that a posterior approximation is correct.
 
-The implementation should be designed around JAX's functional programming model.
+Likewise, a solver returning an answer does not establish that the answer is valid.
 
-Recommended stack:
+Every stopping decision should record its reason.
 
-| Purpose                     | Technology                                          |
-| --------------------------- | --------------------------------------------------- |
-| Numerical computation       | JAX                                                 |
-| Neural modules              | Flax NNX or Equinox                                 |
-| Optimization                | Optax                                               |
-| Probabilistic distributions | Distrax or custom distribution interfaces           |
-| Data structures             | JAX-compatible PyTrees                              |
-| Testing                     | pytest                                              |
-| Property testing            | Hypothesis                                          |
-| Numerical reference         | NumPy and SciPy                                     |
-| Experiment tracking         | MLflow or a simple reproducible experiment registry |
+## 35. Resource allocation
 
-I'd lean toward Equinox if you want the architecture to remain lightweight and functional. Flax NNX is also a reasonable choice.
+PRN should aim to maximize solution quality per unit of computational cost.
 
-Do not make the probabilistic core depend on either neural framework.
+The controller should consider:
 
-## **9.1 Suggested repository layout**
+- Expected accuracy improvement.
+- Estimated solver cost.
+- Memory requirements.
+- Precision requirements.
+- Probability of solver success, if empirically estimated.
+- Availability of exact methods.
+- Availability of formal verification.
+- Remaining resource budget.
 
-```
+The early controller should be deterministic and inspectable.
 
+A learned controller may replace or supplement it after sufficient benchmark evidence exists.
+
+---
+
+# Part X. Implementation architecture
+
+## 36. Framework decisions
+
+| Purpose | Technology |
+|---|---|
+| Numerical computation | JAX |
+| Neural modules | Equinox or Flax NNX |
+| Optimization | Optax |
+| Probability distributions | Distrax or custom interfaces |
+| Formal verification | Lean 4 |
+| Mathematical library | Mathlib |
+| Data structures | JAX-compatible PyTrees |
+| Testing | pytest |
+| Property testing | Hypothesis |
+| Numerical reference | NumPy and SciPy |
+| Experiment tracking | MLflow or reproducible experiment registry |
+
+The probabilistic core should not depend directly on the neural framework.
+
+The mathematical expression representation should also remain independent of JAX.
+
+JAX can be used as a numerical execution backend, but it should not define mathematical semantics.
+
+## 37. Suggested repository structure
+
+```text
 prn/
 |
 |-- formal/
 |   |-- PRN/
-|   |   |-- Probability/
-|   |   |   |-- Distribution.lean
-|   |   |   |-- Measure.lean
-|   |   |   |-- KL.lean
-|   |   |
-|   |   |-- Graph/
-|   |   |   |-- FactorGraph.lean
-|   |   |   |-- Scope.lean
-|   |   |   |-- Factorization.lean
-|   |   |
-|   |   |-- Energy/
-|   |   |   |-- Energy.lean
-|   |   |   |-- Partition.lean
-|   |   |
-|   |   |-- Inference/
-|   |   |   |-- SumProduct.lean
-|   |   |   |-- BeliefPropagation.lean
-|   |   |   |-- Variational.lean
-|   |   |
-|   |   |-- Bayesian/
-|   |   |   |-- Prior.lean
-|   |   |   |-- Posterior.lean
-|   |   |
-|   |   |-- PRN.lean
-|   |
-|   |-- lakefile.toml
+|       |-- Probability/
+|       |   |-- Distribution.lean
+|       |   |-- Measure.lean
+|       |   |-- KL.lean
+|       |
+|       |-- Graph/
+|       |   |-- FactorGraph.lean
+|       |   |-- Scope.lean
+|       |   |-- Factorization.lean
+|       |
+|       |-- Energy/
+|       |   |-- Energy.lean
+|       |   |-- Potential.lean
+|       |   |-- Partition.lean
+|       |
+|       |-- Inference/
+|       |   |-- SumProduct.lean
+|       |   |-- VariableElimination.lean
+|       |   |-- BeliefPropagation.lean
+|       |   |-- Variational.lean
+|       |
+|       |-- Bayesian/
+|       |   |-- Prior.lean
+|       |   |-- Posterior.lean
+|       |
+|       |-- Mathematics/
+|       |   |-- Expression.lean
+|       |   |-- Evaluation.lean
+|       |   |-- Rewrite.lean
+|       |   |-- Domain.lean
+|       |   |-- Constraints.lean
+|       |   |-- NumericalBounds.lean
+|       |
+|       |-- Verification/
+|       |   |-- Certificate.lean
+|       |   |-- ProofStatus.lean
+|       |
+|       |-- PRN.lean
 |
 |-- prn/
+|   |
 |   |-- graph/
 |   |   |-- graph.py
 |   |   |-- factors.py
@@ -526,6 +1498,46 @@ prn/
 |   |   |-- monte_carlo.py
 |   |   |-- adaptive.py
 |   |
+|   |-- mathematics/
+|   |   |-- expressions/
+|   |   |   |-- ast.py
+|   |   |   |-- types.py
+|   |   |   |-- domains.py
+|   |   |   |-- units.py
+|   |   |
+|   |   |-- symbolic/
+|   |   |   |-- algebra.py
+|   |   |   |-- calculus.py
+|   |   |   |-- linear_algebra.py
+|   |   |   |-- simplification.py
+|   |   |
+|   |   |-- numerical/
+|   |   |   |-- precision.py
+|   |   |   |-- intervals.py
+|   |   |   |-- optimization.py
+|   |   |   |-- solvers.py
+|   |   |
+|   |   |-- formal/
+|   |   |   |-- lean_interface.py
+|   |   |   |-- certificates.py
+|   |   |   |-- verification.py
+|   |   |
+|   |   |-- discovery/
+|   |   |   |-- conjectures.py
+|   |   |   |-- counterexamples.py
+|   |   |   |-- invariants.py
+|   |   |
+|   |   |-- reasoning/
+|   |   |   |-- planner.py
+|   |   |   |-- decomposition.py
+|   |   |   |-- solver_selection.py
+|   |   |   |-- diagnostics.py
+|   |   |
+|   |   |-- integration/
+|   |       |-- factor_constraints.py
+|   |       |-- probability_math.py
+|   |       |-- result_types.py
+|   |
 |   |-- training/
 |   |   |-- objectives.py
 |   |   |-- trainers.py
@@ -534,520 +1546,386 @@ prn/
 |   |   |-- metrics.py
 |   |   |-- calibration.py
 |   |   |-- benchmarks.py
+|   |   |-- math_benchmarks.py
+|   |
+|   |-- control/
+|   |   |-- budget.py
+|   |   |-- controller.py
 |   |
 |   |-- models/
-|   |   |-- prn.py
-|   |
+|       |-- prn.py
+|
 |-- tests/
 |-- benchmarks/
 |-- experiments/
 |-- docs/
 |-- pyproject.toml
-
 ```
 
-## **9.2 JAX execution rules**
+This is the logical architecture. The implementation does not need to create every file immediately.
 
-I would enforce these implementation rules:
+## 38. JAX execution rules
+
+The JAX implementation should enforce:
 
 - Pure functions for mathematical operations.
+- Explicit random number generator keys.
 - Immutable PyTrees for model and inference state.
-- Explicit PRNG keys for all random operations.
-- `jax.jit` for stable computational kernels.
-- `jax.vmap` for independent factor and sample computations.
-- `jax.lax.scan` for iterative inference.
-- Avoid Python-side control flow dependent on traced array values.
-- Static graph structure where possible.
-- Dynamic graph values represented using fixed-shape arrays and masks where appropriate.
+- JIT compilation for stable computational kernels.
+- Vectorization through `jax.vmap` where appropriate.
+- Iterative computation through `jax.lax.scan` where appropriate.
+- Bounded dynamic loops where necessary.
+- Static graph topology where practical.
+- Explicit handling of dynamic graph values.
+- No hidden random state.
+- No dependence on Python-side mutation inside compiled numerical operations.
 
-For example, a message-passing iteration should have a signature resembling:
-
-```
-def inference_step(params, graph, state, key):    messages = compute_messages(        params, graph, state    )    updated = update_beliefs(        params, graph, state, messages    )    diagnostics = compute_diagnostics(        graph, state, updated    )    return updated, diagnostics
-```
-
-And repeated execution can use `lax.scan`.
-
-For adaptive iteration, we can use a bounded loop with `lax.while_loop`, or a fixed maximum iteration count with an active-state mask.
-
-One caveat: JAX's compilation behavior makes truly dynamic graph shapes expensive. We should distinguish static graph topology from dynamic observations and factor values.
-
-## **9.3 Core JAX data structures**
-
-I would start with these conceptual structures:
-
-```
-from typing import NamedTupleimport jaximport jax.numpy as jnpclass FactorGraph(NamedTuple):    variable_count: int    factor_count: int    edge_variables: jax.Array    edge_factors: jax.Array    factor_offsets: jax.Array    variable_domains: jax.Arrayclass DistributionState(NamedTuple):    family: jax.Array    parameters: jax.Array    valid: jax.Arrayclass InferenceState(NamedTuple):    beliefs: DistributionState    messages: DistributionState    iteration: jax.Array    residual: jax.Array    converged: jax.Arrayclass InferenceBudget(NamedTuple):    max_iterations: int    max_samples: int    tolerance: float
-```
-
-This is a starting representation, not the final storage format. In particular, heterogeneous distribution parameter shapes may require separate PyTrees or family-specific state types instead of one padded parameter array.
-
-# **Part VI. Lean formalization**
-
-## **10. Formalization strategy**
-
-I would make Lean the mathematical specification of PRN, not an attempt to translate the entire JAX implementation into theorem-prover code.
-
-The formalization should establish the correctness of the underlying probabilistic operations.
-
-I strongly recommend using Mathlib and beginning with finite discrete probability spaces.
-
-Why?
-
-Because finite discrete probability gives us:
-
-- Exact normalization.
-- Exact marginalization.
-- Exact conditional probabilities.
-- Exact factor multiplication.
-- Exact sum-product inference.
-- Exact posterior calculations.
-- Concrete proofs without immediately fighting measure-theoretic abstractions.
-
-After that, we extend the framework to continuous probability measures.
-
-### **10.1 Formal mathematical types**
-
-Start with:
-
-```
-universe u v
-
-abbrev Variable := Nat
-
-structure FactorGraph where
-  variables : Finset Variable
-  factors : Finset Nat
-  scope : Nat → Finset Variable
-  valid_scope :
-    ∀ f ∈ factors, scope f ⊆ variables
-```
-
-This is a conceptual starting point. We will eventually want factor identifiers and variable identifiers to be distinct types rather than both using `Nat`.
-
-Define a finite state space:
-
-```
-def StateSpace
-    (V : Finset Variable)
-    (Domain : Variable → Type) :=
-  ∀ v, v ∈ V → Domain v
-```
-
-The exact representation can change as the formalization develops.
-
-### **10.2 Probability distributions**
-
-For finite domains, define a distribution as a normalized probability mass function.
+Mathematical expression evaluation should have a clearly defined execution interface.
 
 Conceptually:
 
+```python
+def evaluate_expression(
+    expression,
+    environment,
+    precision,
+    assumptions,
+):
+    ...
 ```
-structure FiniteDistribution (α : Type) where
-  mass : α → ℝ
-  nonnegative :
-    ∀ x, 0 ≤ mass x
-  normalized :
-    ∑ x, mass x = 1
+
+The evaluator should return both the result and diagnostic information.
+
+The exact representation should support both symbolic and numerical backends.
+
+## 39. Result and diagnostic types
+
+Every subsystem should use explicit result types.
+
+For mathematical reasoning, a conceptual interface is:
+
+```python
+class MathResult:
+    value: object
+    status: object
+    assumptions: object
+    derivation: object
+    numerical_error: object
+    proof_certificate: object
+    diagnostics: object
 ```
 
-This needs a finite-domain assumption and appropriate decidability and summability instances in the actual Lean implementation.
+The actual implementation should use strongly typed structures rather than unstructured dictionaries.
 
-Alternatively, use Mathlib's existing probability measure abstractions rather than recreating them.
+A proof certificate must be distinguished from an ordinary derivation trace.
 
-My preference:
+A numerical error estimate must be distinguished from a rigorous interval bound.
 
-- Use Mathlib's probability measure infrastructure for general probability.
-- Define convenient finite distribution wrappers for our discrete algorithms.
-- Prove that the wrappers correspond to the underlying probability measures.
+A failed solver must not return a plausible-looking value without an explicit failure status.
 
-We should not create a second probability theory unnecessarily.
+---
 
-## **11. Theorem requirements**
+# Part XI. Formalization and Lean/JAX correspondence
 
-Here is what I would formally require.
+## 40. Lean development order
 
-## **PRN formal verification targets**
+The formalization should begin with finite discrete probability spaces.
 
-**Level 1: Graph correctness**
+Recommended order:
 
-Required
+1. Finite probability distributions.
+2. Factor graphs and factor scopes.
+3. Factorized distributions.
+4. Partition-function normalization.
+5. Exact marginalization.
+6. Variable elimination.
+7. Sum-product correctness.
+8. Bayesian posterior inference.
+9. KL divergence.
+10. ELBO identity.
+11. Mathematical expression types.
+12. Symbolic rewrite correctness.
+13. Domain and assumption preservation.
+14. Constraint semantics.
+15. Selected numerical soundness properties.
+16. Continuous measure-theoretic extensions.
 
-- Every factor has a valid scope.
-- Every edge connects an existing variable and factor.
-- Factor scopes agree with graph adjacency.
+The architecture should not assume that every variable is finite merely because the initial implementation is finite and discrete.
 
-  **Level 2: Distribution correctness**
+Otherwise, the transition to continuous reasoning would require unnecessary redesign.
 
-  Required
-- Nonnegative probability mass.
-- Normalization.
-- Valid marginalization.
-- Valid conditioning when evidence has positive probability.
+## 41. Important probabilistic theorem targets
 
-  **Level 3: Energy correctness**
+### Partition-function normalization
 
-  Required
-- Nonnegative factor potentials.
-- Valid partition functions.
-- Energy-to-probability equivalence.
-- Normalization of the resulting Gibbs distribution.
+For a finite state space and nonnegative potentials:
 
-  **Level 4: Inference correctness**
+\[
+\psi_k(x_{S_k})\geq0
+\]
 
-  Required
-- Sum-product correctness on trees.
-- Variable elimination correctness.
-- Message normalization invariance under positive scaling.
-- Correctness of exact marginal calculations.
+define:
 
-  **Level 5: Bayesian correctness**
-
-  Required
-- Prior and posterior validity.
-- Bayes' rule.
-- Posterior predictive normalization.
-- Variational KL nonnegativity.
-
-  **Level 6: Approximation correctness**
-
-  Conditional guarantees
-- KL nonnegativity.
-- Validity of projected distributions.
-- Error bounds when their assumptions are satisfied.
-- Correctness of stopping conditions relative to stated criteria.
-
-### **11.1 Important Lean theorem: sum-product**
-
-For a tree-structured factor graph, sum-product should return exact marginal distributions.
-
-The theorem should have a shape similar to:
-
-\\[ \operatorname{BP}(G,\psi,i) = \operatorname{Marginal} (P_G,i) \\]
-
-Where:
-
-- \\(G\\) is a valid tree factor graph.
-- \\(\psi\\) is its collection of nonnegative factors.
-- \\(P_G\\) is the normalized joint distribution.
-- \\(i\\) is the target variable.
-
-The proof will require a careful definition of message passing and its relationship to the subtrees represented by directed messages.
-
-### **11.2 Important Lean theorem: partition function**
-
-Given a finite state space and nonnegative potentials:
-
-\\[ \psi_k(x\_{S_k})\geq0 \\]
-
-Define:
-
-\\[ \widetilde p(x)=\prod_k\psi_k(x\_{S_k}) \\]
-
-And:
-
-\\[ Z=\sum_x\widetilde p(x) \\]
-
-If:
-
-\\[ Z>0 \\]
-
-Then:
-
-\\[ p(x)=\frac{\widetilde p(x)}{Z} \\]
-
-satisfies:
-
-\\[ p(x)\geq0 \\]
+\[
+\widetilde p(x)=\prod_k\psi_k(x_{S_k})
+\]
 
 and:
 
-\\[ \sum_xp(x)=1 \\]
+\[
+Z=\sum_x\widetilde p(x)
+\]
 
-This should be one of the first nontrivial PRN proofs.
+If:
 
-### **11.3 Important Lean theorem: Bayesian predictive distribution**
+\[
+Z>0
+\]
 
-Suppose:
+then:
 
-\\[ p(y\mid x,\theta) \\]
+\[
+p(x)=\frac{\widetilde p(x)}{Z}
+\]
 
-is a valid conditional distribution and:
+is nonnegative and normalized.
 
-\\[ p(\theta\mid D) \\]
+### Exact sum-product
 
-is a valid posterior.
+For a valid tree-structured factor graph, sum-product must produce the exact marginal distribution under the corresponding factorized model.
 
-Then:
+The proof must connect directed messages to the subtrees represented by those messages.
 
-\\[ p(y\mid x,D) = \int p(y\mid x,\theta) p(\theta\mid D)d\theta \\]
+### Bayesian predictive normalization
 
-is normalized under the usual measurability and integration assumptions.
+If the conditional distribution and parameter posterior are valid probability distributions, their mixture must also be normalized under the appropriate measurability and integration assumptions.
 
-This is fundamental to our Bayesian parameter subsystem.
+### Variational identity
 
-### **11.4 What we should not claim to prove**
+The relationship between ELBO maximization and KL minimization must be formalized under the relevant assumptions.
 
-Lean cannot establish that:
+## 42. Important mathematical theorem targets
 
-- A learned neural factor matches the real world.
-- A variational posterior is close to the true posterior without additional assumptions.
-- A trained model is well calibrated on unseen data.
-- A learned inference controller always chooses the optimal computation budget.
+PRN should also formalize:
 
-Those are empirical or conditional mathematical claims.
+- Soundness of supported symbolic rewrite rules.
+- Correct substitution into well-typed expressions.
+- Preservation of mathematical domains under transformations.
+- Validity of exact arithmetic operations.
+- Soundness of interval arithmetic.
+- Validity of selected constraint representations.
+- Correctness of mathematical-to-probabilistic model transformations.
 
-We should formalize the guarantees we actually have, not manufacture the appearance of mathematical certainty.
+A rewrite rule that is valid only under an assumption must have that assumption represented in its theorem statement.
 
-# **Part VII. Benchmark suite**
+## 43. Lean-to-JAX correspondence
 
-## **12. Named probabilistic reasoning benchmarks**
+Maintain an explicit correspondence document.
 
-I looked at established benchmark resources and would build PRN's evaluation around several families rather than one enormous mixed score.
+| Lean definition | Implementation |
+|---|---|
+| `FactorGraph` | FactorGraph PyTree |
+| `FactorPotential` | Potential function |
+| `JointDistribution` | Joint log-density |
+| `PartitionFunction` | Normalization calculation |
+| `Marginal` | Marginalization kernel |
+| `Conditional` | Conditional distribution |
+| `Message` | Message state |
+| `SumProduct` | Exact message passing |
+| `VariationalPosterior` | Variational parameter PyTree |
+| `ELBO` | Differentiable objective |
+| `Expression` | Mathematical AST |
+| `Rewrite` | Symbolic transformation |
+| `DomainCondition` | Expression domain constraints |
+| `Interval` | Interval arithmetic representation |
 
-These are particularly relevant.
+For every operation:
 
-### **A. Exact Bayesian network inference**
+1. Define its mathematical semantics.
+2. Formalize the important correctness properties.
+3. Implement the corresponding operation.
+4. Write property-based tests.
+5. Compare against an independent reference.
+6. Record approximation and numerical limitations.
 
-[statistics - Bayesian Network: Calculate probability of a parent node given child node - Mathematics Stack Exchange](https://images.openai.com/static-rsc-4/7aPNtVkdTPULyDOJmiN6gnLSwIOdgFDMRNlePDTXuu7p6Amqqo8iTSsSt3dKm--vC-7R74zPgK1gXVqKlNPiP0o-hctO6ggCne_Cu0TqqPQ1i5374cSyDUvS8N6tSRf-eN8u-C3aPIsaMpRL3XUs41HLDsCkRFbkZa__HABRdUo?purpose=inline)
+This creates a disciplined connection between mathematical specification and executable implementation.
 
-**1. BNqMark-20**
+---
 
-High priority
+# Part XII. Benchmarking
 
-Exact discrete Bayesian-network inference
+## 44. Evaluation philosophy
 
-[Research paper](https://proceedings.mlr.press/v343/rodriguez26a.html?utm_source=chatgpt.com)[Dataset](https://huggingface.co/datasets/ferjorosa/bnqmark-20/blob/main/README.md?utm_source=chatgpt.com)
+PRN should never be evaluated using a single combined score during development.
 
-BNqMark-20 contains 78 binary Bayesian networks and 434 conditional-probability queries, with exact ground truth. It was developed for evaluating language models, but its underlying networks and queries are useful for testing PRN's numerical inference independently of language.&#x20;
+Different capabilities require different measurements.
 
-[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
+| Dimension | Metrics |
+|---|---|
+| Probabilistic inference | KL, total variation distance, marginal error |
+| Prediction | NLL, Brier score, CRPS |
+| Calibration | ECE, coverage, reliability |
+| Uncertainty | Posterior coverage, OOD detection |
+| Mathematics | Exact correctness, equivalence, proof success |
+| Numerical accuracy | Forward error, backward error, residual |
+| Formal verification | Kernel-accepted proof rate |
+| Discovery | Confirmed conjectures, counterexample quality |
+| Efficiency | Latency, memory, FLOPs, energy |
+| Generalization | Performance on unseen structures and problem types |
 
-Proceedings of Machine Learning Research+1
+A model that produces correct answers but consumes unreasonable resources is not necessarily a good reasoning system.
 
+A model that answers quickly but frequently produces incorrect mathematical results is not a good reasoning system either.
 
+The goal is strong performance across these dimensions.
 
-**2. bnlearn Bayesian Network Repository**
+## 45. Probabilistic benchmark suite
 
-Reference graphical models
-
-[Bayesian Network Repository](https://www.bnlearn.com/bnrepository/?utm_source=chatgpt.com)
-
-This is particularly useful for testing variable elimination, exact marginalization, conditional inference, and scaling across graph structures.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.bnlearn.com\&sz=32)
-
-Bayesian Network Repository
-
-
-
-I would add procedurally generated Bayesian networks with varying:
-
-- Number of variables.
-- Maximum node degree.
-- Graph density.
-- Conditional probability table sizes.
-- Evidence density.
-- Query complexity.
-
-This lets us measure inference complexity independently of dataset semantics.
-
-### **B. Probabilistic programming and posterior inference**
-
-**3. PPL Bench**
-
-[PPL Benchmark repository](https://github.com/mclprobability/PPLBenchmark?utm_source=chatgpt.com)
-
-PPL Bench evaluates probabilistic programming implementations across statistical models, inference methods, accuracy, and scalability. It currently includes Pyro and NumPyro support.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
-
-mclprobability/PPLBenchmark · GitHub+1
-
-
-
-This is particularly relevant because PRN is intended to be an inference system, not merely a predictive neural network.
-
-We should compare posterior quality and computational performance against established probabilistic programming implementations.
-
-### **C. Causal inference**
-
-**4. CausalBench+**
-
-[CausalBench+](https://causalbench.org/home/benchmarks?tab=datasets\&utm_source=chatgpt.com)
-
-A large benchmarking platform for causal learning with datasets, models, and evaluation metrics.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://causalbench.org\&sz=32)
-
-causalbench.org+1
-
-
-
-**5. CSuite**
-
-[CSuite repository](https://github.com/microsoft/csuite?utm_source=chatgpt.com)
-
-CSuite provides synthetic causal datasets with known causal graphs and observational and interventional data. This makes it particularly useful for separating causal structure recovery from causal effect estimation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
-
-GitHub+1
-
-
-
-**6. CausalReasoningBenchmark**
-
-[CausalReasoningBenchmark paper](https://arxiv.org/abs/2602.20571?utm_source=chatgpt.com)
-
-This benchmark evaluates causal identification and estimation separately, using structured research questions and real-world datasets. It is a useful complement to purely synthetic causal models.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
-arXiv
-
-
-
-Note that causal benchmarks test more than ordinary posterior inference. PRN will need explicit intervention semantics before claiming causal reasoning capability.
-
-### **D. Bayesian uncertainty and calibration**
-
-**7. UCI Regression Benchmark**
-
-Use established UCI regression datasets with known train/test splits.
-
-Suggested datasets:
-
-- Boston Housing, for historical comparison only.
-- Concrete Compressive Strength.
-- Energy Efficiency.
-- Yacht Hydrodynamics.
-- Protein Structure.
-- Naval Propulsion.
-- Kin8nm.
-
-Evaluate predictive log likelihood, CRPS, interval coverage, and uncertainty under distribution shift.
-
-**8. MNIST and Fashion-MNIST**
-
-Use these for classification uncertainty and distribution-shift experiments.
-
-**9. CIFAR-10 and CIFAR-100**
-
-Use these to test uncertainty estimation at higher input complexity.
-
-The benchmark should include shifted or out-of-distribution test conditions rather than just standard test accuracy.
-
-Bayesian neural network evaluation commonly includes regression, calibration, and OOD detection, so these tasks are complementary rather than interchangeable.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://elib.dlr.de\&sz=32)
-
-Elib DLR+1
-
-
-
-## **13. Additional benchmarks we should construct ourselves**
-
-Existing benchmarks won't fully test the architecture we are designing.
-
-I would create a dedicated synthetic benchmark suite called **PRN-Suite**.
-
-# **PRN-Suite**
-
-Proposed original evaluation suite
+Retain the original PRN-Suite structure:
 
 **PRN-Discrete**
-
-Exact discrete probabilistic inference.
-
 - Random Bayesian networks.
 - Discrete factor graphs.
 - Conditional probability queries.
 - Missing observations.
 
 **PRN-Continuous**
-
-Continuous posterior inference.
-
 - Gaussian graphical models.
 - Nonlinear latent-variable models.
 - Multimodal distributions.
 - Heavy-tailed distributions.
 
 **PRN-Structured**
-
-Structural dependency reasoning.
-
 - Sparse and dense graphs.
 - Trees and cyclic graphs.
 - Variable elimination.
 - Structural uncertainty.
 
 **PRN-Temporal**
-
-Sequential inference.
-
 - Hidden Markov models.
 - Switching state-space models.
 - Dynamic Bayesian networks.
 - Partially observed sequences.
 
 **PRN-Bayesian**
-
-Parameter uncertainty.
-
 - Parameter estimation.
 - Posterior prediction.
 - Prior sensitivity.
 - Epistemic uncertainty.
 
 **PRN-Energy**
-
-Energy-based inference.
-
 - Ising models.
 - Potts models.
 - Multimodal distributions.
 - Partition-function estimation.
 
 **PRN-Generalization**
-
-Robustness and generalization.
-
 - Unseen graph topologies.
 - Distribution shift.
 - Misspecified factors.
 - Incomplete evidence.
 
-Every synthetic benchmark should have an independent reference generator.
+## 46. Mathematical benchmark suite: PRN-MathBench
 
-For tractable cases, the reference generator should calculate exact distributions. For larger cases, use independently validated reference algorithms with convergence diagnostics.
+Create a dedicated mathematical benchmark suite.
 
-Do not use PRN itself to generate its own ground truth. That would be an impressively efficient way to benchmark its own mistakes.
+It should be divided into independent evaluation categories.
 
-# **Part VIII. Evaluation protocol**
+**PRN-Math-Algebra**
+- Exact arithmetic.
+- Polynomial manipulation.
+- Factorization.
+- Equation solving.
+- Inequalities.
+- Rational expressions.
 
-## **14. How we determine whether PRN is actually good**
+**PRN-Math-Calculus**
+- Differentiation.
+- Integration.
+- Limits.
+- Series.
+- Differential equations.
 
-I would establish five separate evaluation dimensions.
+**PRN-Math-Linear**
+- Matrix operations.
+- Linear systems.
+- Eigenvalues.
+- Matrix decompositions.
+- Vector spaces.
 
-| Dimension          | Primary metrics                   |
-| ------------------ | --------------------------------- |
-| Inference accuracy | KL, TV distance, marginal error   |
-| Predictive quality | NLL, Brier, CRPS                  |
-| Calibration        | ECE, coverage, reliability        |
-| Uncertainty        | Posterior coverage, OOD detection |
-| Efficiency         | Latency, memory, FLOPs, energy    |
+**PRN-Math-Discrete**
+- Combinatorics.
+- Number theory.
+- Graph theory.
+- Recurrences.
+- Discrete proofs.
 
-We should never collapse these into one score during development.
+**PRN-Math-Formal**
+- Theorem proving.
+- Lemma construction.
+- Proof completion.
+- Formal equivalence.
+- Counterexample verification.
 
-A model could be excellent at marginal inference and terrible at posterior sampling. That distinction matters.
+**PRN-Math-Numerical**
+- Numerical integration.
+- Optimization.
+- Root finding.
+- Numerical stability.
+- Precision management.
+- Interval bounds.
 
-### **Required comparisons**
+**PRN-Math-Discovery**
+- Conjecture generation.
+- Identity discovery.
+- Invariant discovery.
+- Counterexample search.
+- Formal confirmation of candidates.
 
-For each benchmark, compare PRN against:
+**PRN-Math-Applied**
+- Mathematical modeling.
+- Constrained optimization.
+- Probability derivation.
+- Scientific computation.
+- Mathematical analysis of probabilistic models.
 
-- Exact inference, when available.
+### 46.1 External benchmark resources
+
+Suitable starting points include:
+
+- <https://github.com/facebookresearch/miniF2F> for formal mathematical problems.
+- <https://github.com/zhangir-azerbayev/PutnamBench> for mathematical theorem-proving evaluation.
+- <https://github.com/hendrycks/math> for mathematical problem-solving tasks.
+- <https://github.com/openai/prm800k> for process-supervision research.
+
+These should be treated as complementary resources, not interchangeable measures of mathematical ability.
+
+In particular, natural-language mathematical answer accuracy and formal theorem-proving accuracy are different capabilities.
+
+### 46.2 Benchmark integrity
+
+Every benchmark must account for:
+
+- Data contamination.
+- Duplicate problems.
+- Training/test leakage.
+- Memorized solutions.
+- Equivalent problem variants.
+- Problem difficulty.
+- Required assumptions.
+- Available external tools.
+
+Generated synthetic tasks should have independent reference implementations.
+
+Whenever exact answers can be calculated, use them.
+
+Do not use PRN itself to generate all of its own ground truth.
+
+## 47. Required baselines
+
+Probabilistic comparisons should include:
+
+- Exact inference where available.
 - Standard belief propagation.
 - Loopy belief propagation.
 - Mean-field variational inference.
@@ -1056,25 +1934,46 @@ For each benchmark, compare PRN against:
 - Relevant Bayesian neural network baselines.
 - Relevant energy-based model baselines.
 
-### **Ablation experiments**
+Mathematical comparisons should include:
 
-Every major architectural component needs an ablation:
+- Established computer algebra systems.
+- Conventional numerical solvers.
+- Independent theorem-proving systems.
+- Learned mathematical reasoning systems.
+- Independent exact reference solvers where available.
 
-| Experiment | Component removed                |
-| ---------- | -------------------------------- |
-| A          | Bayesian parameter distributions |
-| B          | Neural energy factors            |
-| C          | Factor graph structure           |
-| D          | Learned message passing          |
-| E          | Variational refinement           |
-| F          | Adaptive inference               |
-| G          | Sampling refinement              |
+Comparisons must use equivalent problem definitions, assumptions, and resource budgets.
 
-This is how we determine whether each architectural decision is justified.
+## 48. Ablation studies
 
-### **Reproducibility requirements**
+Every major architectural component must be tested independently.
 
-Every experiment should record:
+| Experiment | Component removed |
+|---|---|
+| A | Bayesian parameter distributions |
+| B | Neural energy factors |
+| C | Factor graph structure |
+| D | Learned message passing |
+| E | Variational refinement |
+| F | Adaptive inference |
+| G | Sampling refinement |
+| H | Symbolic reasoning |
+| I | Formal verification integration |
+| J | Mathematical strategy controller |
+| K | Mathematical discovery |
+| L | Numerical precision adaptation |
+
+This determines which components actually improve the system.
+
+A component should not be retained merely because it makes the architecture look more sophisticated.
+
+---
+
+# Part XIII. Reproducibility and engineering requirements
+
+## 49. Experiment records
+
+Every experiment must record:
 
 - Random seed.
 - Dataset version.
@@ -1084,103 +1983,170 @@ Every experiment should record:
 - Software versions.
 - Number of inference iterations.
 - Number of posterior samples.
+- Numerical precision.
+- Formal verification status.
 - Training time.
 - Inference time.
 - Peak memory.
 - Evaluation metrics.
 
-Use multiple independent seeds and report uncertainty across runs.
+Use multiple independent seeds.
 
-# **Part IX. Implementation and formalization order**
+Report variability across runs.
 
-## **15. What to formalize in Lean first**
+Benchmark configurations should be versioned.
 
-I would use the following exact order.
+## 50. Testing requirements
 
-## **Lean development milestones**
+PRN should include:
 
-1. **Finite probability distributions**
+**Unit tests**
+- Test individual mathematical and probabilistic operations.
 
-   Define valid probability mass functions.
+**Property tests**
+- Check invariants across many generated inputs.
 
-   Prove nonnegativity, normalization, and marginalization.
-2. **Factor graphs**
+**Differential tests**
+- Compare against independent implementations.
 
-   Define variables, factors, scopes, adjacency, and graph validity.
+**Numerical tests**
+- Test stability, conditioning, and approximation behavior.
 
-   Prove graph consistency.
-3. **Factorized distributions**
+**Formal tests**
+- Verify Lean proofs and theorem statements.
 
-   Define products of nonnegative factor potentials.
+**Integration tests**
+- Verify interactions between the mathematical and probabilistic systems.
 
-   Prove partition-function normalization.
-4. **Exact inference**
+**Regression tests**
+- Preserve previously verified results.
 
-   Formalize variable elimination and sum-product.
+The system should test invalid inputs as aggressively as valid inputs.
 
-   Prove correctness on finite models.
-5. **Bayesian inference**
+---
 
-   Define priors, likelihoods, posteriors, and posterior predictive distributions.
+# Part XIV. Development roadmap
 
-   Prove Bayes' rule and normalization.
-6. **Variational inference**
+## 51. Phase 1: Verified probabilistic foundation
 
-   Formalize KL divergence, its nonnegativity, and the ELBO identity.
+Implement:
 
-   Prove the relationship between ELBO maximization and KL minimization.
-7. **Approximate inference**
+- Finite discrete variables.
+- Valid factor scopes.
+- Categorical factor potentials.
+- Analytic factors.
+- Exact partition functions.
+- Exact variable elimination.
+- Exact sum-product on trees.
+- Initial finite probability distributions in Lean.
 
-   Formalize projection operators and conditional error guarantees.
+Prove:
 
-   Avoid asserting general convergence without assumptions.
-8. **Energy-based distributions**
+- Probability normalization.
+- Valid marginalization.
+- Factor graph consistency.
+- Exact inference correctness.
 
-   Formalize energy functions, partition functions, and normalizability conditions.
+This phase establishes the probabilistic core before introducing complicated learned approximations.
 
-   Extend to continuous measure spaces.
+## 52. Phase 2: Initial mathematical foundation
 
-One recommendation: use finite spaces to establish the architecture's correctness first, but don't design the interfaces so they assume every variable is finite.
+Implement:
 
-Otherwise, extending the system to continuous inference later will require a rather unpleasant redesign.
+- Typed expression AST.
+- Exact integer and rational arithmetic.
+- Basic symbolic simplification.
+- Expression domain tracking.
+- Explicit assumptions.
+- Mathematical equality and inequality representations.
+- Initial Lean expression correspondence.
 
-## **16. Lean-to-JAX correspondence**
+The first objective is not to support every branch of mathematics.
 
-I would maintain an explicit correspondence document.
+It is to establish a correct mathematical representation that can be extended without changing its fundamental semantics.
 
-| Lean definition        | JAX implementation           |
-| ---------------------- | ---------------------------- |
-| `FactorGraph`          | `FactorGraph` PyTree         |
-| `FactorPotential`      | Energy/potential function    |
-| `JointDistribution`    | Joint log-density            |
-| `PartitionFunction`    | Normalization calculation    |
-| `Marginal`             | Marginalization kernel       |
-| `Conditional`          | Conditional distribution     |
-| `Message`              | Message state                |
-| `SumProduct`           | Exact message passing        |
-| `VariationalPosterior` | Variational parameter PyTree |
-| `ELBO`                 | Differentiable objective     |
+## 53. Phase 3: Probabilistic learning
 
-For each operation:
+Implement:
 
-1. Define its mathematical specification in Lean.
-2. Implement the corresponding JAX operation.
-3. Write numerical property tests.
-4. Compare against an independent reference implementation.
-5. Record any approximation introduced by the implementation.
+- Neural energy factors.
+- Hybrid energy factors.
+- Mean-field Bayesian parameters.
+- Variational inference.
+- Amortized inference.
+- Exact-inference teacher targets.
 
-This will not automatically prove that JAX executes the Lean specification, but it establishes a much stronger development discipline.
+Evaluate posterior quality against exact reference models.
 
-# **Part X. The actual first implementation**
+## 54. Phase 4: Numerical mathematics
 
-## **17. PRN v0.1 scope**
+Implement:
 
-I would deliberately keep the first implementation small.
+- Numerical linear algebra.
+- Numerical integration.
+- Root finding.
+- Optimization.
+- Arbitrary precision support.
+- Interval arithmetic.
+- Numerical diagnostics.
 
-First implementation target
+Formalize soundness properties for selected numerical operations.
 
-Implement only:
+## 55. Phase 5: Formal mathematical reasoning
 
+Implement:
+
+- Lean interface.
+- Proof candidate generation.
+- Proof checking.
+- Theorem and lemma retrieval.
+- Rewrite-rule verification.
+- Counterexample support.
+
+The first goal is not a system that proves every theorem.
+
+It is a system that never falsely reports an unverified theorem as proven.
+
+## 56. Phase 6: Mathematical strategy learning
+
+Train and evaluate:
+
+- Problem classification.
+- Solver selection.
+- Mathematical decomposition.
+- Precision selection.
+- Proof-search strategy.
+- Independent solver selection.
+
+Compare against deterministic strategy baselines.
+
+## 57. Phase 7: Discovery and advanced inference
+
+Add:
+
+- Conjecture generation.
+- Invariant discovery.
+- Advanced structured variational families.
+- Normalizing flows.
+- Sequential Monte Carlo.
+- HMC/NUTS.
+- Structural learning.
+- More advanced continuous models.
+- Distributed execution where justified.
+
+Each extension should have its own correctness conditions and benchmark evidence.
+
+---
+
+# Part XV. Initial implementation target
+
+## 58. PRN v0.1
+
+The initial implementation should remain deliberately small.
+
+Implement:
+
+**Probabilistic core**
 - Finite discrete variables.
 - Arbitrary valid factor scopes.
 - Categorical factor potentials.
@@ -1189,150 +2155,261 @@ Implement only:
 - Exact partition functions.
 - Exact variable elimination.
 - Exact sum-product on trees.
-- Mean-field variational inference.
-- Basic Bayesian neural parameter distributions.
-- A reference evaluation suite.
+- Basic mean-field variational inference.
+- Basic Bayesian parameter distributions.
 
-Do not implement normalizing flows, adaptive sampling, structural learning, or distributed execution yet.
+**Mathematical core**
+- Typed expression representation.
+- Integers and rational numbers.
+- Basic arithmetic.
+- Expression evaluation.
+- Domain tracking.
+- Assumption tracking.
+- Exact simplification for a limited set of operations.
 
-They are later extensions.
+**Formal core**
+- Lean finite probability model.
+- Factor graph definitions.
+- Partition-function proof.
+- Exact inference proofs.
+- Initial mathematical expression definitions.
+- Verified basic rewrite rules.
 
-### **Initial test problem**
+Do not implement every advanced mathematical domain immediately.
 
-Start with a three-variable Bayesian network:
+Do not implement distributed inference, structural learning, normalizing flows, or sophisticated adaptive sampling before the foundational operations have been validated.
 
-\\[ A\rightarrow B\rightarrow C \\]
+## 59. Initial probabilistic regression problem
 
-Let:
+Use the three-variable Bayesian network:
 
-\\[ P(A=1)=0.4 \\]
+\[
+A\rightarrow B\rightarrow C
+\]
 
-\\[ P(B=1\mid A=1)=0.8 \\]
+With:
 
-\\[ P(B=1\mid A=0)=0.2 \\]
+\[
+P(A=1)=0.4
+\]
 
-\\[ P(C=1\mid B=1)=0.9 \\]
+\[
+P(B=1\mid A=1)=0.8
+\]
 
-\\[ P(C=1\mid B=0)=0.1 \\]
+\[
+P(B=1\mid A=0)=0.2
+\]
 
-The exact answer is:
+\[
+P(C=1\mid B=1)=0.9
+\]
 
-\\[ P(C=1) = 0.4(0.8)(0.9) + 0.4(0.2)(0.1) + 0.6(0.2)(0.9) + 0.6(0.8)(0.1) \\]
+\[
+P(C=1\mid B=0)=0.1
+\]
 
-\\[ \boxed{P(C=1)=0.42} \\]
+The exact marginal is:
 
-This tiny example should be implemented in Lean and JAX.
+\[
+\begin{aligned}
+P(C=1)=
+&0.4(0.8)(0.9)\\
+&+0.4(0.2)(0.1)\\
+&+0.6(0.2)(0.9)\\
+&+0.6(0.8)(0.1)
+\end{aligned}
+\]
 
-Both implementations should agree with the exact answer.
+Therefore:
 
-Then test conditional inference:
+\[
+\boxed{P(C=1)=0.42}
+\]
 
-\\[ P(A=1\mid C=1) = \frac{P(A=1,C=1)}{P(C=1)} \\]
+The conditional probability is:
 
-\\[ = \frac{0.4(0.8(0.9)+0.2(0.1))}{0.42} \\]
+\[
+P(A=1\mid C=1)
+=
+\frac{P(A=1,C=1)}{P(C=1)}
+\]
 
-\\[ \boxed{P(A=1\mid C=1)=\frac{37}{70}} \\]
+\[
+=
+\frac{0.4(0.8(0.9)+0.2(0.1))}{0.42}
+\]
 
-These become initial regression tests.
+Therefore:
 
-# **18. Final architectural decisions**
+\[
+\boxed{P(A=1\mid C=1)=\frac{37}{70}}
+\]
 
-Here is the specification I would freeze as the initial design baseline.
+Both Lean and JAX implementations should reproduce these results.
 
-| Decision                        | Selection                             |
-| ------------------------------- | ------------------------------------- |
-| Canonical representation        | Factor graphs                         |
-| Distribution model              | Factorized energy-based distributions |
-| Neural parameter uncertainty    | Bayesian neural networks              |
-| Factor implementation           | Analytic, neural, hybrid              |
-| Initial posterior approximation | Structured-capable variational family |
-| Initial inference               | Exact inference + sum-product         |
-| Approximate inference           | Learned message passing + VI          |
-| Sampling                        | Optional Monte Carlo operators        |
-| Structure learning              | Optional posterior over graphs        |
-| Computation control             | Adaptive, initially rule-based        |
-| Implementation                  | Python + JAX                          |
-| Formal specification            | Lean 4 + Mathlib                      |
-| Initial domain                  | Finite discrete probabilistic models  |
+They become initial regression tests for the probabilistic subsystem.
 
-## **19. Three things I would investigate before expanding the architecture**
+## 60. Initial mathematical regression problems
 
-These are particularly important research directions.
+Use exact arithmetic:
+
+\[
+\frac13+\frac16=\frac12
+\]
+
+Use assumption-aware simplification:
+
+\[
+\sqrt{x^2}=|x|
+\]
+
+Then test:
+
+\[
+x\geq0\implies\sqrt{x^2}=x
+\]
+
+Test domain preservation:
+
+\[
+\frac{x^2-1}{x-1}=x+1
+\]
+
+with the condition:
+
+\[
+x\neq1
+\]
+
+Test symbolic differentiation:
+
+\[
+\frac{d}{dx}(x^3+2x)=3x^2+2
+\]
+
+Test numerical approximation separately from exact symbolic computation.
+
+The same mathematical expression should be evaluated through multiple backends where practical.
+
+A numerical result should be compared against an exact result or a validated reference.
+
+---
+
+# Part XVI. Final architectural decisions
+
+## 61. Frozen design baseline
+
+| Decision | Selection |
+|---|---|
+| Canonical probabilistic representation | Factor graphs |
+| Probability model | Factorized energy-based distributions |
+| Factor types | Analytic, neural, constraint, hybrid |
+| Neural uncertainty | Bayesian neural parameters |
+| Posterior approximation | Structured-capable variational families |
+| Exact inference | Variable elimination and sum-product |
+| Approximate inference | Belief propagation, VI, amortized inference |
+| Sampling | Optional Monte Carlo operators |
+| Graph learning | Optional structural posterior |
+| Mathematical representation | Typed symbolic expression AST/DAG |
+| Symbolic reasoning | Exact, assumption-aware transformations |
+| Numerical reasoning | Precision-aware numerical solvers |
+| Mathematical proof | Lean 4 and Mathlib |
+| Learned mathematical reasoning | Proposal generation and strategy selection |
+| Mathematical discovery | Conjectures, invariants, and counterexamples |
+| Verification boundary | Kernel-accepted formal proofs |
+| Computation control | Adaptive, initially rule-based |
+| Implementation | Python and JAX |
+| Formal specification | Lean 4 and Mathlib |
+| Initial probabilistic domain | Finite discrete models |
+| Initial mathematical domain | Exact arithmetic and basic symbolic algebra |
+
+## 62. Critical research questions
+
+Three original probabilistic research questions remain important:
 
 **1. Amortized inference versus learned message passing**
 
-Do we actually need both?
+Can a graph-conditioned inference network provide most of the benefits of learned message passing?
 
-Perhaps a graph-conditioned inference network can provide most of the benefit of message passing. Alternatively, combining them may substantially improve posterior approximation.
+Does combining both materially improve posterior approximation?
 
-We should benchmark both independently.
+Evaluate both independently.
 
 **2. Bayesian energy networks**
 
 How should uncertainty in energy functions propagate into normalized probability distributions?
 
-In particular:
+In general:
 
-\\[ \mathbb{E}\_{\theta} \left[ \frac{\exp(-E\_\theta(x))}{Z\_\theta} \right] \neq \frac{ \exp(-\mathbb{E}\_{\theta}[E\_\theta(x)]) }{ Z } \\]
+\[
+\mathbb E_\theta
+\left[
+\frac{\exp(-E_\theta(x))}{Z_\theta}
+\right]
+\neq
+\frac{
+\exp(-\mathbb E_\theta[E_\theta(x)])
+}{
+Z
+}
+\]
 
-In general, averaging energies is not equivalent to averaging the resulting distributions.
+Averaging energies is not equivalent to averaging the resulting probability distributions.
 
-This distinction should influence the implementation of Bayesian factor sampling.
+This must influence the implementation of Bayesian factor sampling.
 
-**3. Learning when inference is necessary**
+**3. Predicting inference difficulty**
 
-Can we predict the computational difficulty of a graph and allocate inference resources before running expensive operations?
+Can PRN estimate computational difficulty before running expensive inference?
 
-That could be a substantial efficiency improvement.
+Can it use graph structure, factor properties, and previous solver performance to allocate resources more effectively?
 
-## **20. The immediate development plan**
+Three additional mathematical research questions should be investigated:
 
-# **PRN development checklist**
+**4. Learned mathematical strategy selection**
 
-Recommended initial milestones
+Can a learned controller outperform well-designed deterministic mathematical solver selection without compromising reliability?
 
-**Progress**
+**5. Proof-guided symbolic reasoning**
 
-## **0/15**
+Can formal theorem proving improve symbolic transformation selection and reduce the number of invalid candidate operations?
 
-Create Lean 4 + Mathlib project
+**6. Mathematical reasoning as probabilistic structure**
 
-Formalize finite probability distributions
+Can exact mathematical relationships be used to construct better probabilistic models, reduce uncertainty, and improve inference efficiency?
 
-Formalize factor graphs and factor scopes
+---
 
-Prove energy normalization for finite spaces
+# Part XVII. Definition of success
 
-Prove exact marginalization
+## 63. What PRN should ultimately become
 
-Prove sum-product correctness on trees
+The intended end state is a system in which:
 
-Formalize Bayesian posterior prediction
+- Probabilistic models have explicit mathematical semantics.
+- Inference algorithms are independent of the models they solve.
+- Bayesian parameter uncertainty is propagated correctly.
+- Neural components learn useful relationships and reasoning strategies.
+- Mathematical expressions have typed, explicit representations.
+- Symbolic transformations preserve their assumptions.
+- Numerical calculations report meaningful reliability information.
+- Formal proofs are checked by a trusted kernel.
+- Mathematical conjectures remain separate from established results.
+- Mathematical constraints can be integrated into probabilistic models.
+- Computation is allocated according to measurable difficulty and resource requirements.
+- Every subsystem can be tested and evaluated independently.
 
-Formalize KL divergence and ELBO
+The key distinction is that PRN should not merely produce answers. It should produce answers with an explicit account of **what was calculated, how it was calculated, what assumptions were required, how reliable the result is, and what has actually been verified**.
 
-Implement equivalent finite probability operations in JAX
+The architecture is not successful because it contains many sophisticated components. It is successful when those components produce measurable improvements and their interactions remain mathematically defensible.
 
-Implement exact variable elimination
+## 64. Immediate development objective
 
-Implement exact sum-product
+The first meaningful milestone should be:
 
-Validate Lean/JAX regression examples
+> PRN can construct a probabilistic graphical model, perform exact posterior inference on tractable instances, represent and manipulate basic mathematical expressions, preserve domain assumptions, and verify the mathematical core of these operations in Lean.
 
-Run BNqMark-20 and bnlearn network tests
+Only after that foundation is established should learned inference and more advanced mathematical reasoning be introduced.
 
-Implement neural energy factors
-
-Introduce variational inference
-
-**My final recommendation:** Formalize the finite discrete probabilistic core first. Make Lean prove the graph, energy, normalization, Bayesian, and exact inference mathematics. Then implement those exact operations in JAX before introducing learned approximations.
-
-The first meaningful research milestone should be:
-
-> PRN can construct a probabilistic graphical model, calculate exact posterior marginals on tractable instances, and produce identical results to an independently verified reference implementation.
-
-Only after that should we start replacing exact inference with learned inference.
-
-That gives us a defensible foundation for the much more ambitious goal: a general-purpose probabilistic reasoning architecture that delivers unusually strong posterior accuracy per unit of computation.
-
-And importantly, we will have a way to tell whether it actually works.
+This creates a research architecture with a trustworthy mathematical foundation, rather than a large collection of neural components whose correctness is difficult to establish.
