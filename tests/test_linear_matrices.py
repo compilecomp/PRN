@@ -1,5 +1,5 @@
 # CEP:FILE: tests/test_linear_matrices.py
-# CEP:WHAT: Exact rational matrix tests: hand-computed determinant, inverse, transpose, rank, and linear-system fixtures verified against the module without using it for ground truth, inverse-product identity checks in two and three dimensions, term-by-term solution satisfaction recomputed with plain Fraction arithmetic, and the declared invalid-input raises (ragged rows, empty input, non-sequence rows, float entries, non-square determinant, singular inverse, dimension-mismatch product, mismatched solve vector).
+# CEP:WHAT: Exact rational matrix tests: hand-computed determinant, inverse, transpose, rank, and linear-system fixtures verified against the module without using it for ground truth, inverse-product identity checks in two and three dimensions, term-by-term solution satisfaction recomputed with plain Fraction arithmetic, and the declared invalid-input raises (ragged rows, empty input, non-sequence rows, float entries, boolean and unparseable-string entries, the exact-zero singular determinant, non-square determinant, singular inverse, dimension-mismatch product, malformed transpose and rank operands, mismatched solve vector, and a non-sequence solve vector).
 # CEP:WHY: design.md section 14 (Linear algebra) lists matrix multiplication, determinants, matrix inverses under valid conditions, rank, and linear systems among the initial symbolic capabilities, and design.md section 46 places matrix operations and linear systems in the PRN-Math-Linear category of PRN-MathBench; design.md section 13.1 mandates exact arithmetic with no silent floating-point replacement, so every expected value here is a hand-computed exact Fraction fixture and the term-by-term equation checks recompute the residuals independently of the module under test.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -89,6 +89,17 @@ K_FLOAT_ROWS: tuple = ((1.5, 2),)
 K_SHORT_VECTOR: tuple = (Fraction(1),)
 K_INT_VECTOR: tuple = (1, 1)
 K_ONES_VECTOR: tuple = (Fraction(1), Fraction(1))
+
+# Constructor-conversion fixtures: a boolean entry, an unparseable string entry, and a zero-denominator string entry.
+K_BOOL_ROWS: tuple = ((True,),)
+K_UNPARSEABLE_STRING_ROWS: tuple = (("not a fraction",),)
+K_ZERO_DENOMINATOR_ROWS: tuple = (("1/0",),)
+
+# The exact zero determinant of the singular rank-one fixture.
+K_ZERO_DETERMINANT: Fraction = Fraction(0)
+
+# A right-side vector that is not a list or tuple for the solve rejection probe.
+K_NON_SEQUENCE_VECTOR: str = "not a list"
 
 
 # CEP:ID: CS-169
@@ -317,3 +328,62 @@ def test_mismatched_solve_vector_raises():
         solve_linear_system(matrix_from_rows(K_DENSE_ROWS_TWO), list(K_SHORT_VECTOR))
     with pytest.raises(ValueError, match="Fraction vector entries"):
         solve_linear_system(matrix_from_rows(K_DENSE_ROWS_TWO), list(K_INT_VECTOR))
+
+
+# CEP:WHAT: The constructor's conversion gate rejects a boolean entry, an unparseable string entry, and a zero-denominator string entry, each with the documented ValueError.
+# CEP:WHY: design.md section 13.1 requires the single conversion point to fail loudly on every unsupported literal form: a boolean entry must not silently become a zero-or-one rational, and a string that fractions.Fraction cannot parse or that denotes a zero denominator must be rejected at construction with the module's own ValueError instead of leaking the parser's error type.
+# CEP:STATUS: complete
+# CEP:FAILURE: absence of the declared raise on any of the three fixtures fails.
+# CEP:ASSUMES: each fixture carries exactly the one defect it probes.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: adversarial input.
+def test_as_fraction_rejects_bool_and_unparseable_strings():
+    with pytest.raises(ValueError, match="boolean"):
+        matrix_from_rows(K_BOOL_ROWS)
+    with pytest.raises(ValueError, match="cannot convert"):
+        matrix_from_rows(K_UNPARSEABLE_STRING_ROWS)
+    with pytest.raises(ValueError, match="cannot convert"):
+        matrix_from_rows(K_ZERO_DENOMINATOR_ROWS)
+
+
+# CEP:WHAT: The determinant of the singular rank-one fixture (one, two, two, four) is the exact zero Fraction rather than a raise, distinct from the singular raise of the inverse.
+# CEP:WHY: The module documents an exact zero return when a column has no nonzero pivot (a pivotless column means the determinant is exactly zero), and that convention must be pinned separately from the inverse's singular ValueError so the two failure modes are not confused.
+# CEP:STATUS: complete
+# CEP:FAILURE: any nonzero determinant value, or a raise, fails.
+# CEP:ASSUMES: the fixture rows are proportional, so the determinant is exactly zero.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: no untrusted input.
+def test_matrix_determinant_returns_zero_for_singular_matrix():
+    singular_determinant = matrix_determinant(matrix_from_rows(K_RANK_ONE_ROWS))
+    assert singular_determinant == K_ZERO_DETERMINANT
+    assert isinstance(singular_determinant, Fraction)
+
+
+# CEP:WHAT: The transpose rejects a ragged matrix and the rank rejects a matrix holding non-Fraction int entries, both through their documented operand validation.
+# CEP:WHY: Every public operation revalidates its operands rather than trusting the constructor, so malformed direct input must fail loudly at the operation itself; the rank's contract documents the Fraction-entry requirement explicitly, which the int-entry fixture violates while remaining a valid rectangular matrix.
+# CEP:STATUS: complete
+# CEP:FAILURE: absence of the declared raise fails.
+# CEP:ASSUMES: the ragged fixture and the int-entry fixture carry exactly the defects they probe.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: adversarial input.
+def test_transpose_and_rank_reject_malformed_input():
+    with pytest.raises(ValueError, match="rectangular"):
+        matrix_transpose(K_RAGGED_ROWS)
+    with pytest.raises(ValueError, match="Fraction entries"):
+        matrix_rank(K_DET_INT_ROWS)
+
+
+# CEP:WHAT: The solver rejects a right-side vector that is not a list or tuple with the documented ValueError.
+# CEP:WHY: The module contract requires the vector as a list or tuple of Fractions, so a non-sequence right side must fail at the entry gate with the contract message instead of reaching the elimination and failing with an opaque error.
+# CEP:STATUS: complete
+# CEP:FAILURE: absence of the declared raise fails.
+# CEP:ASSUMES: the matrix fixture is a valid square Fraction matrix.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: adversarial input.
+def test_solve_rejects_non_sequence_vector():
+    with pytest.raises(ValueError, match="list or tuple of Fractions"):
+        solve_linear_system(matrix_from_rows(K_DENSE_ROWS_TWO), K_NON_SEQUENCE_VECTOR)

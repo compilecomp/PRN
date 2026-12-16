@@ -30,11 +30,14 @@ K_VECTOR_3: tuple = (Fraction(5), Fraction(13), Fraction(4))
 # The exact Fraction solution of K_MATRIX_3 times x equals K_VECTOR_3.
 K_SOLUTION_3: tuple = (Fraction(2), Fraction(3), Fraction(1))
 
-# The fixed rank-deficient 3x3 matrix (row 2 is the average of rows 1 and 3).
+# The fixed rank-deficient 3x3 matrix (row 2 is twice row 1).
 K_RANK_MATRIX: tuple = ((1, 2, 3), (2, 4, 6), (1, 1, 1))
 
 # The rank of K_RANK_MATRIX (hand-computed reference).
 K_RANK_EXPECTED: int = 2
+
+# The fixed singular 2x2 matrix of the loud-failure row (row 2 is twice row 1).
+K_SINGULAR_MATRIX_2: tuple = ((1, 2), (2, 4))
 
 # The fixed 2x3 and 3x2 matrices of the product row.
 K_PRODUCT_LEFT: tuple = ((1, 2, 3), (4, 5, 6))
@@ -70,24 +73,42 @@ def reference_array(rows):
 # CEP:WHAT: Converts one exact Fraction matrix into a float deviation matrix against a NumPy array.
 # CEP:WHY: The per-row metric is the maximum absolute deviation of the exact entries from the reference entries.
 # CEP:STATUS: complete
-# CEP:FAILURE: none.
-# CEP:ASSUMES: shapes match.
+# CEP:FAILURE: raises ValueError when the exact and reference matrices differ in row count, differ in any row's column count, or are both empty, so a mis-shaped or empty pairing can never silently return a passing deviation of zero.
+# CEP:ASSUMES: exact and reference are non-empty matrices of matching row and column counts, enforced by the explicit length checks rather than silently assumed.
 # CEP:COST: linear in entries.
 # CEP:EVIDENCE: the linear rows of the gate report.
 # CEP:SECURITY: no untrusted input.
 def matrix_deviation(exact, reference):
+    if len(exact) != len(reference):
+        raise ValueError(
+            "matrix_deviation requires matching row counts: "
+            + str(len(exact))
+            + " versus "
+            + str(len(reference))
+        )
+    if len(exact) == 0:
+        raise ValueError("matrix_deviation requires non-empty matrices; both are empty")
+    for row, ref_row in zip(exact, reference):
+        if len(row) != len(ref_row):
+            raise ValueError(
+                "matrix_deviation requires matching column counts: "
+                + str(len(row))
+                + " versus "
+                + str(len(ref_row))
+            )
     deviations = [
         abs(float(value) - float(ref))
         for row, ref_row in zip(exact, reference)
         for value, ref in zip(row, ref_row)
     ]
-    return max(deviations) if deviations else K_BOOLEAN_PASS
+    return max(deviations)
 
 
-# CEP:WHAT: Runs the PRN-Math-Linear category: exact determinant, inverse, rank, linear system, and matrix product rows, each with a per-problem metric against a NumPy reference and, where exact, a Fraction reference.
-# CEP:WHY: design.md section 46 PRN-Math-Linear (matrix operations, linear systems, eigenvalue-adjacent rank behavior) with NumPy as the independent solver baseline of section 47 and hand-computed Fraction references wherever the answer is exactly computable (section 46.2).
+# CEP:ID: CS-174
+# CEP:WHAT: Runs the PRN-Math-Linear category: exact determinant, inverse, rank, linear system, and matrix product rows plus the singular-inverse loud-failure row, each with a per-problem metric against a NumPy reference and, where exact, a Fraction reference.
+# CEP:WHY: design.md section 46 PRN-Math-Linear (matrix operations, linear systems, exact rank determination by row-echelon reduction) with NumPy as the independent solver baseline of section 47 and hand-computed Fraction references wherever the answer is exactly computable (section 46.2); the singular-inverse row exercises the core's documented loud failure path per design.md section 50 (invalid inputs tested as aggressively as valid ones).
 # CEP:STATUS: complete
-# CEP:FAILURE: any exact deviation above 0 or any NumPy deviation above the declared tolerance fails its row.
+# CEP:FAILURE: any exact deviation above 0 or any NumPy deviation above the declared tolerance fails its row; the singular-inverse loud-failure row fails when the core does not raise its documented ValueError; a strict pairing length mismatch raises ValueError before the rows are built.
 # CEP:ASSUMES: the adapter's linear wrappers delegate to the exact rational linear module.
 # CEP:COST: constant per problem.
 # CEP:EVIDENCE: the linear rows of the gate report.
@@ -118,6 +139,33 @@ def category_linear():
     solution_deviation = max(
         abs(float(value) - ref) for value, ref in zip(solution, solution_reference)
     )
+    if len(solution) != len(K_SOLUTION_3):
+        raise ValueError(
+            "linear_system_exact pairing requires equal lengths: "
+            + str(len(solution))
+            + " versus "
+            + str(len(K_SOLUTION_3))
+        )
+    if len(product) != len(K_PRODUCT_EXPECTED):
+        raise ValueError(
+            "matrix_product_exact pairing requires equal row counts: "
+            + str(len(product))
+            + " versus "
+            + str(len(K_PRODUCT_EXPECTED))
+        )
+    for row, ref_row in zip(product, K_PRODUCT_EXPECTED):
+        if len(row) != len(ref_row):
+            raise ValueError(
+                "matrix_product_exact pairing requires equal column counts: "
+                + str(len(row))
+                + " versus "
+                + str(len(ref_row))
+            )
+    singular_inverse_raised = False
+    try:
+        adapter.matrix_inverse(adapter.fraction_matrix(K_SINGULAR_MATRIX_2))
+    except ValueError:
+        singular_inverse_raised = True
     rows = [
         outcome(
             "determinant_exact",
@@ -144,6 +192,13 @@ def category_linear():
             "exact A times A inverse equals the identity",
         ),
         outcome(
+            "singular_inverse_raises",
+            K_BOOLEAN_PASS if singular_inverse_raised else K_BOOLEAN_FAIL,
+            K_BOOLEAN_TOLERANCE,
+            "matrix_inverse of the singular fixture raised the documented ValueError: "
+            + str(singular_inverse_raised),
+        ),
+        outcome(
             "rank_deficient_matrix",
             K_BOOLEAN_PASS if rank == K_RANK_EXPECTED else K_BOOLEAN_FAIL,
             K_BOOLEAN_TOLERANCE,
@@ -156,7 +211,7 @@ def category_linear():
                 for value, expected in zip(solution, K_SOLUTION_3)
             ),
             K_EXACT_TOLERANCE,
-            "exact solution equals (1, 2, 3) as Fractions",
+            "exact solution equals (2, 3, 1) as Fractions",
         ),
         outcome(
             "linear_system_numpy_reference",

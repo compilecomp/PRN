@@ -20,7 +20,7 @@ never as a silent skip.
 import importlib
 from fractions import Fraction
 
-# Expected module paths of the parallel mathematics core (design.md section 9.1
+# Expected module paths of the parallel mathematics core (design.md section 37
 # repository structure; lazy imports keep these names out of import time).
 K_MODULE_AST: str = "prn_core.mathematics.expressions.ast"
 K_MODULE_DOMAINS: str = "prn_core.mathematics.expressions.domains"

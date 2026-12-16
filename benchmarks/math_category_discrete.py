@@ -34,6 +34,11 @@ K_GCD_A: int = 1071
 K_GCD_B: int = 462
 K_MOD_INVERSE_VALUE: int = 3
 K_MOD_INVERSE_MODULUS: int = 1013
+
+# The non-coprime loud-failure probe of the modular-inverse row (the pair's gcd is not one).
+K_NON_INVERTIBLE_VALUE: int = 2
+K_NON_INVERTIBLE_MODULUS: int = 4
+
 K_PRIME_PROBE: int = 97
 K_PRIME_COMPOSITE_PROBE: int = 91
 K_PRIME_BOUND: int = 200
@@ -41,6 +46,10 @@ K_PRIME_BOUND: int = 200
 # Fibonacci recurrence constants: t(n) = t(n-1) + t(n-2).
 K_FIB_COEFFICIENTS: tuple = (1, 1)
 K_FIB_INITIAL: tuple = (0, 1)
+
+# The count of pre-seeded initial terms.
+K_FIB_INITIAL_TERMS: int = 2
+
 K_FIB_INDEX: int = 16
 K_FIB_TERM_16: int = 987
 
@@ -81,7 +90,7 @@ def reference_is_prime(value):
 # CEP:WHAT: The reference brute-force modular inverse: the smallest positive x with value times x congruent to 1 modulo the modulus.
 # CEP:WHY: The modular-inverse row must be confirmed by an independent exhaustive search over the residue range (design.md section 46.2), never through the core's extended Euclid algorithm.
 # CEP:STATUS: complete
-# CEP:FAILURE: returns None when no inverse exists (the gate then compares against the core's explicit failure).
+# CEP:FAILURE: returns None when no inverse exists; the category's non_invertible_modulus_raises row separately asserts the core's documented coprimality ValueError on the non-coprime probe.
 # CEP:ASSUMES: modulus is greater than one.
 # CEP:COST: linear in the modulus.
 # CEP:EVIDENCE: the discrete rows of the gate report.
@@ -103,7 +112,7 @@ def reference_modular_inverse(value, modulus):
 # CEP:SECURITY: no untrusted input.
 def reference_fibonacci(index):
     terms = [K_FIB_INITIAL[0], K_FIB_INITIAL[1]]
-    for _ in range(K_PRIME_FLOOR, index + 1):
+    for _ in range(K_FIB_INITIAL_TERMS, index + 1):
         terms.append(
             terms[len(terms) - K_LAST_OFFSET] + terms[len(terms) - K_PENULTIMATE_OFFSET]
         )
@@ -122,10 +131,11 @@ def reference_prime_census(bound):
     return [reference_is_prime(value) for value in range(bound)]
 
 
-# CEP:WHAT: Runs the PRN-Math-Discrete category: combinatorics, number theory, recurrences, and graph properties rows with per-problem metrics.
-# CEP:WHY: design.md section 46 PRN-Math-Discrete with the standard library and local brute-force loops as the independent references of section 46.2.
+# CEP:ID: CS-175
+# CEP:WHAT: Runs the PRN-Math-Discrete category: combinatorics, number theory, recurrences, and graph properties rows plus the non-invertible modulus loud-failure row, with per-problem metrics.
+# CEP:WHY: design.md section 46 PRN-Math-Discrete with the standard library and local brute-force loops as the independent references of section 46.2; the loud-failure row exercises the core's documented failure path per design.md section 50 (invalid inputs tested as aggressively as valid ones).
 # CEP:STATUS: complete
-# CEP:FAILURE: any disagreement with the independent references fails its row.
+# CEP:FAILURE: any disagreement with the independent references fails its row; the non-invertible modulus loud-failure row fails when the core does not raise its documented ValueError.
 # CEP:ASSUMES: the adapter's discrete wrappers delegate to the exact discrete mathematics modules.
 # CEP:COST: constant per problem plus the linear brute-force references.
 # CEP:EVIDENCE: the discrete rows of the gate report.
@@ -151,6 +161,11 @@ def category_discrete():
     degrees = adapter.degrees_from_adjacency([list(row) for row in K_ADJACENCY])
     degrees_ok = tuple(degrees) == K_DEGREES_EXPECTED
     edge_count = adapter.edge_count_from_degrees(list(degrees))
+    non_invertible_raises = False
+    try:
+        adapter.modular_inverse(K_NON_INVERTIBLE_VALUE, K_NON_INVERTIBLE_MODULUS)
+    except ValueError:
+        non_invertible_raises = True
     rows = [
         outcome(
             "factorial_exact",
@@ -175,6 +190,17 @@ def category_discrete():
             K_BOOLEAN_PASS if inverse == inverse_reference else K_BOOLEAN_FAIL,
             K_BOOLEAN_TOLERANCE,
             f"inverse {inverse} brute-force reference {inverse_reference}",
+        ),
+        outcome(
+            "non_invertible_modulus_raises",
+            K_BOOLEAN_PASS if non_invertible_raises else K_BOOLEAN_FAIL,
+            K_BOOLEAN_TOLERANCE,
+            "modular_inverse of "
+            + str(K_NON_INVERTIBLE_VALUE)
+            + " under modulus "
+            + str(K_NON_INVERTIBLE_MODULUS)
+            + " raised the documented coprimality ValueError: "
+            + str(non_invertible_raises),
         ),
         outcome(
             "primality_prime_probe",

@@ -148,6 +148,7 @@ def sampled_counterexample_search(claim, domain, seed, budget, claim_description
     return NoCounterexampleFound(claim_description=claim_description, points_tested=points_tested)
 
 
+# CEP:ID: CS-181
 # CEP:WHAT: The bounded counterexample search entry point: dispatches to the exhaustive or the seeded sampled mode.
 # CEP:WHY: Callers declare a search domain and mode once; the entry point keeps the record types and budget accounting uniform.
 # CEP:STATUS: complete

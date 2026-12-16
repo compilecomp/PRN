@@ -1,7 +1,7 @@
 {
   "schema": "prn-function-registry/1.0",
   "domain": "CS",
-  "notes": "Python functions over ten lines of code carry CEP:ID declarations and dual-tier documentation per CEP&CC chapter 68 (the single grandfathered exception is the v0.1 lint engine's own file matcher). Lean declarations are documented by their module file headers and CEP comment blocks; Lean theorems are proof objects rather than functions, and the Lean tree's zero-unproven-obligations gate (lake build plus the sorry grep) carries the verification responsibility.",
+  "notes": "Python functions over ten lines of code carry CEP:ID declarations and dual-tier documentation per CEP&CC chapter 68; the v0.1 lint engine's file matcher is the one grandfathered exception. Lean declarations are documented by their module file headers and CEP comment blocks; Lean theorems are proof objects rather than functions, and the Lean tree's zero-unproven-obligations gate (lake build plus the sorry grep) carries the verification responsibility.",
   "functions": [
     {
       "id": "CS-001",
@@ -787,7 +787,7 @@
       "id": "CS-140",
       "name": "chain_marginal_probability",
       "path": "prn_core/mathematics/integration/probability_math.py",
-      "summary": "Derives the marginal P(C=1) of the three-variable chain as a real expression tree: the four law-of-total-probability products are built as AST nodes and summed, then evaluated exactly by the symbolic evaluator."
+      "summary": "Derives the marginal P(C=1) of the three-variable chain as a real expression tree. The four law-of-total-probability products are built as AST nodes and summed, then evaluated exactly by the symbolic evaluator."
     },
     {
       "id": "CS-141",
@@ -805,13 +805,13 @@
       "id": "CS-143",
       "name": "_as_fraction",
       "path": "prn_core/mathematics/linear/matrix.py",
-      "summary": "Turns one raw entry (an int, a string like '3/5', or a Fraction) into an exact Fraction, and rejects floats and booleans loudly so a silent decimal-to-fraction guess can never sneak into exact arithmetic."
+      "summary": "Turns one raw entry (an int, a string like '3/5', or a Fraction) into an exact Fraction. It rejects floats and booleans loudly so a silent decimal-to-fraction guess can never sneak into exact arithmetic."
     },
     {
       "id": "CS-144",
       "name": "_gauss_jordan_reduce",
       "path": "prn_core/mathematics/linear/matrix.py",
-      "summary": "The shared exact Gauss-Jordan reduction engine: it reduces an augmented Fraction matrix while returning every pivot choice so callers can distinguish a true zero pivot (singular) from a pivot found lower in the column."
+      "summary": "The shared exact Gauss-Jordan reduction over an augmented Fraction matrix. It raises ValueError naming the operation and the failing column when a pivot column is exhausted, and returns the fully reduced augmented matrix otherwise."
     },
     {
       "id": "CS-145",
@@ -974,6 +974,78 @@
       "name": "test_regression_chain_marginal_joint_conditional",
       "path": "tests/test_probability_math.py",
       "summary": "Checks the bridge's derived marginal, joint, and conditional for the regression network against the independent hand-computed Fractions 113/250, 37/125, and 74/113."
+    },
+    {
+      "id": "CS-172",
+      "name": "solve_linear_system",
+      "path": "prn_core/mathematics/linear/matrix.py",
+      "summary": "Solves a square nonsingular Fraction linear system exactly by Gauss-Jordan elimination on the vector-augmented matrix, returning the solution as a list of exact Fractions."
+    },
+    {
+      "id": "CS-173",
+      "name": "evaluate_against_baseline",
+      "path": "prn_core/control/learned.py",
+      "summary": "The Phase 6 comparison: predicts the learned action per row and reports the batch size, the learned and baseline correct counts, and the agreement count as separate fields."
+    },
+    {
+      "id": "CS-174",
+      "name": "category_linear",
+      "path": "benchmarks/math_category_linear.py",
+      "summary": "Runs the PRN-Math-Linear gate category: exact determinant, inverse, rank, linear system, and matrix product rows plus the singular-inverse loud-failure row. Each row carries a per-problem metric against a NumPy reference and, where exact, a Fraction reference."
+    },
+    {
+      "id": "CS-175",
+      "name": "category_discrete",
+      "path": "benchmarks/math_category_discrete.py",
+      "summary": "Runs the PRN-Math-Discrete gate category: combinatorics, number theory, recurrences, and graph properties rows plus the non-invertible modulus loud-failure row. Every row carries a per-problem metric against independent stdlib or brute-force references."
+    },
+    {
+      "id": "CS-176",
+      "name": "category_applied",
+      "path": "benchmarks/math_category_applied.py",
+      "summary": "Runs the PRN-Math-Applied gate category: probability derivation, posterior conditioning, model expectation, scientific quadrature, and constrained optimization rows with per-problem metrics against independent references."
+    },
+    {
+      "id": "CS-177",
+      "name": "test_invalid_inputs_raise_value_error",
+      "path": "tests/test_learned_controller.py",
+      "summary": "The ValueError discipline: non-positive, boolean, or non-integer dimensions and step counts, empty batches, and rank or row-count mismatches all raise ValueError. Non-integer or negative labels, out-of-range optimal choices, and misaligned evaluation vectors raise ValueError too."
+    },
+    {
+      "id": "CS-178",
+      "name": "prime_factors",
+      "path": "prn_core/mathematics/discrete/number_theory.py",
+      "summary": "Computes the ascending list of prime factors of an integer of at least two by trial division that strips each found prime completely before advancing the divisor."
+    },
+    {
+      "id": "CS-179",
+      "name": "permutations_count",
+      "path": "prn_core/mathematics/discrete/combinatorics.py",
+      "summary": "Computes the exact count of ordered k-element selections from n elements, the falling factorial n * (n - 1) through (n - k + 1)."
+    },
+    {
+      "id": "CS-180",
+      "name": "edge_count_from_degrees",
+      "path": "prn_core/mathematics/discrete/graph_properties.py",
+      "summary": "Computes the edge count of a degree sequence as its degree sum halved, the counting half of the handshake lemma."
+    },
+    {
+      "id": "CS-181",
+      "name": "bounded_counterexample_search",
+      "path": "prn_core/mathematics/discovery/counterexamples.py",
+      "summary": "The bounded counterexample search entry point: dispatches to the exhaustive or the seeded sampled mode with uniform record types and budget accounting."
+    },
+    {
+      "id": "CS-182",
+      "name": "certificate_from_outcome",
+      "path": "prn_core/mathematics/formal/certificates.py",
+      "summary": "Builds a ProofCertificate directly from one kernel-verification outcome: statement, proof, kernel acceptance, artifact digest, and timestamp travel together."
+    },
+    {
+      "id": "CS-183",
+      "name": "verify_rule",
+      "path": "prn_core/mathematics/formal/verification.py",
+      "summary": "Verifies one RewriteRule record with a proof hint by delegating to the text-based rule verification with the same kernel trust boundary."
     }
   ]
 }

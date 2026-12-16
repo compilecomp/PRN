@@ -1,5 +1,5 @@
 # CEP:FILE: tests/test_learned_controller.py
-# CEP:WHAT: Tests of the learned strategy controller: deterministic initialization and proposals under explicit keys, loss-history decrease over the fixed step budget, the Phase 6 learned-versus-deterministic-baseline experiment on a realizable synthetic task family, the proposal marker and action-index validity, and the ValueError discipline for invalid inputs.
+# CEP:WHAT: Tests of the learned strategy controller: deterministic initialization and proposals under explicit keys, bit-for-bit reproducibility of two full training runs under one key, the post-update loss-history convention and the explicit action-count contract, loss-history decrease over the fixed step budget, the Phase 6 learned-versus-deterministic-baseline experiment on a realizable synthetic task family, the proposal marker and action-index validity, and the ValueError discipline for invalid inputs.
 # CEP:WHY: design.md section 56 (Phase 6) requires mathematical strategy learning evaluated against deterministic strategy baselines, section 16 permits a learned controller only as a supplement evaluated against the deterministic one, and section 31 requires its predictions to be proposals and never guarantees, so determinism, the comparison, and the marker are all tested directly.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -101,6 +101,27 @@ K_ZERO_DIMENSION: int = 0
 
 # A non-integer feature dimension for the invalid-input coverage.
 K_FLOAT_DIMENSION: float = 2.5
+
+# Row count of the small batch of the reproducibility, action-count, and
+# loss-history probes.
+K_SMALL_BATCH_EXAMPLES: int = 8
+
+# Step budget of the short training runs of the reproducibility, action-count,
+# and loss-history probes.
+K_SHORT_TRAIN_STEPS: int = 5
+
+# An explicit action count one above the batch-inferred head width.
+K_EXPLICIT_ACTION_COUNT: int = 3
+
+# An explicit action count below the batch's highest label plus one for the
+# rejection coverage.
+K_UNDERSIZED_ACTION_COUNT: int = 1
+
+# A slice bound that empties a batch for the empty-batch coverage.
+K_EMPTY_SLICE: int = 0
+
+# A non-integer step count for the invalid-input coverage.
+K_FLOAT_STEPS: float = 2.5
 
 
 # CEP:ID: CS-162
@@ -254,6 +275,38 @@ def test_same_features_same_proposal_action():
     assert proposal_a.kind == proposal_b.kind
 
 
+# CEP:WHAT: Two full training runs from the same explicit key on the same batch produce bit-for-bit identical parameters, equal over every parameter leaf, and bit-for-bit identical full loss histories.
+# CEP:WHY: design.md section 38 forbids hidden random state, and mirroring the amortized reproducibility test, bit-for-bit equality of two independent full training runs is the strongest evidence that the explicit key and the scan are the only state anywhere in the pipeline.
+# CEP:STATUS: complete
+# CEP:FAILURE: any parameter leaf pair or any loss-history entry differing at all.
+# CEP:ASSUMES: no hidden state anywhere in the training pipeline.
+# CEP:COST: two short training runs on the small batch.
+# CEP:EVIDENCE: CI run of this test.
+# CEP:SECURITY: no untrusted input.
+def test_explicit_key_reproducibility():
+    key = jax.random.PRNGKey(K_MASTER_SEED)
+    features, targets = make_task_batch(key, K_SMALL_BATCH_EXAMPLES)
+    parameters_a, history_a = train_learned_controller(
+        key,
+        features,
+        targets,
+        K_SHORT_TRAIN_STEPS,
+    )
+    parameters_b, history_b = train_learned_controller(
+        key,
+        features,
+        targets,
+        K_SHORT_TRAIN_STEPS,
+    )
+    leaves_a = jax.tree_util.tree_leaves(parameters_a)
+    leaves_b = jax.tree_util.tree_leaves(parameters_b)
+    assert all(
+        bool(jnp.array_equal(leaf_a, leaf_b))
+        for leaf_a, leaf_b in zip(leaves_a, leaves_b)
+    )
+    assert bool(jnp.array_equal(history_a, history_b))
+
+
 # CEP:WHAT: Training returns the full-length loss history whose final entry is below the initial entry by more than the declared margin.
 # CEP:WHY: Design.md Phase 6 training must demonstrably descend the objective; the full length proves the bounded step budget is the only termination, with no early stopping.
 # CEP:STATUS: complete
@@ -270,6 +323,67 @@ def test_training_loss_history_decreases():
         float(history[K_LAST_LOSS])
         < float(history[K_FIRST_LOSS]) - K_DECREASE_MARGIN
     )
+
+
+# CEP:WHAT: The loss history carries exactly one entry per step and its final entry equals the loss of the returned final parameters, the post-update convention of the scan body.
+# CEP:WHY: The scan body records the loss after each gradient update, so the last history entry must be the loss of the final parameters and not of the initial or previous ones; pinning the convention is a regression test against any pre-update recording drift.
+# CEP:STATUS: complete
+# CEP:FAILURE: a history length other than the step count, or a final entry that differs from the final parameters' loss, fails.
+# CEP:ASSUMES: the short deterministic run of the master-seed small batch.
+# CEP:COST: one short training run plus one loss evaluation.
+# CEP:EVIDENCE: CI run of this test.
+# CEP:SECURITY: no untrusted input.
+def test_loss_history_records_post_update_loss():
+    key = jax.random.PRNGKey(K_MASTER_SEED)
+    features, targets = make_task_batch(key, K_SMALL_BATCH_EXAMPLES)
+    parameters, loss_history = train_learned_controller(
+        key,
+        features,
+        targets,
+        K_SHORT_TRAIN_STEPS,
+    )
+    history = jnp.asarray(loss_history)
+    assert history.shape[0] == K_SHORT_TRAIN_STEPS
+    final_loss = learned_controller_nll(parameters, features, targets)
+    assert float(history[K_LAST_LOSS]) == float(final_loss)
+
+
+# CEP:WHAT: An explicit action count one above the batch-inferred head width is honored (the output head of the returned parameters carries exactly that many actions), while an action count below the batch's highest label plus one and a boolean action count are rejected with ValueError.
+# CEP:WHY: The documented caller contract takes the head width from the explicit action_count argument when the batch never exhibits the family's highest action, so the argument must both widen the head and enforce the batch-label lower bound loudly, and a boolean must not pass as a count because bools are ints by subclassing.
+# CEP:STATUS: complete
+# CEP:FAILURE: a wrong output-head width, or a missing raise on the undersized or boolean action count, fails.
+# CEP:ASSUMES: the small batch's highest label is one below the inferred head width of two.
+# CEP:COST: one short training run plus two rejected calls.
+# CEP:EVIDENCE: CI run of this test.
+# CEP:SECURITY: no untrusted input.
+def test_explicit_action_count_argument():
+    key = jax.random.PRNGKey(K_MASTER_SEED)
+    features, targets = make_task_batch(key, K_SMALL_BATCH_EXAMPLES)
+    parameters, _ = train_learned_controller(
+        key,
+        features,
+        targets,
+        K_SHORT_TRAIN_STEPS,
+        action_count=K_EXPLICIT_ACTION_COUNT,
+    )
+    assert parameters.output_weights.shape[0] == K_EXPLICIT_ACTION_COUNT
+    assert parameters.output_biases.shape[0] == K_EXPLICIT_ACTION_COUNT
+    with pytest.raises(ValueError):
+        train_learned_controller(
+            key,
+            features,
+            targets,
+            K_SHORT_TRAIN_STEPS,
+            action_count=K_UNDERSIZED_ACTION_COUNT,
+        )
+    with pytest.raises(ValueError):
+        train_learned_controller(
+            key,
+            features,
+            targets,
+            K_SHORT_TRAIN_STEPS,
+            action_count=True,
+        )
 
 
 # CEP:ID: CS-164
@@ -317,8 +431,9 @@ def test_proposal_marker_and_valid_actions():
     assert K_ACTION_BELOW_THRESHOLD <= proposal.action < K_ACTION_COUNT
 
 
-# CEP:WHAT: The ValueError discipline: non-positive or non-integer dimensions, a non-positive step count, rank and row-count mismatches, non-integer or negative labels, and misaligned evaluation vectors all raise ValueError.
-# CEP:WHY: The repository's failure discipline requires invalid shapes, dimensions, and label values to surface as explicit errors rather than silent broadcasts.
+# CEP:ID: CS-177
+# CEP:WHAT: The ValueError discipline: non-positive, boolean, or non-integer dimensions and step counts, empty batches, rank and row-count mismatches, non-integer or negative labels, out-of-range optimal choices, and misaligned evaluation vectors all raise ValueError.
+# CEP:WHY: The repository's failure discipline requires invalid shapes, dimensions, and label values to surface as explicit errors rather than silent broadcasts, and the empty batches and boolean or non-integer counts are exactly the inputs whose silent handling would produce NaN reductions or subclassed-bool coercion.
 # CEP:STATUS: complete
 # CEP:FAILURE: any invalid input passing silently instead of raising ValueError.
 # CEP:ASSUMES: the fixed synthetic batch of the master seed.
@@ -340,12 +455,25 @@ def test_invalid_inputs_raise_value_error():
     with pytest.raises(ValueError):
         init_learned_controller(key, K_FLOAT_DIMENSION, K_ACTION_COUNT)
     with pytest.raises(ValueError):
+        init_learned_controller(key, True, K_ACTION_COUNT)
+    with pytest.raises(ValueError):
         train_learned_controller(key, features, targets, K_ZERO_STEPS)
+    with pytest.raises(ValueError):
+        train_learned_controller(key, features, targets, True)
+    with pytest.raises(ValueError):
+        train_learned_controller(key, features, targets, K_FLOAT_STEPS)
     with pytest.raises(ValueError):
         train_learned_controller(
             key,
             features,
             targets[:K_DROP_LAST_ROW],
+            K_TRAIN_STEPS,
+        )
+    with pytest.raises(ValueError):
+        train_learned_controller(
+            key,
+            features[:K_EMPTY_SLICE],
+            targets[:K_EMPTY_SLICE],
             K_TRAIN_STEPS,
         )
     with pytest.raises(ValueError):
@@ -367,9 +495,29 @@ def test_invalid_inputs_raise_value_error():
     with pytest.raises(ValueError):
         learned_controller_nll(parameters, features, targets[:K_DROP_LAST_ROW])
     with pytest.raises(ValueError):
+        learned_controller_nll(
+            parameters,
+            features[:K_EMPTY_SLICE],
+            targets[:K_EMPTY_SLICE],
+        )
+    with pytest.raises(ValueError):
         evaluate_against_baseline(
             parameters,
             features,
             targets[:K_DROP_LAST_ROW],
             targets,
+        )
+    with pytest.raises(ValueError):
+        evaluate_against_baseline(
+            parameters,
+            features,
+            targets,
+            targets + K_ACTION_COUNT,
+        )
+    with pytest.raises(ValueError):
+        evaluate_against_baseline(
+            parameters,
+            features[:K_EMPTY_SLICE],
+            targets[:K_EMPTY_SLICE],
+            targets[:K_EMPTY_SLICE],
         )

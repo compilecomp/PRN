@@ -120,10 +120,11 @@ def constrained_objective(x_value):
     return offset * offset + K_CONSTRAINT_PENALTY * violation ** K_PENALTY_EXPONENT
 
 
+# CEP:ID: CS-176
 # CEP:WHAT: Runs the PRN-Math-Applied category: probability derivation, posterior conditioning, model expectation, scientific quadrature, and constrained optimization rows with per-problem metrics.
 # CEP:WHY: design.md section 46 PRN-Math-Applied with independent Fraction arithmetic, scipy.integrate.quad, and analytic constants as the references of section 46.2.
 # CEP:STATUS: complete
-# CEP:FAILURE: any exact deviation above 0 or any float deviation above its declared tolerance fails its row.
+# CEP:FAILURE: any exact deviation above 0 or any float deviation above its declared tolerance fails its row; a scipy reference whose own quad error bound reaches the declared tolerance raises ValueError so a degraded reference can never silently pass the quadrature row.
 # CEP:ASSUMES: the adapter's probability, quadrature, and optimization wrappers delegate to the corresponding subsystems.
 # CEP:COST: constant per problem plus one quadrature and one optimizer run.
 # CEP:EVIDENCE: the applied rows of the gate report.
@@ -147,6 +148,13 @@ def category_applied():
     scipy_integral = quad(
         reference_decay_function, K_DECAY_LOW, K_DECAY_HIGH
     )
+    if scipy_integral[1] >= K_DECAY_TOLERANCE:
+        raise ValueError(
+            "scipy reference error bound "
+            + str(scipy_integral[1])
+            + " is not below the declared tolerance "
+            + str(K_DECAY_TOLERANCE)
+        )
     minimizer = adapter.golden_section_minimum(
         constrained_objective, K_CONSTRAINED_LOW, K_CONSTRAINED_HIGH
     )
@@ -170,6 +178,12 @@ def category_applied():
             f"derived joint {joint} reference {joint_reference}",
         ),
         outcome(
+            "applied_joint_anchor",
+            abs(float(joint - K_JOINT_REFERENCE)),
+            K_EXACT_TOLERANCE,
+            f"derived joint {joint} anchor {K_JOINT_REFERENCE}",
+        ),
+        outcome(
             "applied_conditional_posterior",
             abs(float(conditional - K_CONDITIONAL_REFERENCE)),
             K_EXACT_TOLERANCE,
@@ -185,7 +199,14 @@ def category_applied():
             "applied_science_quadrature",
             abs(quadrature - scipy_integral[0]),
             K_DECAY_TOLERANCE,
-            f"quadrature {quadrature} scipy {scipy_integral[0]}",
+            "quadrature "
+            + str(quadrature)
+            + " scipy "
+            + str(scipy_integral[0])
+            + " with asserted scipy error bound "
+            + str(scipy_integral[1])
+            + " below "
+            + str(K_DECAY_TOLERANCE),
         ),
         outcome(
             "applied_constrained_optimization",

@@ -579,6 +579,7 @@ def verify_rewrite_rule(
     )
 
 
+# CEP:ID: CS-183
 # CEP:WHAT: Verifies one RewriteRule record with a proof hint.
 # CEP:WHY: Callers that hold structured rules need the same trust boundary as text callers.
 # CEP:STATUS: complete

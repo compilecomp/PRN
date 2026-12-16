@@ -1,6 +1,6 @@
 /- CEP:FILE: formal/PrnCore/Mathematics/Numerical.lean
 CEP:WHAT: The numerical-methods soundness certificate module of the PRN mathematical core over Rat: the bisection midpoint in increment form midPoint lo hi = lo + (hi - lo) / 2 with its two-sided containment theorem for ordered endpoints; the root-bracket predicate rootBracket (ordered endpoints carrying the sign change f a ≤ 0 ≤ f b) with the two bisection-step preservation theorems (the right half [m, b] keeps the sign change when f m ≤ 0, the left half [a, m] keeps it when 0 ≤ f m); the Bool-directed halving step bracketHalve and the oracle-driven n-step iterate bisectIter with the exact width theorem bisectIterWidth (the width after n halvings equals (b - a) / 2 ^ n, proved by Nat induction on n with Rat powers) and its at-most corollary bisectWidthBound; the nestedness theorems bracketHalveInvariant, bisectIterInvariant, and bisectIterNested (every iterate stays inside the original bracket [a, b]); and the quadrature-order theorem leftRiemannLeRightRiemann (for a grid lo ≤ m ≤ hi with f nondecreasing at the three grid points, the two-cell left-endpoint Riemann sum is bounded above by the right-endpoint Riemann sum).
-CEP:WHY: design.md section 54 (Phase 4 numerical mathematics) lists root finding and numerical integration among the numerical capabilities to implement, section 15 requires numerical algorithms to expose stopping criteria and convergence status, and section 21 lists "bounds for selected numerical methods" and "error guarantees under declared assumptions" among the formalization targets; these theorems are exactly those bounds over exact rationals — bisection keeps its sign-change bracket invariant across every step, halves its bracket width geometrically (the certificate that iterating reaches arbitrary precision), nests every iterate inside the starting bracket, and orders its quadrature sums — so the README's "remaining numerical certificates are later Lean work" row acquires its first certificates.
+CEP:WHY: design.md section 54 (Phase 4 numerical mathematics) lists root finding and numerical integration among the numerical capabilities to implement, section 15 requires numerical algorithms to expose stopping criteria and convergence status, and section 21 lists "bounds for selected numerical methods" and "error guarantees under declared assumptions" among the formalization targets; these theorems are exactly those bounds over exact rationals — bisection keeps its sign-change bracket invariant across every step, halves its bracket width geometrically — the width-decay identity behind arbitrary-precision bisection (the archimedean epsilon step is future Lean work) — nests every iterate inside the starting bracket, and orders its quadrature sums — so the README's "remaining numerical certificates are later Lean work" row acquires its first certificates.
 CEP:CLASS: FV-0
 CEP:STATUS: complete
 CEP:FAILURE: The containment, invariant, nestedness, and quadrature theorems require their ordering or monotonicity hypotheses, all stated explicitly (midPointMem needs lo ≤ hi; the step-preservation theorems need a valid rootBracket plus the sign of f at the midpoint; the nestedness theorems need a ≤ b; the quadrature theorem needs the grid order and the three monotonicity hypotheses); the width theorems carry no ordering hypothesis because the halving algebra is an unconditional identity. Every proof in this file is complete and kernel-checked; no unproven obligation and no compiler-bridge evaluation appear in it.
@@ -12,6 +12,8 @@ CEP:FV-CLASS: FV-0
 CEP:FV-PROVER: Lean 4 (leanprover/lean4:v4.37.0, pinned)
 CEP:FV-SCRIPT: formal/PrnCore/Mathematics/Numerical.lean
 CEP:FV-SORRY-COUNT: 0
+CEP:FV-REFINEMENT: none; standalone mathematical certificate over exact Rat; no Python/float refinement claimed (design.md section 22).
+CEP:FV-AXIOMS: Lean logical foundation only (propext, Classical.choice, Quot.sound); no compiler-bridge axiom (verified by #print axioms).
 -/
 
 import PrnCore.Basic
@@ -330,28 +332,28 @@ theorem bisectIterNested (choice : Nat → Bool) (n : Nat) (a b : Rat) (h : a �
 
 /- Section 5: the quadrature-order certificate (design.md sections 15, 21, and 54). -/
 
--- CEP:WHAT: The two-cell left-endpoint Riemann sum on the grid lo, m, hi: the common cell width (hi - lo) / 2 times f lo + f m.
--- CEP:WHY: design.md section 54 lists numerical integration and its rule family includes the left-endpoint rule; on the bisection grid the two cells [lo, m] and [m, hi] have the common width (hi - lo) / 2, and the factored sum is the left rule's value on that grid.
+-- CEP:WHAT: The two-cell left-endpoint Riemann sum on the grid lo, m, hi with the true cell widths: (m - lo) * f lo + (hi - m) * f m.
+-- CEP:WHY: design.md section 54 lists numerical integration and its rule family includes the left-endpoint rule; the two cells [lo, m] and [m, hi] have the widths m - lo and hi - m, and the width-weighted sum of the left cell endpoints f lo and f m is the left rule's value on that grid for every intermediate m.
 -- CEP:STATUS: complete
 -- CEP:FAILURE: none.
--- CEP:ASSUMES: The grid is lo, m, hi with m between the endpoints; the sum definition itself is unconditional.
+-- CEP:ASSUMES: The grid is lo, m, hi with m between the endpoints; the sum definition itself is unconditional, using the true cell widths m - lo and hi - m rather than a common width, so no midpoint condition is built into the definition.
 -- CEP:COST: compile-time only.
 -- CEP:EVIDENCE: lake build in CI; leftRiemannLeRightRiemann below.
 def leftRiemannSum (f : Rat → Rat) (lo m hi : Rat) : Rat :=
-  (hi - lo) / 2 * (f lo + f m)
+  (m - lo) * f lo + (hi - m) * f m
 
--- CEP:WHAT: The two-cell right-endpoint Riemann sum on the grid lo, m, hi: the common cell width (hi - lo) / 2 times f m + f hi.
--- CEP:WHY: The right-endpoint rule's value on the same grid; the order certificate compares the two.
+-- CEP:WHAT: The two-cell right-endpoint Riemann sum on the grid lo, m, hi with the true cell widths: (m - lo) * f m + (hi - m) * f hi.
+-- CEP:WHY: The right-endpoint rule's value on the same grid: the cell widths m - lo and hi - m weight the right cell endpoints f m and f hi; the order certificate compares the two.
 -- CEP:STATUS: complete
 -- CEP:FAILURE: none.
--- CEP:ASSUMES: The grid is lo, m, hi with m between the endpoints; the sum definition itself is unconditional.
+-- CEP:ASSUMES: The grid is lo, m, hi with m between the endpoints; the sum definition itself is unconditional, using the same true cell widths m - lo and hi - m as the left rule.
 -- CEP:COST: compile-time only.
 -- CEP:EVIDENCE: lake build in CI; leftRiemannLeRightRiemann below.
 def rightRiemannSum (f : Rat → Rat) (lo m hi : Rat) : Rat :=
-  (hi - lo) / 2 * (f m + f hi)
+  (m - lo) * f m + (hi - m) * f hi
 
 -- CEP:WHAT: THE quadrature-order certificate: for a grid lo ≤ m ≤ hi and a function nondecreasing at the three grid points (f lo ≤ f m ≤ f hi), the left-endpoint Riemann sum is bounded above by the right-endpoint Riemann sum.
--- CEP:WHY: design.md section 21 lists "error guarantees under declared assumptions" as a formalization target and section 54 lists numerical integration; for monotone integrands the left rule underestimates and the right rule overestimates, so their order is the first quadrature error guarantee — proved by chaining the grid order to the nonnegativity of the cell width, the monotone transitivity to f lo ≤ f hi, the addition cancellation on the shared middle term, and the scaling by the nonnegative cell width.
+-- CEP:WHY: design.md section 21 lists "error guarantees under declared assumptions" as a formalization target and section 54 lists numerical integration; for monotone integrands the left rule underestimates and the right rule overestimates, so their order is the first quadrature error guarantee — proved by chaining the grid order lo ≤ m ≤ hi to the nonnegativity of the two true cell widths m - lo and hi - m, scaling each monotone link f lo ≤ f m and f m ≤ f hi by its own nonnegative cell width, and closing the two scaled inequalities by order transitivity.
 -- CEP:STATUS: complete
 -- CEP:FAILURE: Requires the grid order and both monotonicity hypotheses, stated as explicit hypotheses; without them the order of the two sums is not determined.
 -- CEP:ASSUMES: The function is nondecreasing only at the three grid points; no global monotonicity or continuity is required.
@@ -360,13 +362,16 @@ def rightRiemannSum (f : Rat → Rat) (lo m hi : Rat) : Rat :=
 theorem leftRiemannLeRightRiemann (f : Rat → Rat) (lo m hi : Rat)
     (hlm : lo ≤ m) (hmh : m ≤ hi) (hflm : f lo ≤ f m) (hfmh : f m ≤ f hi) :
     leftRiemannSum f lo m hi ≤ rightRiemannSum f lo m hi := by
-  have hlohi : lo ≤ hi := Rat.le_trans hlm hmh
-  have hf : f lo ≤ f hi := Rat.le_trans hflm hfmh
-  have hw : (0:Rat) ≤ (hi - lo) / 2 :=
-    ratDivNonnegNumerical (hi - lo) (2:Rat) ((Rat.le_iff_sub_nonneg lo hi).mp hlohi) (by decide)
-  have inner : f lo + f m ≤ f m + f hi := by
-    have h1 : f lo + f m ≤ f hi + f m :=
-      (Rat.add_le_add_right (a := f lo) (b := f hi) (c := f m)).mpr hf
-    rw [Rat.add_comm (f hi) (f m)] at h1
-    exact h1
-  exact Rat.mul_le_mul_of_nonneg_left inner hw
+  have hwlm : (0:Rat) ≤ m - lo := (Rat.le_iff_sub_nonneg lo m).mp hlm
+  have hwmh : (0:Rat) ≤ hi - m := (Rat.le_iff_sub_nonneg m hi).mp hmh
+  have hleftcell : (m - lo) * f lo ≤ (m - lo) * f m :=
+    Rat.mul_le_mul_of_nonneg_left hflm hwlm
+  have hrightcell : (hi - m) * f m ≤ (hi - m) * f hi :=
+    Rat.mul_le_mul_of_nonneg_left hfmh hwmh
+  have hfirst : (m - lo) * f lo + (hi - m) * f m ≤ (m - lo) * f m + (hi - m) * f m :=
+    (Rat.add_le_add_right (a := (m - lo) * f lo) (b := (m - lo) * f m)
+      (c := (hi - m) * f m)).mpr hleftcell
+  have hsecond : (m - lo) * f m + (hi - m) * f m ≤ (m - lo) * f m + (hi - m) * f hi :=
+    (Rat.add_le_add_left (a := (hi - m) * f m) (b := (hi - m) * f hi)
+      (c := (m - lo) * f m)).mpr hrightcell
+  exact Rat.le_trans hfirst hsecond

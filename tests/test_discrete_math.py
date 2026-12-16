@@ -34,7 +34,10 @@ from prn_core.mathematics.discrete.recurrences import linear_recurrence_term
 # The parity constant and the small probe sizes of the tests.
 K_TWO: int = 2
 
-# The count of one more than the even pair used in stepping probes.
+# The n of the above-diagonal binomial and permutation probes, the value of
+# the modular-inverse congruence probe, the term count of the geometric series
+# spot probes, and the third-predecessor stepping offset of the tribonacci
+# reference.
 K_THREE: int = 3
 
 # The composite probe of the entry validation and the gcd pair member.
@@ -49,14 +52,39 @@ K_SIX: int = 6
 # The probe index above small diagonals and one modulus.
 K_SEVEN: int = 7
 
-# The composite member of the gcd probe pairs.
+# The composite first member of the gcd spot pair with eighteen and the
+# factorization spot value whose ascending factors are pinned by hand.
 K_TWELVE: int = 12
 
-# The composite member of the gcd probe pairs.
+# The even composite second member of the gcd spot pair with twelve and the
+# positive partner of the negative-twelve sign-normalization probe.
 K_EIGHTEEN: int = 18
 
 # The large prime of the primality and factorization probes.
 K_NINETY_SEVEN: int = 97
+
+# The float that must not pass as the exact n of the factorial and binomial
+# probes or as the recurrence index of the rejection probe.
+K_FLOAT_TWO_POINT_FIVE: float = 2.5
+
+# The float first member of the gcd rejection probe.
+K_FLOAT_FOUR: float = 4.0
+
+# The float of the extended-gcd and primality rejection probes.
+K_FLOAT_FOUR_POINT_FIVE: float = 4.5
+
+# The float value of the modular-inverse rejection probe and the float count
+# of the geometric rejection probe.
+K_FLOAT_THREE: float = 3.0
+
+# The float value of the factorization rejection probe.
+K_FLOAT_NINE: float = 9.0
+
+# The float degree of the handshake-lemma rejection probe.
+K_FLOAT_TWO: float = 2.0
+
+# The float off-diagonal entry of the adjacency rejection probe.
+K_FLOAT_ONE: float = 1.0
 
 # The negative unit of the rejection probes.
 K_NEGATIVE_ONE: int = -1
@@ -154,6 +182,13 @@ K_MISMATCHED_INITIAL_TERMS: list = [0, 1, 1]
 # The empty coefficient list of the rejection probe.
 K_EMPTY_COEFFICIENTS: list = []
 
+# The Fibonacci-shaped coefficients whose first entry is a float of the
+# type-rejection probe.
+K_FLOAT_COEFFICIENTS: list = [K_FLOAT_TWO_POINT_FIVE, 1]
+
+# The initial window whose second entry is a bool of the type-rejection probe.
+K_BOOL_INITIAL_TERMS: list = [0, True]
+
 # The geometric base of the series probes.
 K_HALF: Fraction = Fraction(1, 2)
 
@@ -211,11 +246,26 @@ K_DIAGONAL_ADJACENCY: list = [[1, 0], [0, 0]]
 # An asymmetric matrix with a legal entry pattern.
 K_ASYMMETRIC_ADJACENCY: list = [[0, 1], [0, 0]]
 
+# A symmetric matrix whose off-diagonal entry is a bool.
+K_BOOL_ENTRY_ADJACENCY: list = [[0, True], [1, 0]]
+
+# A symmetric matrix whose off-diagonal entry is a float.
+K_FLOAT_ENTRY_ADJACENCY: list = [[0, K_FLOAT_ONE], [1, 0]]
+
+# A matrix whose second row is an int instead of a list or tuple.
+K_INT_ROW_ADJACENCY: list = [[0, 1], K_TWO]
+
 # A degree sequence whose sum is odd.
 K_ODD_SUM_DEGREES: list = [1, 2]
 
 # A degree sequence containing a negative degree.
 K_NEGATIVE_DEGREE_SEQUENCE: list = [1, K_NEGATIVE_ONE]
+
+# A degree sequence whose first entry is a float.
+K_FLOAT_DEGREE_SEQUENCE: list = [K_FLOAT_TWO, K_TWO]
+
+# A degree sequence whose first entry is a bool.
+K_BOOL_DEGREE_SEQUENCE: list = [True, K_TWO]
 
 # The expected fragment of the negative-n rejection message.
 K_MATCH_NONNEGATIVE_N: str = "nonnegative n"
@@ -261,6 +311,12 @@ K_MATCH_NONNEGATIVE_DEGREE: str = "degrees must be nonnegative"
 
 # The expected fragment of the odd-sum rejection message.
 K_MATCH_ODD_SUM: str = "handshake lemma"
+
+# The expected fragment of the exact-int type-gate rejection message.
+K_MATCH_EXACT_INT: str = "must be an exact int"
+
+# The expected fragment of the non-sequence-row rejection message.
+K_MATCH_ROW_SEQUENCE: str = "must be lists or tuples"
 
 
 # CEP:ID: CS-153
@@ -857,3 +913,61 @@ def test_edge_count_rejects_odd_sum_and_negative_degrees():
         edge_count_from_degrees(K_ODD_SUM_DEGREES)
     with pytest.raises(ValueError, match=K_MATCH_NONNEGATIVE_DEGREE):
         edge_count_from_degrees(K_NEGATIVE_DEGREE_SEQUENCE)
+
+
+# CEP:WHAT: The discrete modules reject every listed non-integer input with the documented ValueError: floats to the factorial, binomial, gcd, extended gcd, modular inverse, primality, factorization, and geometric-count arguments, a bool to the permutation count, a float coefficient, a bool initial term, and a float index to the recurrence, and float and bool degrees to the handshake and edge-count predicates.
+# CEP:WHY: The modules gate their exact-int contracts with an explicit type gate because Python silently accepts floats and bools where an int is declared, and the review round verified that is_prime_exact previously returned a wrong True for 4.5 before the gates existed, so every public entry point must now raise instead of silently absorbing the value, with bools probed separately because they are ints by subclassing.
+# CEP:STATUS: complete
+# CEP:FAILURE: A missing raise on any listed non-integer input, or a message without the exact-int fragment, fails.
+# CEP:ASSUMES: the shared message fragment of the modules' type gates.
+# CEP:COST: constant; one rejected call per probed entry point.
+# CEP:EVIDENCE: CI.
+# CEP:SECURITY: no untrusted input.
+def test_discrete_modules_reject_non_integer_inputs():
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        factorial_exact(K_FLOAT_TWO_POINT_FIVE)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        binomial_exact(K_FLOAT_TWO_POINT_FIVE, 1)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        permutations_count(True, 1)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        gcd_exact(K_FLOAT_FOUR, K_SIX)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        extended_gcd(K_FLOAT_FOUR_POINT_FIVE, K_TWO)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        modular_inverse(K_FLOAT_THREE, K_SEVEN)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        is_prime_exact(K_FLOAT_FOUR_POINT_FIVE)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        prime_factors(K_FLOAT_NINE)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        linear_recurrence_term(K_FLOAT_COEFFICIENTS, K_FIBONACCI_INITIAL, 0)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        linear_recurrence_term(K_FIBONACCI_COEFFICIENTS, K_BOOL_INITIAL_TERMS, 0)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        linear_recurrence_term(
+            K_FIBONACCI_COEFFICIENTS, K_FIBONACCI_INITIAL, K_FLOAT_TWO_POINT_FIVE
+        )
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        geometric_series_sum(K_HALF, K_FLOAT_THREE)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        handshake_sum_is_even(K_FLOAT_DEGREE_SEQUENCE)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        edge_count_from_degrees(K_BOOL_DEGREE_SEQUENCE)
+
+
+# CEP:WHAT: The adjacency validator rejects a bool off-diagonal entry, a float off-diagonal entry, and a row that is an int rather than a list or tuple, each with the documented ValueError.
+# CEP:WHY: Python's True == 1 and 1.0 == 1 equality means an equality-only zero-one scan would silently accept boolean and float entries into a module documented as exact-integer predicates, and a non-sequence row must surface as the validator's own ValueError instead of a leaked TypeError.
+# CEP:STATUS: complete
+# CEP:FAILURE: A missing raise, or a message without the exact-int or row-sequence fragment, fails.
+# CEP:ASSUMES: each fixture carries exactly the one defect it probes.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI.
+# CEP:SECURITY: no untrusted input.
+def test_adjacency_rejects_bool_float_and_non_sequence_rows():
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        validate_adjacency(K_BOOL_ENTRY_ADJACENCY)
+    with pytest.raises(ValueError, match=K_MATCH_EXACT_INT):
+        validate_adjacency(K_FLOAT_ENTRY_ADJACENCY)
+    with pytest.raises(ValueError, match=K_MATCH_ROW_SEQUENCE):
+        validate_adjacency(K_INT_ROW_ADJACENCY)

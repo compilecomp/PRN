@@ -3,8 +3,8 @@
 # CEP:WHY: design.md section 27 (probabilistic mathematical reasoning: deriving conditional distributions, verifying probability normalization, deriving posterior relationships) and design.md section 25 (the exact constraint factor gives valid states weight one and invalid states weight zero, and must not be confused with a soft factor) are implemented on top of the typed expression AST and the exact evaluator rather than ad hoc Fraction arithmetic, honoring the design.md section 13.1 mandate that exact rational arithmetic is the default backend that floating-point arithmetic must never silently replace.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
-# CEP:FAILURE: raises ValueError naming the offending parameter for a non-Fraction input, a probability outside the closed unit interval, a values or probabilities argument that is not a list or tuple, mismatched value and probability lengths, a non-Fraction sequence entry, a negative probability, probabilities that do not sum to exactly one, a zero conditioning marginal, and a non-bool constraint condition; no result is ever silently defaulted.
-# CEP:ASSUMES: every probability argument is an exact fractions.Fraction in the closed unit interval and the assembled expressions are closed (variable-free), each enforced by an explicit check; the empty valuation therefore suffices for evaluation and is never mutated.
+# CEP:FAILURE: raises ValueError naming the offending parameter for a non-Fraction input, a probability outside the closed unit interval, a conditional joint that is negative or exceeds its marginal, a values or probabilities argument that is not a list or tuple, mismatched value and probability lengths, a non-Fraction sequence entry, a negative probability, probabilities that do not sum to exactly one, a zero conditioning marginal, and a non-bool constraint condition; no result is ever silently defaulted.
+# CEP:ASSUMES: every probability argument is an exact fractions.Fraction, with the unit-interval and event-space order gates enforced by explicit checks; the assembled expressions are closed (variable-free) by construction because only Literal nodes are assembled, so the empty valuation suffices for evaluation and is never mutated.
 # CEP:COST: constant-size AST construction plus one exact evaluation for the chain, joint, conditional, and indicator derivations; linear in the number of expectation terms; all arithmetic is exact.
 # CEP:EVIDENCE: tests/test_probability_math.py.
 # CEP:SECURITY: no untrusted input; deterministic.
@@ -23,6 +23,8 @@ every returned value is an exact Fraction (design.md section 13.1).
 
 from fractions import Fraction
 
+import types
+
 from prn_core.mathematics.expressions.ast import Binary
 from prn_core.mathematics.expressions.ast import BinaryOp
 from prn_core.mathematics.expressions.ast import Literal
@@ -32,8 +34,9 @@ from prn_core.mathematics.symbolic.algebra import evaluate_exact
 K_ZERO: Fraction = Fraction(0)
 K_ONE: Fraction = Fraction(1)
 
-# The empty valuation under which a closed (variable-free) expression evaluates.
-K_CLOSED_VALUATION: dict = {}
+# The empty valuation under which a closed (variable-free) expression evaluates;
+# frozen read-only so no caller can mutate the shared evaluation environment.
+K_CLOSED_VALUATION: types.MappingProxyType = types.MappingProxyType({})
 
 
 # CEP:WHAT: Validates that one probability argument is an exact Fraction in the closed unit interval, naming the offending parameter on failure.
@@ -125,18 +128,25 @@ def joint_marginal_probability(prior_one, cpt_b_given_a1, cpt_b_given_a0, cpt_c_
 
 
 # CEP:WHAT: Derives the exact conditional probability joint/marginal as a division node in the expression AST, evaluated through the exact evaluator.
-# CEP:WHY: design.md section 27 lists deriving conditional distributions and posterior relationships; the quotient is built as a Binary division of two Literal nodes and evaluated by evaluate_exact, and the zero-marginal case is an explicit declared failure instead of a silent default or a propagated domain error.
+# CEP:WHY: design.md section 27 lists deriving conditional distributions and posterior relationships; the quotient is built as a Binary division of two Literal nodes and evaluated by evaluate_exact, and the zero-marginal case and the out-of-event-space masses are explicit declared failures instead of a silent default, a propagated domain error, or a plausible-looking value outside the unit interval.
 # CEP:STATUS: complete
-# CEP:FAILURE: raises ValueError naming the parameter when either input is not a Fraction; raises ValueError when marginal_probability is exactly zero.
-# CEP:ASSUMES: joint_probability and marginal_probability are exact Fraction masses of the same event space, enforced by explicit type checks.
+# CEP:FAILURE: raises ValueError naming the parameter when either input is not a Fraction; raises ValueError when marginal_probability is exactly zero; raises ValueError when joint_probability is negative or exceeds marginal_probability, because a conditional probability is a ratio of event-space masses.
+# CEP:ASSUMES: joint_probability and marginal_probability are exact Fraction masses of the same event space with 0 <= joint <= marginal, enforced by explicit type and order checks.
 # CEP:COST: constant-size AST construction plus one exact evaluation.
-# CEP:EVIDENCE: tests/test_probability_math.py::test_regression_chain_marginal_joint_conditional and tests/test_probability_math.py::test_zero_marginal_conditional_raises.
+# CEP:EVIDENCE: tests/test_probability_math.py::test_regression_chain_marginal_joint_conditional and the zero-marginal and event-space rejection tests.
 # CEP:SECURITY: no untrusted input; deterministic.
 def conditional_probability(joint_probability, marginal_probability):
     _require_fraction(joint_probability, "joint_probability")
     _require_fraction(marginal_probability, "marginal_probability")
     if marginal_probability == K_ZERO:
         raise ValueError("marginal_probability is zero, so the conditional probability is undefined")
+    if joint_probability < K_ZERO:
+        raise ValueError("joint_probability is negative, which is not an event-space mass")
+    if joint_probability > marginal_probability:
+        raise ValueError(
+            "joint_probability exceeds marginal_probability, so the inputs are not"
+            " masses of the same event space"
+        )
     quotient_expression = Binary(op=BinaryOp.DIV, left=Literal(value=joint_probability), right=Literal(value=marginal_probability))
     return evaluate_exact(quotient_expression, K_CLOSED_VALUATION)
 

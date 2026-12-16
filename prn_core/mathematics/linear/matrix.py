@@ -295,6 +295,7 @@ def matrix_rank(matrix):
     return rank
 
 
+# CEP:ID: CS-172
 # CEP:WHAT: Solves a square nonsingular Fraction linear system exactly by Gauss-Jordan elimination on the vector-augmented matrix, returning the solution as a list of exact Fractions.
 # CEP:WHY: design.md section 14 lists linear systems among the initial linear-algebra capabilities and the PRN-Math-Linear category of design.md section 46 exercises them; Gauss-Jordan over Fractions terminates with the solution in the augmented column, exact for solutions that are non-terminating decimals such as one quarter, and the singularity gate raises loudly rather than returning an arbitrary value.
 # CEP:STATUS: complete

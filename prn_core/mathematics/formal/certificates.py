@@ -105,6 +105,7 @@ class ProofCertificate:
         )
 
 
+# CEP:ID: CS-182
 # CEP:WHAT: Builds a certificate directly from one kernel-verification outcome.
 # CEP:WHY: design.md section 24: the verification result and its provenance are recorded together, with the caller choosing the memory status for the outcome.
 # CEP:STATUS: complete

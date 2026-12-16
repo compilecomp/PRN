@@ -66,6 +66,12 @@ K_HALF: Fraction = Fraction(1, 2)
 K_THIRD: Fraction = Fraction(1, 3)
 K_FLOAT_INPUT: float = 0.4
 
+# The negative unit joint of the negative-joint rejection probe.
+K_NEGATIVE_ONE: Fraction = Fraction(-1)
+
+# The marginal of two of the negative-joint rejection probe.
+K_TWO: Fraction = Fraction(2)
+
 
 # CEP:ID: CS-171
 # CEP:WHAT: The corrected regression chain: the module's marginal, joint, and conditional equal the hand-computed corrected values, which are also re-derived here with plain Fraction arithmetic.
@@ -200,6 +206,22 @@ def test_out_of_range_probabilities_raise():
 def test_zero_marginal_conditional_raises():
     with pytest.raises(ValueError, match="zero"):
         conditional_probability(K_JOINT_A_ONE_C_ONE, K_ZERO)
+
+
+# CEP:WHAT: The conditional quotient rejects non-event-space inputs: a joint above its marginal and a negative joint raise ValueError, while a valid half joint over a unit marginal returns the half itself as the positive control.
+# CEP:WHY: design.md section 27 requires the conditional to be a ratio of same-event-space masses, so a joint that exceeds its marginal or a negative joint is not a probability mass and must be rejected explicitly rather than yielding a value outside the unit interval; the positive control pins the happy path next to the rejections.
+# CEP:STATUS: complete
+# CEP:FAILURE: a missing raise, a message without the exceeds or negative fragment, or a wrong positive-control value fails.
+# CEP:ASSUMES: the zero-marginal rejection is already covered by test_zero_marginal_conditional_raises.
+# CEP:COST: two invalid module calls plus one valid one.
+# CEP:EVIDENCE: this file.
+# CEP:SECURITY: no untrusted input.
+def test_conditional_probability_rejects_non_event_space_inputs():
+    with pytest.raises(ValueError, match="exceeds"):
+        conditional_probability(K_THREE_HALVES, K_ONE)
+    with pytest.raises(ValueError, match="negative"):
+        conditional_probability(K_NEGATIVE_ONE, K_TWO)
+    assert conditional_probability(K_HALF, K_ONE) == K_HALF
 
 
 # CEP:WHAT: Mismatched value and probability lengths raise ValueError.

@@ -82,9 +82,10 @@ standard is `doc standard.md`.
 
 - **formal/PrnCore/Mathematics/Numerical.lean** (Lean 4, zero dependencies,
   zero sorry/axiom/native_decide): the numerical-soundness certificates of
-  roadmap Phase 4 - bisection bracket preservation and nested containment,
-  the exact bracket-halving width bound, midpoint containment, and the
-  monotone quadrature left-right ordering, all over Rat.
+  roadmap Phase 4, all over Rat.
+  - Bisection bracket preservation and nested containment.
+  - The exact bracket-halving width bound and midpoint containment.
+  - The monotone quadrature left-right ordering.
 - **prn_core/mathematics/linear/** (stdlib-only): exact rational matrix
   algebra - determinant, inverse, rank, exact system solve, and product -
   over fractions.Fraction with loud singular and malformed-input failures.
@@ -96,16 +97,18 @@ standard is `doc standard.md`.
   through the expression AST and evaluated exactly, plus exact expectations
   and the section 25 exact constraint indicator semantics.
 - **prn_core/control/learned.py** (JAX): the Phase 6 learned mathematical
-  strategy controller - a bounded MLP over problem features trained against
-  exact teacher targets with jax.lax.scan, emitting proposals explicitly
-  marked as proposals (never guarantees, design.md section 31), plus the
-  deterministic-baseline comparison harness with separate counts.
+  strategy controller - a bounded MLP over problem features.
+  - Trained against exact teacher targets with jax.lax.scan.
+  - Emits proposals explicitly marked as proposals, never guarantees
+    (design.md section 31).
+  - The deterministic-baseline comparison harness keeps separate counts.
 - **benchmarks/run_math_suite.py**: the PRN-MathBench gate now covers all
-  eight design.md section 46 categories; the Linear, Discrete, and Applied
-  categories were added with independent references (NumPy linear algebra,
-  the standard library, brute-force loops, scipy.integrate.quad, and analytic
-  constants), with the interval soundness rows kept as their own family.
-- **tests/**: 4 new test files (23 total); the suite is 227 passed + 11
+  eight design.md section 46 categories.
+  - The Linear, Discrete, and Applied categories were added with independent
+    references: NumPy linear algebra, the standard library, brute-force
+    loops, scipy.integrate.quad, and analytic constants.
+  - The interval soundness rows are kept as their own family.
+- **tests/**: 4 new test files (23 total); the suite is 237 passed + 11
   skipped (the skips are the Lean-interface tests when the toolchain is
   absent; the CI Lean job runs them with the toolchain installed).
 
