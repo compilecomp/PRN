@@ -1,13 +1,3 @@
-# CEP:FILE: README.md
-# CEP:WHAT: The repository front page: what PRN is, what the v0.1, v0.2, and v0.3 waves delivered, the roadmap status against design.md v0.3, how to run every gate locally, and where the rules and records live.
-# CEP:WHY: The documentation standard requires a purpose statement and the repository must be usable by a reviewer on a clean machine; the design.md Part XI correspondence and the CEP&CC enforcement contracts are summarized here with links to their records.
-# CEP:CLASS: CEP-2
-# CEP:STATUS: complete
-# CEP:FAILURE: none; a document.
-# CEP:ASSUMES: The reader has Python 3.11 or later and can install the Lean toolchain pinned in formal/lean-toolchain.
-# CEP:COST: offline document.
-# CEP:EVIDENCE: The CI workflow (.github/workflows/ci.yml) runs every command listed here.
-# CEP:SECURITY: no untrusted input.
 
 # PRN: Probabilistic Reasoning Network
 
