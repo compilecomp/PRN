@@ -154,6 +154,47 @@ standard is `doc standard.md`.
 - **docs/registry.json and docs/functions/CS/**: 73 new function entries
   (CS-184 through CS-257) with dual-tier documentation.
 
+## What the v0.5 wave adds (design.md section 47: the external baselines)
+
+- **benchmarks/run_baseline_suite.py**: the external-baseline gate completing
+  the documented v0.4 follow-up. Six families, 52 rows, every one judged
+  against the same independent references as the section 45/46 gates
+  (never PRN or the baseline itself, section 46.2):
+  - **NumPyro 0.22**: NUTS and mean-field/structured SVI on the Gaussian-chain
+    and tanh-latent fixtures (equivalent problem definitions: the identical
+    constants, models expressed in the library's own DSL).
+  - **pgmpy 1.1.2**: variable elimination and fixed-budget sampling on the
+    nine random binary networks of PRN-Discrete (the CPT scope convention is
+    mapped explicitly; the sampled factors' state order is mapped back
+    through the factor's own state_names).
+  - **Independent loopy BP and mean-field VI** on the 3x3 Ising fixture,
+    including the mean-field log-partition lower bound as a soundness row.
+  - **SymPy 1.14**: the section 60 regression problems and MathBench-flavored
+    algebra, calculus, linear, discrete, and applied rows, with the
+    silent-cancellation-versus-recorded-precondition difference reported in
+    the rewrite row's detail.
+  - **mpmath 1.3**: 50-digit references, the PRN float64 forward errors
+    against them, and the interval-soundness rows of mpmath's mpi.
+  - Absent baseline dependencies map to the design.md section 19
+    UNSUPPORTED status exactly as the MathBench formal category does for an
+    absent Lean toolchain (never a silent skip).
+- **docs/benchmarks/**: the recorded results of the wave — the gate timing
+  record, the baseline-gate JSON record, and `results_v0.5.md`, the full
+  benchmark documentation: internal gate results, the external-baseline
+  tables with budgets and readings, the SOTA positioning (NumPyro/BlackJAX,
+  tensor-network partition methods, miniF2F/MATH-500 context, each with
+  cited sources), the integrity statement, and the not-run table with
+  reasons.
+- **pyproject.toml**: the pinned `baselines` optional dependency group
+  (numpyro, pgmpy, sympy, mpmath) — the dependency budget the v0.4 README
+  deferred is now justified by the recorded external-baseline gate.
+- **.github/workflows/ci.yml**: a dedicated external-baselines CI job that
+  installs the extra and runs the gate plus its 13-test file.
+- **tests/**: 1 new test file (13 tests; 31 total files, 298 passed + 11
+  skipped with the recorded environment).
+- **docs/registry.json and docs/functions/CS/**: 27 new function entries
+  (CS-260 through CS-286) with dual-tier documentation.
+
 ## Roadmap status against design.md v0.3 Part XIV
 
 | Phase | Status |
@@ -169,11 +210,10 @@ standard is `doc standard.md`.
 The Part XII benchmark program (sections 44 through 46) is complete as of
 v0.4: all eight mathematical benchmark categories and all seven
 probabilistic suite members run as gates with independent references. The
-section 47 external-baseline comparisons (NumPyro and the established CAS
-baselines) remain the documented follow-up: the current gates compare PRN
-against exact inference, its own BP/mean-field operators where applicable,
-and independent NumPy/SciPy references, and the NumPyro baseline is
-deliberately not pinned into CI until its dependency budget is justified.
+section 47 external-baseline comparison is complete as of v0.5: NumPyro,
+pgmpy, loopy BP, mean-field VI, SymPy, and mpmath run as a gate against
+the same fixtures and references under declared budgets (the recorded
+run and the SOTA positioning are in `docs/benchmarks/results_v0.5.md`).
 
 ## Running the gates
 
@@ -196,6 +236,11 @@ PYTHONPATH=. python3 benchmarks/run_energy_suite.py
 PYTHONPATH=. python3 benchmarks/run_generalization_suite.py
 PYTHONPATH=. python3 experiments/exp01_regression_chain.py
 PYTHONPATH=. python3 experiments/exp02_math_core.py
+
+# The external-baseline gate (design.md section 47; requires the baselines
+# extra: pip install -e ".[baselines]" — absent dependencies are reported as
+# UNSUPPORTED rows, never a silent skip)
+PYTHONPATH=. python3 benchmarks/run_baseline_suite.py
 
 # The CEP&CC lint engine: self-test, repository scan (with the DOC-SYNC
 # contract), and the engine's self-lint
@@ -240,3 +285,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | 0.2.0 | Mathematical core wave: Lean Mathematics modules (Expression, Rewrite, Domain, Interval), the Python mathematical core, the numerical engine, the Lean verification interface, discovery, the deterministic controller, amortized inference, the MathBench gate, and the exp02 milestone experiment. |
 | 0.3.0 | Roadmap completion wave: Lean Numerical certificates (Phase 4), the learned strategy controller with its deterministic-baseline evaluation (Phase 6), the exact linear algebra and discrete mathematics subsystems, the mathematics-to-probability bridge, and the Linear, Discrete, and Applied PRN-MathBench categories. |
 | 0.4.0 | Benchmark suite completion wave: the Part XII prediction and calibration metrics, the Gaussian information-form kernels, and the six remaining section 45 probabilistic suites (Continuous, Structured, Temporal, Bayesian, Energy, Generalization) with independent references, wired into CI. |
+| 0.5.0 | External-baseline wave: the design.md section 47 comparison gate (NumPyro NUTS/SVI, pgmpy VE and sampling, independent loopy BP and mean field, SymPy, mpmath), the pinned baselines dependency group, the dedicated CI job, the 13-test baseline-suite file, the recorded gate and baseline JSON records, and results_v0.5.md (benchmark documentation and SOTA positioning). |

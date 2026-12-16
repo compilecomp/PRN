@@ -1,0 +1,153 @@
+{
+  "kind": "gate_timing_record",
+  "python": "3.12.16",
+  "records": [
+    {
+      "name": "run_discrete_suite",
+      "exit": 0,
+      "wall_seconds": 4.676,
+      "stdout_tail": [
+        "n=5 seed=2023 marginal_error=1.788e-07 kl=1.837e-07 tv=1.043e-07",
+        "n=6 seed=2021 marginal_error=1.788e-07 kl=0.000e+00 tv=9.686e-08",
+        "n=6 seed=2022 marginal_error=1.192e-07 kl=7.747e-08 tv=8.941e-08",
+        "n=6 seed=2023 marginal_error=5.960e-08 kl=5.963e-08 tv=2.980e-08",
+        "n=7 seed=2021 marginal_error=1.788e-07 kl=1.873e-07 tv=9.686e-08",
+        "n=7 seed=2022 marginal_error=1.192e-07 kl=1.590e-07 tv=8.941e-08",
+        "n=7 seed=2023 marginal_error=1.192e-07 kl=0.000e+00 tv=8.941e-08",
+        "benchmark gate passed: worst marginal error 1.7881393432617188e-07"
+      ]
+    },
+    {
+      "name": "run_math_suite",
+      "exit": 0,
+      "wall_seconds": 0.582,
+      "stdout_tail": [
+        "  PRN-Math-Linear: problems=10 passed=10 failed=0",
+        "  PRN-Math-Discrete: problems=12 passed=12 failed=0",
+        "  PRN-Math-Numerical: problems=3 passed=3 failed=0",
+        "  PRN-Math-Interval: problems=4 passed=4 failed=0",
+        "  PRN-Math-Discovery: problems=6 passed=6 failed=0",
+        "  PRN-Math-Formal: problems=1 passed=1 failed=0",
+        "  PRN-Math-Applied: problems=8 passed=8 failed=0",
+        "mathbench gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_continuous_suite",
+      "exit": 0,
+      "wall_seconds": 2.87,
+      "stdout_tail": [
+        "  nonlinear_latent_tv: metric=8.94258e-08 tolerance=1e-05 PASS",
+        "    TV between the PRN and reference posteriors",
+        "[PRN-Continuous summary]",
+        "  Gaussian graphical models: problems=2 passed=2 failed=0",
+        "  Multimodal distributions: problems=3 passed=3 failed=0",
+        "  Heavy-tailed distributions: problems=2 passed=2 failed=0",
+        "  Nonlinear latent-variable models: problems=3 passed=3 failed=0",
+        "continuous gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_structured_suite",
+      "exit": 0,
+      "wall_seconds": 4.63,
+      "stdout_tail": [
+        "  structural_uncertainty_tv: metric=5.96046e-08 tolerance=1e-05 PASS",
+        "    mixture marginal TV, worst over variables",
+        "[PRN-Structured summary]",
+        "  PRN-Structured tree families: problems=12 passed=12 failed=0",
+        "  PRN-Structured cyclic families: problems=12 passed=12 failed=0",
+        "  PRN-Structured variable elimination: problems=4 passed=4 failed=0",
+        "  PRN-Structured structural uncertainty: problems=2 passed=2 failed=0",
+        "structured gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_temporal_suite",
+      "exit": 0,
+      "wall_seconds": 4.789,
+      "stdout_tail": [
+        "    one-step-ahead predictive after 5 observed symbols; nll=1.57922 next_symbol=2",
+        "[PRN-Temporal summary]",
+        "  hmm_smoothing_marginals: metrics=3 passed=3 failed=0",
+        "  dbn_two_slice: metrics=3 passed=3 failed=0",
+        "  switching_observation_model: metrics=3 passed=3 failed=0",
+        "  partially_observed_sequence: metrics=3 passed=3 failed=0",
+        "  hmm_predictive_nll_and_brier: metrics=3 passed=3 failed=0",
+        "temporal gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_bayesian_suite",
+      "exit": 0,
+      "wall_seconds": 9.206,
+      "stdout_tail": [
+        "    predictive spreads over 128 samples; prn tight 0.006210 loose 0.028015; reference tight 0.007731 loose 0.035325; rho -3.0 versus -1.5 on the same posterior mean; measured difference 0.005789 versus tolerance 0.01",
+        "  epistemic_uncertainty_coverage: metric=4.76837e-08 tolerance=1e-06 PASS",
+        "    nominal coverage 0.8 achieved 0.800000 over 200 datasets (independent scipy.stats.beta.ppf reference); prn kernel 0.799999952 versus numpy loop 0.800000000; measured difference 4.768e-08 versus tolerance 1e-06",
+        "  ece_calibration_row: metric=2.83832e-09 tolerance=1e-06 PASS",
+        "    ece 0.062619 (numpy reference 0.062619) over 200 next-flip predictions at 10 bins; measured difference 2.838e-09 versus tolerance 1e-06",
+        "[PRN-Bayesian summary]",
+        "  PRN-Bayesian: problems=5 passed=5 failed=0",
+        "bayesian gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_energy_suite",
+      "exit": 0,
+      "wall_seconds": 4.556,
+      "stdout_tail": [
+        "[PRN-Energy summary]",
+        "  ising_chain: problems=1 passed=1 failed=0",
+        "  ising_grid: problems=1 passed=1 failed=0",
+        "  potts_grid: problems=1 passed=1 failed=0",
+        "  ising_marginals: problems=3 passed=3 failed=0",
+        "  multimodal: problems=4 passed=4 failed=0",
+        "  total: problems=10 passed=10 failed=0",
+        "energy gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "run_generalization_suite",
+      "exit": 0,
+      "wall_seconds": 7.724,
+      "stdout_tail": [
+        "    exact-core shifted teacher versus the plain-NumPy enumeration of the same shifted chain over all 8 assignments",
+        "[PRN-Generalization summary]",
+        "  unseen_topology: problems=9 passed=9 failed=0",
+        "  distribution_shift: problems=10 passed=10 failed=0",
+        "  misspecification: problems=2 passed=2 failed=0",
+        "  incomplete_evidence: problems=3 passed=3 failed=0",
+        "  amortized_degradation: problems=3 passed=3 failed=0",
+        "generalization gate passed: all declared tolerances held"
+      ]
+    },
+    {
+      "name": "exp01_regression_chain",
+      "exit": 0,
+      "wall_seconds": 1.822,
+      "stdout_tail": [
+        "partition (Lean gibbsIsDistribution input) = 1.0000001192092896",
+        "P(C=1) exact (Lean regression_MarginalC) = 0.4519999623298645",
+        "P(C=1) messages (Lean chainHeadMarginal) = 0.4520000219345093",
+        "P(A=1|C=1) (Lean regression_ConditionalAOneGivenCOne) = 0.6548672914505005",
+        "experiment 01 passed: all paths agree with the Lean-verified values"
+      ]
+    },
+    {
+      "name": "exp02_math_core",
+      "exit": 0,
+      "wall_seconds": 0.048,
+      "stdout_tail": [
+        "problem 4: symbolic and numerical differentiation (design.md section 60)",
+        "  expression: x^3 + 2 * x",
+        "  method: exact symbolic primary, numerical (central difference) secondary",
+        "  derivative: 3 * x^2 * 1 + 0 * x + 2 * 1",
+        "  expected: 3x squared plus 2",
+        "  status: PASS (exact ok True, numerical ok True)",
+        "experiment 02: 0 failed problems of 4",
+        "experiment 02 passed: all design.md section 60 values reproduced"
+      ]
+    }
+  ]
+}

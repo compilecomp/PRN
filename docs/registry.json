@@ -859,7 +859,7 @@
       "id": "CS-152",
       "name": "brute_greatest_common_divisor",
       "path": "tests/test_discrete_math.py",
-      "summary": "Finds the greatest common divisor by scanning downward from the smaller value — the independent brute-force referee for the Euclid implementation."
+      "summary": "Finds the greatest common divisor by scanning downward from the smaller value \u2014 the independent brute-force referee for the Euclid implementation."
     },
     {
       "id": "CS-153",
@@ -1502,6 +1502,162 @@
       "name": "reference_shifted_root_posterior",
       "path": "benchmarks/run_generalization_suite.py",
       "summary": "The independent plain-NumPy enumeration of the shifted teacher chain's root posterior given one held-out evidence configuration: all 8 assignments weighted by the shifted CPT products, pinned at the observed values, renormalized."
+    },
+    {
+      "id": "CS-261",
+      "name": "numpyro_latent_model",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The NumPyro model of the tanh latent problem: z uniform on the declared interval with y observed at the declared value through a tanh observation map."
+    },
+    {
+      "id": "CS-262",
+      "name": "numpyro_beta_model",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The NumPyro model of the Beta-Bernoulli posterior: a Beta(1,1) prior on p and the 40 fixed flips observed through a Bernoulli plate."
+    },
+    {
+      "id": "CS-263",
+      "name": "run_numpyro_nuts",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Runs one NumPyro NUTS fit under the declared budget (warmup, samples, sequential chains, fixed key) and returns the flat samples, the wall time, and the minimum effective sample size over sites."
+    },
+    {
+      "id": "CS-264",
+      "name": "run_numpyro_svi",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Runs one NumPyro SVI fit under the declared budget with either the AutoNormal (mean-field) or AutoMultivariateNormal (structured) guide, returning the fitted parameters and wall time."
+    },
+    {
+      "id": "CS-265",
+      "name": "family_numpyro_continuous",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The NumPyro external-baseline family of the gate: NUTS and mean-field/structured SVI on the Gaussian chain and NUTS/mean-field SVI on the tanh latent problem, judged against the independent exact references with the PRN kernels' own accuracy and wall times in the details."
+    },
+    {
+      "id": "CS-266",
+      "name": "family_numpyro_bayesian",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The NumPyro Bayesian family: NUTS and mean-field SVI on the Beta-Bernoulli posterior of the 40 fixed flips against the closed-form conjugate reference, with mean and quantile rows."
+    },
+    {
+      "id": "CS-267",
+      "name": "build_pgmpy_network",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Builds the pgmpy DiscreteBayesianNetwork of one random binary network fixture with the CPT bit order mapped through the reversed-parent scope convention of network_to_factor_tables."
+    },
+    {
+      "id": "CS-268",
+      "name": "family_pgmpy_discrete",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The pgmpy external-baseline family: exact variable elimination and fixed-budget likelihood-weighted sampling on the nine random binary networks of the PRN-Discrete gate, both judged against the gate's enumeration reference."
+    },
+    {
+      "id": "CS-269",
+      "name": "family_bp_mf_energy",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The loopy-BP and mean-field family on the 3x3 Ising grid fixture: independent damped loopy BP and coordinate-ascent mean-field against exhaustive enumeration, the mean-field log Z lower bound checked for soundness, and the PRN exact kernels as the control row."
+    },
+    {
+      "id": "CS-270",
+      "name": "regression_chain_cas",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Computes the design.md section 59 regression chain marginal and joint in exact SymPy Rational arithmetic as the CAS-side check of the applied probability derivation rows."
+    },
+    {
+      "id": "CS-271",
+      "name": "family_cas_sympy",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The SymPy external-baseline family: the design.md section 60 regression problems and MathBench-flavored algebra, calculus, linear, discrete, and applied rows through SymPy against the exact references, with PRN's own values and wall times in the details."
+    },
+    {
+      "id": "CS-272",
+      "name": "family_precision_mpmath",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The mpmath precision family: 50-digit references for the root and quadrature problems, the PRN float64 forward errors against those references, and interval-soundness rows of mpmath's mpi against PRN's interval arithmetic."
+    },
+    {
+      "id": "CS-273",
+      "name": "write_baseline_record",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Writes the JSON record of one baseline gate run (family, row metrics, tolerances, details, pass flags) under docs/benchmarks."
+    },
+    {
+      "id": "CS-274",
+      "name": "run_baseline_suite",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Runs the full external-baseline gate: every family's per-problem rows are printed with metrics and declared tolerances under the [PRN-Baselines] header, the summary counts table follows, the JSON record is written, and the breached-row count is returned as the verdict."
+    },
+    {
+      "id": "CS-275",
+      "name": "dense_chain_marginals",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The independent exact marginals of the five-node Gaussian chain by the dense joint-precision inversion in plain NumPy, the ground truth for both the PRN kernels and the NumPyro models."
+    },
+    {
+      "id": "CS-276",
+      "name": "grid_edges",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The open-grid edge list and neighbor map of a rows-by-columns grid (right and down neighbors, open boundary)."
+    },
+    {
+      "id": "CS-277",
+      "name": "enumerate_ising_grid",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "The independent exact marginals and log partition of the 2D Ising grid by exhaustive plain-NumPy enumeration over all spin configurations."
+    },
+    {
+      "id": "CS-278",
+      "name": "loopy_bp_marginals",
+      "path": "benchmarks/run_baseline_suite.py",
+      "summary": "Independent damped loopy belief propagation over the Ising grid: sum-product message passing with uniform initialization, returning the converged singleton beliefs."
+    },
+    {
+      "id": "CS-279",
+      "name": "test_dense_chain_reference_agrees_with_prn",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the dense NumPy precision-inverse reference agrees with the PRN chain kernels on the shared five-node fixture."
+    },
+    {
+      "id": "CS-280",
+      "name": "test_latent_grid_reference_mean",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks the latent-grid posterior reference: the weights are a distribution, the mean lies inside the grid, and the continuous quadrature mean agrees within the declared window."
+    },
+    {
+      "id": "CS-281",
+      "name": "test_ising_enumeration_matches_prn",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the exhaustive Ising enumeration reference matches the PRN exact kernels on the shared 3x3 grid fixture."
+    },
+    {
+      "id": "CS-282",
+      "name": "test_bp_and_mean_field_structure",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the mean-field log-partition bound never exceeds the exact log partition and that loopy BP is strictly more accurate than mean field on the fixture."
+    },
+    {
+      "id": "CS-283",
+      "name": "test_loopy_bp_exact_on_tree",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the loopy BP implementation is exact on a tree (the two-node single-edge graph), where sum-product has no loops."
+    },
+    {
+      "id": "CS-284",
+      "name": "test_pgmpy_state_order_helper",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the pgmpy state-order helper returns state-indexed marginals for a factor whose states appear in reversed order."
+    },
+    {
+      "id": "CS-285",
+      "name": "test_baseline_families_well_formed",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Runs the cheap baseline families and asserts each returns well-formed rows with valid tolerance, metric, and pass fields and a non-empty detail string."
+    },
+    {
+      "id": "CS-286",
+      "name": "test_mean_field_beliefs_normalized",
+      "path": "tests/test_baseline_suite.py",
+      "summary": "Checks that the mean-field beliefs are a valid distribution (rows sum to one and stay in [0, 1]) on the Ising fixture."
     }
   ]
 }

@@ -1,0 +1,399 @@
+{
+  "kind": "baseline_gate_record",
+  "families": [
+    {
+      "name": "baseline-numpyro-continuous",
+      "rows": [
+        {
+          "problem": "gaussian_chain_nuts_mean_error",
+          "metric": 0.01276964583958995,
+          "tolerance": 0.05,
+          "detail": "nuts 2x1000 draws, min ESS 1319, wall 5.9s; PRN exact mean error 5.61e-08 wall 0.177s (reference: dense NumPy precision inverse)",
+          "passed": true
+        },
+        {
+          "problem": "gaussian_chain_nuts_std_error",
+          "metric": 0.014989078857114202,
+          "tolerance": 0.05,
+          "detail": "nuts std err over 5 nodes, wall included above",
+          "passed": true
+        },
+        {
+          "problem": "gaussian_chain_mf_svi_mean_error",
+          "metric": 0.06968038920391462,
+          "tolerance": 0.2,
+          "detail": "AutoNormal 3000 steps, wall 1.8s; mean-field locs shift when correlations are ignored",
+          "passed": true
+        },
+        {
+          "problem": "gaussian_chain_mf_svi_std_error",
+          "metric": 0.1552254071359146,
+          "tolerance": 0.25,
+          "detail": "AutoNormal stds [0.573 0.5   0.561 0.485 0.534] vs exact [0.709 0.617 0.668 0.58  0.689]: the documented mean-field underestimation of spread",
+          "passed": true
+        },
+        {
+          "problem": "gaussian_chain_structured_svi_std_error",
+          "metric": 0.04481673806523123,
+          "tolerance": 0.15,
+          "detail": "AutoMultivariateNormal 3000 steps wall 2.8s; mean err 0.0481",
+          "passed": true
+        },
+        {
+          "problem": "latent_tanh_nuts_mean_error",
+          "metric": 0.009526044130325317,
+          "tolerance": 0.05,
+          "detail": "nuts mean err vs continuous quadrature exact 0.4576, min ESS 303, wall 3.9s (reference: scipy quad)",
+          "passed": true
+        },
+        {
+          "problem": "latent_tanh_mf_svi_mean_error",
+          "metric": 0.047888297413737624,
+          "tolerance": 0.05,
+          "detail": "AutoNormal 3000 steps wall 0.6s (reference: scipy quad)",
+          "passed": true
+        },
+        {
+          "problem": "latent_tanh_prn_grid_discretization",
+          "metric": 0.0021633622323584123,
+          "tolerance": 0.05,
+          "detail": "PRN 21-point grid model's own discretization error against the continuous exact mean (the grid-vs-grid agreement is the PRN-Continuous gate's 1e-5 row)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "baseline-numpyro-bayesian",
+      "rows": [
+        {
+          "problem": "beta_bernoulli_nuts_mean_error",
+          "metric": 0.0022253990173339844,
+          "tolerance": 0.02,
+          "detail": "nuts mean 0.6451 exact 0.6429 (Beta(27,15)), min ESS 786, wall 5.5s",
+          "passed": true
+        },
+        {
+          "problem": "beta_bernoulli_nuts_q10_error",
+          "metric": 0.004895444068061527,
+          "tolerance": 0.03,
+          "detail": "nuts q10 0.5520 exact 0.5471",
+          "passed": true
+        },
+        {
+          "problem": "beta_bernoulli_nuts_q90_error",
+          "metric": 0.0005403425881038704,
+          "tolerance": 0.03,
+          "detail": "nuts q90 0.7362 exact 0.7356",
+          "passed": true
+        },
+        {
+          "problem": "beta_bernoulli_mf_svi_mean_error",
+          "metric": 0.004720083304813882,
+          "tolerance": 0.05,
+          "detail": "AutoNormal 3000 steps wall 0.9s; a Gaussian mean-field guide cannot represent the skewed Beta posterior exactly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "baseline-pgmpy",
+      "rows": [
+        {
+          "problem": "pgmpy_ve_n5_seed2021",
+          "metric": 2.220446049250313e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.002s (all 5 marginals); PRN exact error 6.73e-08 wall 0.127s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n5_seed2021",
+          "metric": 0.0036852108493365954,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.49s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n5_seed2022",
+          "metric": 5.551115123125783e-17,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.001s (all 5 marginals); PRN exact error 1.68e-07 wall 0.035s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n5_seed2022",
+          "metric": 0.0033974631630394603,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.07s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n5_seed2023",
+          "metric": 1.1102230246251565e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.001s (all 5 marginals); PRN exact error 1.62e-07 wall 0.001s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n5_seed2023",
+          "metric": 0.010662275160996548,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.11s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n6_seed2021",
+          "metric": 1.6653345369377348e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.002s (all 6 marginals); PRN exact error 1.56e-07 wall 0.039s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n6_seed2021",
+          "metric": 0.003685210849336429,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.16s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n6_seed2022",
+          "metric": 5.551115123125783e-17,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.001s (all 6 marginals); PRN exact error 1.08e-07 wall 0.001s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n6_seed2022",
+          "metric": 0.0033974631630394603,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.11s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n6_seed2023",
+          "metric": 1.1102230246251565e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.001s (all 6 marginals); PRN exact error 7.14e-08 wall 0.001s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n6_seed2023",
+          "metric": 0.010662275160996604,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.16s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n7_seed2021",
+          "metric": 2.220446049250313e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.71e-07 wall 0.045s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n7_seed2021",
+          "metric": 0.0036852108493367064,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.22s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n7_seed2022",
+          "metric": 1.1102230246251565e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.15e-07 wall 0.002s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n7_seed2022",
+          "metric": 0.004089098341209629,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.18s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_ve_n7_seed2023",
+          "metric": 2.220446049250313e-16,
+          "tolerance": 1e-07,
+          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.36e-07 wall 0.001s (reference: gate enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "pgmpy_sampling_n7_seed2023",
+          "metric": 0.010662275160996604,
+          "tolerance": 0.05,
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.22s (reference: gate enumeration)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "baseline-bp-mf-energy",
+      "rows": [
+        {
+          "problem": "prn_exact_control",
+          "metric": 9.12097306571269e-08,
+          "tolerance": 1e-05,
+          "detail": "PRN exact enumeration kernels wall 0.371s (control row: both exact systems on the identical fixture; reference: this file's independent enumeration)",
+          "passed": true
+        },
+        {
+          "problem": "loopy_bp_marginal_error",
+          "metric": 0.04136507474599713,
+          "tolerance": 0.15,
+          "detail": "independent damped loopy BP, 300 iterations damping 0.5, wall 0.039s; loops exist on the grid so BP is approximate by method",
+          "passed": true
+        },
+        {
+          "problem": "mean_field_marginal_error",
+          "metric": 0.0943368579117714,
+          "tolerance": 0.3,
+          "detail": "independent coordinate-ascent mean field, 300 iterations, wall 0.011s; mean field over-concentrates beliefs (documented bias)",
+          "passed": true
+        },
+        {
+          "problem": "mean_field_log_z_bound_soundness",
+          "metric": 0.0,
+          "tolerance": 1e-09,
+          "detail": "log Z_MF 8.351888 <= log Z_exact 8.600122 (gap 0.2482): the variational lower bound holds",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "baseline-cas-sympy",
+      "rows": [
+        {
+          "problem": "cas_exact_rational_sum",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy 1/2 == 1/2 (PRN Fraction row: exact)",
+          "passed": true
+        },
+        {
+          "problem": "cas_sqrt_abs_unconditional",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy sqrt(x^2) = Abs(x) for real x; PRN's unconditional form is |x| and the default CAS symbol stays conservative: sqrt(x**2)",
+          "passed": true
+        },
+        {
+          "problem": "cas_sqrt_assumption_aware",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy sqrt(x^2) under x>=0: x (PRN's assumption-aware rule is the same)",
+          "passed": true
+        },
+        {
+          "problem": "cas_rational_rewrite_values",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy cancel((x^2-1)/(x-1)) = x + 1 at the probes; the CAS cancels silently with no pole precondition recorded, PRN records x != 1 (gate row rational_rewrite_condition)",
+          "passed": true
+        },
+        {
+          "problem": "cas_derivative_values",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy diff(x^3+2x) = 3*x**2 + 2 at the Fraction probes; PRN symbolic differentiation is exact on the same problem",
+          "passed": true
+        },
+        {
+          "problem": "cas_integral_exact",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy integrate(x^2, 0, 2) = 2.66666666666667; PRN quadrature 2.666666508 (declared tolerance 1e-06) wall 0.0009s",
+          "passed": true
+        },
+        {
+          "problem": "cas_root_value",
+          "metric": 0.0,
+          "tolerance": 1e-25,
+          "detail": "sympy solve(x^2-2) = [-sqrt(2), sqrt(2)]; PRN certified bisection 1.414213562373 wall 0.0048s (bracket and residual checked by the solver)",
+          "passed": true
+        },
+        {
+          "problem": "cas_matrix_product",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy Matrix product == the exact Fraction reference [[58, 64], [139, 154]]",
+          "passed": true
+        },
+        {
+          "problem": "cas_matrix_rank",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy rank 2 == 2 of the design's rank fixture",
+          "passed": true
+        },
+        {
+          "problem": "cas_gcd",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy gcd(1071, 462) = 21",
+          "passed": true
+        },
+        {
+          "problem": "cas_primality",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy isprime(97)=True, isprime(91)=False (97 prime, 91 = 7*13 composite)",
+          "passed": true
+        },
+        {
+          "problem": "cas_binomial",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy binomial(20, 7) = 77520",
+          "passed": true
+        },
+        {
+          "problem": "cas_regression_chain",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "sympy Rational chain P(C=1)=113/250, P(A=1,C=1)=37/125; conditional 74/113 == 74/113 (the design's corrected anchors)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "baseline-precision-mpmath",
+      "rows": [
+        {
+          "problem": "mpmath_root_50_digits",
+          "metric": 1.2457061124114965e-51,
+          "tolerance": 1e-40,
+          "detail": "mpmath findroot at 50 digits: 1.4142135623731",
+          "passed": true
+        },
+        {
+          "problem": "mpmath_quad_50_digits",
+          "metric": 0.0,
+          "tolerance": 1e-40,
+          "detail": "mpmath quad(x^2, 0, 2) = 2.66666666666667 at 50 digits (difference taken inside the same precision context)",
+          "passed": true
+        },
+        {
+          "problem": "prn_bisection_forward_error",
+          "metric": 2.1595272765892092e-13,
+          "tolerance": 1e-12,
+          "detail": "PRN certified bisection 1.414213562372879 against the 50-digit sqrt(2)",
+          "passed": true
+        },
+        {
+          "problem": "prn_quadrature_forward_error",
+          "metric": 1.5894571925301193e-07,
+          "tolerance": 1e-06,
+          "detail": "PRN composite quadrature 2.666666508 against the 50-digit 8/3 (the engine's own declared tolerance is the row's)",
+          "passed": true
+        },
+        {
+          "problem": "interval_soundness_both_systems",
+          "metric": 0.0,
+          "tolerance": 0.0,
+          "detail": "PRN and mpmath.iv enclosures both contain every probed true difference and product; the [1.99, 2.01] enclosure contains 2 in both systems (design.md section 15.2)",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
