@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "PrnCore",
+ "options": {},
+ "name": "PrnCore.Bayesian.Posterior",
+ "isModule": false,
+ "importArts":
+ {"PrnCore.Foundations":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Foundations.olean"]],
+  "PrnCore.Bayesian.Prior":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Bayesian/Prior.olean"]],
+  "PrnCore.Basic":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Basic.olean"]]},
+ "dynlibs": []}

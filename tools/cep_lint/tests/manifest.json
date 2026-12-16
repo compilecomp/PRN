@@ -1,0 +1,256 @@
+{
+  "scenarios": [
+    {
+      "rule": "CEP-LINT-FILE-HEADER",
+      "name": "violating-no-header",
+      "suffix": ".py",
+      "body": "x = 1\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-FILE-HEADER",
+      "name": "compliant-header",
+      "suffix": ".py",
+      "body": "# CEP:FILE: a.py\n# CEP:WHAT: f.\n# CEP:WHY: f.\n# CEP:CLASS: CEP-2\n# CEP:STATUS: complete\n# CEP:FAILURE: none\n# CEP:ASSUMES: none\n# CEP:COST: constant\n# CEP:EVIDENCE: t\nx = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-FUNC-BLOCK",
+      "name": "violating-no-block",
+      "suffix": ".py",
+      "body": "def compute(a):\n    x = a\n    y = a\n    return x + y\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-FUNC-BLOCK",
+      "name": "compliant-block",
+      "suffix": ".py",
+      "body": "# CEP:WHAT: sums\n# CEP:WHY: needed\n# CEP:STATUS: complete\n# CEP:FAILURE: none\n# CEP:ASSUMES: none\n# CEP:COST: constant\n# CEP:EVIDENCE: t\ndef compute(a):\n    x = a\n    y = a\n    return x + y\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-STATUS-VALUE",
+      "name": "violating-value",
+      "suffix": ".py",
+      "body": "# CEP:STATUS: done\nx = 1\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-STATUS-VALUE",
+      "name": "compliant-value",
+      "suffix": ".py",
+      "body": "# CEP:STATUS: complete\nx = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-TODO-OWNER",
+      "name": "violating-anonymous",
+      "suffix": ".py",
+      "body": "# TODO fix later\nx = 1\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-TODO-OWNER",
+      "name": "compliant-owned",
+      "suffix": ".py",
+      "body": "# CEP:TODO(alice): CEP-512: handle the edge case\nx = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-STUB-DECL",
+      "name": "violating-unowned-stub",
+      "suffix": ".py",
+      "body": "# CEP:STATUS: stub\n# CEP:WHAT: partial work\nx = 1\n",
+      "expected_findings": 2
+    },
+    {
+      "rule": "CEP-LINT-STUB-DECL",
+      "name": "compliant-owned-stub",
+      "suffix": ".py",
+      "body": "# CEP:STATUS: stub\n# CEP:OWNER: alice\n# CEP:TICKET: CEP-512\nx = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-PLACEHOLDER-COMMENT",
+      "name": "violating-marker",
+      "suffix": ".py",
+      "body": "# this is not implemented yet\nx = 1\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-PLACEHOLDER-COMMENT",
+      "name": "compliant-prose",
+      "suffix": ".py",
+      "body": "# the function finishes its work eagerly\nx = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-PLACEHOLDER-TEXT",
+      "name": "violating-marker-text",
+      "suffix": ".py",
+      "body": "message = \"wip feature\"\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-PLACEHOLDER-TEXT",
+      "name": "compliant-text",
+      "suffix": ".py",
+      "body": "message = \"production feature\"\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-MAGIC-NUMBER",
+      "name": "violating-literal",
+      "suffix": ".py",
+      "body": "x = 5\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-MAGIC-NUMBER",
+      "name": "compliant-named-constant",
+      "suffix": ".py",
+      "body": "K_LIMIT = 5\ny = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-MACRO-PREFIX",
+      "name": "violating-macro-name",
+      "suffix": ".lean",
+      "body": "macro_rules! mymacro\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-MACRO-PREFIX",
+      "name": "compliant-guard-name",
+      "suffix": ".lean",
+      "body": "macro_rules! CEP_HEADER_GUARD_H\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-HOT-BANNED",
+      "name": "violating-hot-token",
+      "suffix": ".py",
+      "body": "# CEP:CLASS: CEP-0\nthrow\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-HOT-BANNED",
+      "name": "compliant-cold-class",
+      "suffix": ".py",
+      "body": "# CEP:CLASS: CEP-2\nthrow\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-STUB-BODY",
+      "name": "violating-empty-body",
+      "suffix": ".py",
+      "body": "def nothing():\n    pass\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-STUB-BODY",
+      "name": "compliant-real-body",
+      "suffix": ".py",
+      "body": "def real(x):\n    return x\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-EMPTY-CATCH",
+      "name": "violating-empty-catch",
+      "suffix": ".py",
+      "body": "try:\n    x = 1\nexcept ValueError: pass\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-EMPTY-CATCH",
+      "name": "compliant-handling",
+      "suffix": ".py",
+      "body": "try:\n    x = 1\nexcept ValueError: handle()\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-EMPTY-BRANCH",
+      "name": "violating-empty-branch",
+      "suffix": ".py",
+      "body": "if flag: pass\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-EMPTY-BRANCH",
+      "name": "compliant-branch",
+      "suffix": ".py",
+      "body": "if flag: act()\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-CONSTANT-RETURN",
+      "name": "violating-constant-return",
+      "suffix": ".py",
+      "body": "def flag():\n    return True\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-CONSTANT-RETURN",
+      "name": "compliant-computed-return",
+      "suffix": ".py",
+      "body": "def flag(x):\n    return x\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-NAMING-TYPE",
+      "name": "violating-type-name",
+      "suffix": ".py",
+      "body": "class bad_type:\n    pass\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-NAMING-TYPE",
+      "name": "compliant-type-name",
+      "suffix": ".py",
+      "body": "class GoodType:\n    pass\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-NAMING-FUNC",
+      "name": "violating-func-name",
+      "suffix": ".py",
+      "body": "def BadFunc(x):\n    return x\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-NAMING-FUNC",
+      "name": "compliant-func-name",
+      "suffix": ".py",
+      "body": "def good_func(x):\n    return x\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-COMMENTED-CODE",
+      "name": "violating-commented-code",
+      "suffix": ".py",
+      "body": "# x = 5\ny = 1\n",
+      "expected_findings": 1
+    },
+    {
+      "rule": "CEP-LINT-COMMENTED-CODE",
+      "name": "compliant-comment",
+      "suffix": ".py",
+      "body": "# the value is five\ny = 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-DOC-SYNC",
+      "name": "live-repository-sync-check",
+      "suffix": ".py",
+      "body": "# The document-and-configuration synchronization of the live repository is the scenario; expected findings are zero when .cep/cep_lint.json and standard.md chapter 50.3 agree.\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-DOC-SYNC",
+      "name": "live-repository-sync-compliant",
+      "suffix": ".py",
+      "body": "# The compliant counterpart runs the same live gate; the manifest ships both entries so every configured rule has its scenario pair per standard.md 50.6.\n",
+      "expected_findings": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{"plugins": [],
+ "package": "PrnCore",
+ "options": {},
+ "name": "PrnCore.Probability.Distribution",
+ "isModule": false,
+ "importArts":
+ {"PrnCore.Foundations":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Foundations.olean"]],
+  "PrnCore.Basic":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Basic.olean"]]},
+ "dynlibs": []}

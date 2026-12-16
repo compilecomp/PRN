@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "PrnCore",
+ "options": {},
+ "name": "PrnCore.Graph.FactorGraph",
+ "isModule": false,
+ "importArts":
+ {"PrnCore.Graph.Scope":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Graph/Scope.olean"]],
+  "PrnCore.Foundations":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Foundations.olean"]],
+  "PrnCore.Basic":
+  [["/home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Basic.olean"]]},
+ "dynlibs": []}

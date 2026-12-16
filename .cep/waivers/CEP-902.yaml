@@ -1,0 +1,12 @@
+# CEP:FILE: .cep/waivers/CEP-902.yaml
+id: CEP-902
+rule: design.md section 10 (Mathlib recommendation)
+component: formal/
+violation: The Lean formalization uses Lean 4 core only; Mathlib is not a dependency. The build environment cannot store the Mathlib olean cache (the full cache requires substantially more disk than the 10 GB build sandbox provides), so the design's recommendation cannot be followed in this environment.
+owner: prn-builder
+security_review: prn-builder
+performance_review: prn-builder
+created: 2026-12-16
+expires: 2027-06-30
+status: active
+disposition: The finite discrete probability core is developed from first principles in PrnCore with zero unproven obligations and the pinned toolchain leanprover/lean4:v4.37.0; a Mathlib-based port on capable hardware is the follow-up.

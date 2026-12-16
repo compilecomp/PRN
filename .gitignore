@@ -1,0 +1,19 @@
+# CEP:FILE: .gitignore
+# CEP:WHAT: The Git ignore rules of the repository: build artifacts of Lake and Python, caches, and local environments.
+# CEP:WHY: Keeps the repository free of generated state; no credentials or tokens are ever stored in this repository (the push credential lives outside the repository by design).
+# CEP:CLASS: CEP-2
+# CEP:STATUS: complete
+# CEP:FAILURE: none.
+# CEP:ASSUMES: none.
+# CEP:COST: none.
+# CEP:EVIDENCE: the repository never reports generated files as modified.
+# CEP:SECURITY: no secrets are committed; the GitHub token used for pushing is stored outside this tree.
+
+formal/.lake/
+formal/lake-manifest.json
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/

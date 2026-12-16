@@ -1,0 +1,32 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["e308dd064d864e8d.olean"],
+  "m": false,
+  "i": "36320b86d0da9783.ilean",
+  "c": "9638df93f63119b5.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/prn-repo/formal/.lake/build/lib/lean /home/z/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /home/z/my-project/prn-repo/formal/PrnCore/Probability/Distribution.lean -o /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Probability/Distribution.olean -i /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Probability/Distribution.ilean -c /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Probability/Distribution.c --setup /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Probability/Distribution.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["PrnCore/PrnCore:extraDep", "3bbcb9642bf89ff6"],
+    ["imports",
+     [["PrnCore.Basic transitive imports (legacy)", "92c57931c1eeb878"],
+      ["PrnCore.Basic:importAllArts", "f543d30a77ae711e"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+   "a46cd4c8c0283f67"],
+  ["/home/z/my-project/prn-repo/formal/PrnCore/Probability/Distribution.lean",
+   "f4e688f593ca707e"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: PrnCore.Probability.Distribution", "44cce50385bba276"],
+  ["Package.id?: (some PrnCore)", "4b233a2834c2ebea"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "f078567a436acb93"}

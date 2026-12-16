@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["ba0cd173d42e2652.olean"],
+  "m": false,
+  "i": "e96184a2e4a89c51.ilean",
+  "c": "29b3bf3bf5f3e0d4.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/prn-repo/formal/.lake/build/lib/lean /home/z/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /home/z/my-project/prn-repo/formal/PrnCore/Inference/SumProduct.lean -o /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Inference/SumProduct.olean -i /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Inference/SumProduct.ilean -c /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Inference/SumProduct.c --setup /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Inference/SumProduct.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["PrnCore/PrnCore:extraDep", "3bbcb9642bf89ff6"],
+    ["imports",
+     [["PrnCore.Energy.Partition transitive imports (legacy)",
+       "f0d82fba2d1631d0"],
+      ["PrnCore.Energy.Partition:importAllArts", "2e5ae9adbee4ea3a"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+   "a46cd4c8c0283f67"],
+  ["/home/z/my-project/prn-repo/formal/PrnCore/Inference/SumProduct.lean",
+   "0ae8a0c714dd8b11"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: PrnCore.Inference.SumProduct", "acefbd9db88593d6"],
+  ["Package.id?: (some PrnCore)", "4b233a2834c2ebea"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "3578d18d3eacbe0a"}

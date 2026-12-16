@@ -1,0 +1,32 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["3d8c5de7aed1223a.olean"],
+  "m": false,
+  "i": "096dfca000229746.ilean",
+  "c": "a66dcf6632f182c1.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/z/my-project/prn-repo/formal/.lake/build/lib/lean /home/z/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean /home/z/my-project/prn-repo/formal/PrnCore/Bayesian/Prior.lean -o /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Bayesian/Prior.olean -i /home/z/my-project/prn-repo/formal/.lake/build/lib/lean/PrnCore/Bayesian/Prior.ilean -c /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Bayesian/Prior.c --setup /home/z/my-project/prn-repo/formal/.lake/build/ir/PrnCore/Bayesian/Prior.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["PrnCore/PrnCore:extraDep", "3bbcb9642bf89ff6"],
+    ["imports",
+     [["PrnCore.Basic transitive imports (legacy)", "92c57931c1eeb878"],
+      ["PrnCore.Basic:importAllArts", "f543d30a77ae711e"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+   "a46cd4c8c0283f67"],
+  ["/home/z/my-project/prn-repo/formal/PrnCore/Bayesian/Prior.lean",
+   "37eb8d66ddff6b4f"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: PrnCore.Bayesian.Prior", "6817b906b321b068"],
+  ["Package.id?: (some PrnCore)", "4b233a2834c2ebea"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "0d050de6768a81aa"}

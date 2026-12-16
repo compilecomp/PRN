@@ -1,0 +1,259 @@
+{
+  "schema": "prn-function-registry/1.0",
+  "domain": "CS",
+  "notes": "Python functions over ten lines of code carry CEP:ID declarations and dual-tier documentation per CEP&CC chapter 68. Lean declarations are documented by their module file headers and CEP comment blocks; Lean theorems are proof objects rather than functions, and the Lean tree's zero-unproven-obligations gate (lake build plus the sorry grep) carries the verification responsibility.",
+  "functions": [
+    {
+      "id": "CS-001",
+      "name": "run_suite",
+      "path": "benchmarks/run_discrete_suite.py",
+      "summary": "Runs the benchmark matrix: for several network sizes and seeds, generates a network, computes marginals both with PRN and with the independent reference, and reports the worst error, KL, and TV per network."
+    },
+    {
+      "id": "CS-002",
+      "name": "run_experiment",
+      "path": "experiments/exp01_regression_chain.py",
+      "summary": "The end-to-end milestone experiment: queries the A to B to C network through every v0.1 inference path (exact enumeration, chain messages, conditioning) and checks each against the Lean-verified exact fractions."
+    },
+    {
+      "id": "CS-003",
+      "name": "init_neural_energy",
+      "path": "prn_core/energies/neural.py",
+      "summary": "Creates the starting parameters (weights and biases) of the small neural energy network using an explicit random key."
+    },
+    {
+      "id": "CS-004",
+      "name": "random_binary_network",
+      "path": "prn_core/evaluation/benchmarks.py",
+      "summary": "Generates a random small Bayesian network: which variables influence which, and the probability tables, using a fixed seed so the same seed always yields the same network."
+    },
+    {
+      "id": "CS-005",
+      "name": "reference_marginals",
+      "path": "prn_core/evaluation/benchmarks.py",
+      "summary": "The independent referee: computes exact marginals with plain, deliberately naive loops over all binary assignments, sharing no code with the system it judges."
+    },
+    {
+      "id": "CS-006",
+      "name": "validate_graph",
+      "path": "prn_core/graph/validation.py",
+      "summary": "Checks that a factor graph is well formed before any computation runs: every variable has a positive domain size, every factor scope points at real variables, table shapes match scopes, and scopes have no duplicates. Returns a list of problems; an empty list means the graph is safe to use."
+    },
+    {
+      "id": "CS-007",
+      "name": "assignment_weights",
+      "path": "prn_core/inference/exact.py",
+      "summary": "For every joint assignment, multiplies the relevant entry of each factor table together, giving the unnormalized weight of that complete world state."
+    },
+    {
+      "id": "CS-008",
+      "name": "exact_conditional",
+      "path": "prn_core/inference/exact.py",
+      "summary": "Answers a question of the form 'given that some variables are known, what is the distribution over the rest?': it keeps only the assignments consistent with the evidence, sums their weights into a table over the free variables, and normalizes."
+    },
+    {
+      "id": "CS-009",
+      "name": "chain_backward_messages",
+      "path": "prn_core/inference/message_passing.py",
+      "summary": "The mirror of the forward sweep: right-to-left messages carrying 'how much does everything to my right care about my value'. Together with the forward sweep it yields exact chain marginals."
+    },
+    {
+      "id": "CS-010",
+      "name": "chain_forward_messages",
+      "path": "prn_core/inference/message_passing.py",
+      "summary": "Sweeps left-to-right along a chain, passing a summary message between neighbors: each message carries 'how much does everything to my left care about my value'."
+    },
+    {
+      "id": "CS-011",
+      "name": "mean_field_infer",
+      "path": "prn_core/inference/variational.py",
+      "summary": "Runs the mean-field belief updates in a bounded loop until beliefs stop changing or the iteration budget is spent, and returns both the final beliefs and the history of change magnitudes."
+    },
+    {
+      "id": "CS-012",
+      "name": "mean_field_update",
+      "path": "prn_core/inference/variational.py",
+      "summary": "One round of the mean-field approximation: each variable looks at its neighbors' current beliefs and re-picks its own belief to best match the factors, one variable at a time in order."
+    },
+    {
+      "id": "CS-013",
+      "name": "fit_neural_energies",
+      "path": "prn_core/training/objectives.py",
+      "summary": "Teaches the neural energy factor by repeatedly measuring the exact average error and nudging parameters downhill a fixed number of times."
+    },
+    {
+      "id": "CS-014",
+      "name": "test_sample_reproducible",
+      "path": "tests/test_bayesian.py",
+      "summary": "Verifies that the same key reproduces the same posterior draw and a different key differs."
+    },
+    {
+      "id": "CS-015",
+      "name": "test_reference_agreement_random_networks",
+      "path": "tests/test_benchmarks.py",
+      "summary": "For several random networks, compares every variable's PRN marginal against the independent NumPy reference and fails on any error above the tolerance."
+    },
+    {
+      "id": "CS-016",
+      "name": "test_hybrid_adds_components",
+      "path": "tests/test_energies.py",
+      "summary": "Checks that the hybrid energy is exactly the analytic energy plus the mixing weight times the neural energy."
+    },
+    {
+      "id": "CS-017",
+      "name": "test_partition_scaling_invariance",
+      "path": "tests/test_exact_inference.py",
+      "summary": "Scales one factor by a positive constant and checks that the partition scales by it while every normalized marginal is unchanged (the JAX counterpart of the Lean scale-invariance theorem)."
+    },
+    {
+      "id": "CS-018",
+      "name": "build_chain_tables",
+      "path": "tests/test_message_passing.py",
+      "summary": "Creates a random but reproducible five-variable chain (priors and conditional tables) shared by the message-passing tests."
+    },
+    {
+      "id": "CS-019",
+      "name": "build_regression_graph",
+      "path": "tests/test_regression_abc.py",
+      "summary": "Builds the textbook A to B to C network with the exact probabilities from the design document, as the shared fixture of the regression tests."
+    },
+    {
+      "id": "CS-020",
+      "name": "test_nll_decreases_under_gradient_descent",
+      "path": "tests/test_training.py",
+      "summary": "Runs the bounded trainer and checks that the loss never increases and ends below where it started."
+    },
+    {
+      "id": "CS-021",
+      "name": "build_vi_chain",
+      "path": "tests/test_variational.py",
+      "summary": "Creates a random but reproducible positive chain for the mean-field tests."
+    },
+    {
+      "id": "CS-022",
+      "name": "test_mean_field_energy_monotone",
+      "path": "tests/test_variational.py",
+      "summary": "Checks that each Gauss-Seidel mean-field sweep never increases the mean-field energy (the objective the Lean KL nonnegativity theorem underwrites)."
+    },
+    {
+      "id": "CS-023",
+      "name": "check_banned_token_policy",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The hot-path token ban: in files declaring the strictest classes, banned constructs are exterminated on sight in code."
+    },
+    {
+      "id": "CS-024",
+      "name": "check_comment_block_schema",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The schema family: file headers must be first and complete, classes must be declared, statuses must be from the allowed set, and non-complete statuses must name an owner and ticket."
+    },
+    {
+      "id": "CS-025",
+      "name": "check_comment_regex",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The line-scoped comment rules: anonymous work markers, prohibited marker words, and commented-out code."
+    },
+    {
+      "id": "CS-026",
+      "name": "check_doc_rule_coverage",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The DOC-SYNC gate: the rule configuration and the standard document must agree in both directions, with unique headings and matching versions."
+    },
+    {
+      "id": "CS-027",
+      "name": "check_flat_code_regex",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The flat code rules: empty catch handlers, empty branches, and type naming."
+    },
+    {
+      "id": "CS-028",
+      "name": "check_function_policy",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The definition family: required comment blocks, stub bodies, constant returns, and naming patterns per dialect."
+    },
+    {
+      "id": "CS-029",
+      "name": "check_macro_prefix_policy",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The macro name rule: object-like macro definitions must carry the CEP_ prefix or the include-guard pattern."
+    },
+    {
+      "id": "CS-030",
+      "name": "check_numeric_literal_policy",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The magic-number rule: literals outside the allow list are findings unless they sit in a sanctioned context such as a module-level constant declaration."
+    },
+    {
+      "id": "CS-031",
+      "name": "check_string_literal_regex",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Checks that prohibited marker text never leaks into runtime string literals."
+    },
+    {
+      "id": "CS-032",
+      "name": "comment_blocks",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Groups consecutive comment lines into blocks, remembering where each block starts, so header and function blocks can be checked."
+    },
+    {
+      "id": "CS-033",
+      "name": "iter_source_files",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Lists every first-party source file that matches the configured patterns, always in the same sorted order."
+    },
+    {
+      "id": "CS-034",
+      "name": "lean_definitions",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Finds Lean def declarations (the dialect's function definitions; theorems are proof objects) and counts their body lines."
+    },
+    {
+      "id": "CS-035",
+      "name": "load_configuration",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Reads the lint rule configuration file and verifies it has the required keys, types, and severity range before any rule runs."
+    },
+    {
+      "id": "CS-036",
+      "name": "normalize_lean_block_comments",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Converts Lean block comments into line-comment form so one comment-processing code path serves both dialects."
+    },
+    {
+      "id": "CS-037",
+      "name": "preceding_block",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Finds the comment block that immediately precedes a definition, allowing only blank or punctuation lines in the gap."
+    },
+    {
+      "id": "CS-038",
+      "name": "python_functions",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Finds Python function definitions and counts their body statements, honoring docstrings and trivia so nontrivial matches the standard's two-statement rule."
+    },
+    {
+      "id": "CS-039",
+      "name": "run",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "The scan driver: loads the configuration, enumerates targets, prints sorted findings, and exits per the fail_on contract."
+    },
+    {
+      "id": "CS-040",
+      "name": "run_self_test",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Executes the self-test manifest: for every rule, a violating and a compliant scenario must produce exactly the expected number of findings."
+    },
+    {
+      "id": "CS-041",
+      "name": "scan_file",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Runs every configured rule over one file through the shared per-dialect context views."
+    },
+    {
+      "id": "CS-042",
+      "name": "strip_comments_and_strings",
+      "path": "tools/cep_lint/cep_lint.py",
+      "summary": "Produces three parallel views of a file: executable code without comments and strings, the comment lines, and the string literals, so token bans never fire on prose."
+    }
+  ]
+}

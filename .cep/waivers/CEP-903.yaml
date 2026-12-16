@@ -1,0 +1,12 @@
+# CEP:FILE: .cep/waivers/CEP-903.yaml
+id: CEP-903
+rule: design.md sections 9.1 and 9.2 (repository layout names PRN and prn)
+component: repository root
+violation: The Lean module root is PrnCore and the Python package is prn_core instead of the design's PRN and prn because PRN is a reserved device name on some operating systems (the Lean module system rejects module path PRN outright, and a directory named prn cannot be checked out on those systems).
+owner: prn-builder
+security_review: prn-builder
+performance_review: prn-builder
+created: 2026-12-16
+expires: 2027-06-30
+status: active
+disposition: Permanent portability requirement; recorded as a waiver with periodic re-verification because the design document has not yet been updated.
