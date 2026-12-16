@@ -1,11 +1,11 @@
 # CEP:FILE: .github/workflows/ci.yml
-# CEP:WHAT: The continuous integration workflow: installs the pinned toolchains and runs every gate of the repository (Lean lake build with the zero-sorry check, the Lean-interface pytest gate, the pytest suite, both benchmark gates, both milestone experiments, and the three cep_lint invocations: self-test, repository scan with the DOC-SYNC contract, and the engine self-lint).
+# CEP:WHAT: The continuous integration workflow: installs the pinned toolchains and runs every gate of the repository (Lean lake build with the zero-sorry check, the Lean-interface pytest gate, the pytest suite, the eight benchmark gates (discrete, MathBench, Continuous, Structured, Temporal, Bayesian, Energy, Generalization), both milestone experiments, and the three cep_lint invocations: self-test, repository scan with the DOC-SYNC contract, and the engine self-lint).
 # CEP:WHY: design.md Part XI requires CI verification of both sides; standard.md chapters 16 and 50.6 require mechanical enforcement (lint self-test, repository scan, DOC-SYNC) and CEP&CC 54.3.1 requires the proof scripts to pass on every commit; this workflow is the single place those contracts execute.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
 # CEP:FAILURE: Any job failure blocks the merge; the Lean job fails on any unproven obligation (sorry, axiom beyond the disclosed set), the lint job fails on severity 0 or 1 findings, and the test job fails on any assertion.
 # CEP:ASSUMES: GitHub Actions runners with 4 GB memory or more and network access to install elan, the pinned Lean toolchain, and the pinned Python packages.
-# CEP:COST: one CI runner for each job; the Lean build is about one minute with the pinned toolchain.
+# CEP:COST: one CI runner for each job; the Lean build is about one minute with the pinned toolchain and the eight benchmark gates together stay under two minutes on one runner.
 # CEP:EVIDENCE: The workflow file itself; the gates it runs are the same commands documented in README.md.
 # CEP:SECURITY: no secrets are used; the workflow checks out public dependencies only.
 
@@ -59,6 +59,18 @@ jobs:
         run: PYTHONPATH=. python3 benchmarks/run_discrete_suite.py
       - name: Run the mathematical benchmark gate (PRN-MathBench)
         run: PYTHONPATH=. python3 benchmarks/run_math_suite.py
+      - name: Run the continuous benchmark gate (PRN-Continuous)
+        run: PYTHONPATH=. python3 benchmarks/run_continuous_suite.py
+      - name: Run the structured benchmark gate (PRN-Structured)
+        run: PYTHONPATH=. python3 benchmarks/run_structured_suite.py
+      - name: Run the temporal benchmark gate (PRN-Temporal)
+        run: PYTHONPATH=. python3 benchmarks/run_temporal_suite.py
+      - name: Run the Bayesian benchmark gate (PRN-Bayesian)
+        run: PYTHONPATH=. python3 benchmarks/run_bayesian_suite.py
+      - name: Run the energy benchmark gate (PRN-Energy)
+        run: PYTHONPATH=. python3 benchmarks/run_energy_suite.py
+      - name: Run the generalization benchmark gate (PRN-Generalization)
+        run: PYTHONPATH=. python3 benchmarks/run_generalization_suite.py
       - name: Run the milestone experiments
         run: |
           PYTHONPATH=. python3 experiments/exp01_regression_chain.py

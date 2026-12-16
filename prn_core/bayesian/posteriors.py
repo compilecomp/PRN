@@ -46,18 +46,20 @@ def standard_deviations(posterior: MeanFieldGaussian):
     return [softplus(rho) + K_SIGMA_EPSILON for rho in posterior.rho]
 
 
-# CEP:WHAT: Draws one parameter sample theta = mu + sigma * z with z standard normal, per leaf, from an explicit key.
-# CEP:WHY: The reparameterized sample keeps the draw differentiable for the ELBO objective of prn_core.training.objectives and satisfies the design.md 9.2 explicit-key rule.
+# CEP:WHAT: Draws one parameter sample theta = mu + sigma * z with z standard normal, per leaf, from an explicit key split once per leaf so every leaf receives an independent noise stream.
+# CEP:WHY: The reparameterized sample keeps the draw differentiable for the ELBO objective of prn_core.training.objectives and satisfies the design.md 9.2 explicit-key rule; splitting the key per leaf is required for correctness: reusing one key for every leaf makes the leaf noises prefixes of a single stream (correlated across leaves), which biased the Bayesian-suite posterior-predictive cross-check by a measurable systematic amount before the fix.
 # CEP:STATUS: complete
 # CEP:FAILURE: deterministic given the key; no failure path.
 # CEP:ASSUMES: leaf shapes align between mu and rho.
-# CEP:COST: one draw per leaf.
-# CEP:EVIDENCE: tests/test_bayesian.py::test_sample_reproducible.
+# CEP:COST: one key split plus one draw per leaf.
+# CEP:EVIDENCE: tests/test_bayesian.py::test_sample_reproducible and the Bayesian suite's posterior-prediction row agreement with the independent Monte Carlo.
 # CEP:SECURITY: randomness only through the key.
 def sample_posterior(key, posterior: MeanFieldGaussian):
     sigmas = standard_deviations(posterior)
+    keys = jax.random.split(key, len(posterior.mu))
     noises = [
-        jax.random.normal(key, shape=mu_leaf.shape) for mu_leaf in posterior.mu
+        jax.random.normal(leaf_key, shape=mu_leaf.shape)
+        for leaf_key, mu_leaf in zip(keys, posterior.mu)
     ]
     return [
         mu_leaf + sigma_leaf * noise_leaf

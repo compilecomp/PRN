@@ -102,6 +102,58 @@ standard is `doc standard.md`.
   skipped (the skips are the Lean-interface tests when the toolchain is
   absent; the CI Lean job runs them with the toolchain installed).
 
+## What the v0.4 wave adds (design.md Part XII benchmark suite completion)
+
+- **prn_core/evaluation/metrics.py** (JAX): the design.md section 44 prediction
+  metrics - mean negative log-likelihood, multiclass Brier score, and the
+  discrete CRPS over numeric supports (exact pairwise-distance arithmetic,
+  no sampling).
+- **prn_core/evaluation/calibration.py** (JAX): the calibration dimension of
+  design.md section 44 - reliability bins over the confidence scale, expected
+  calibration error, and empirical interval coverage.
+- **prn_core/distributions/gaussian.py** (JAX): the Gaussian chain in
+  information form - unary and pairwise information potentials, Schur
+  elimination messages (the continuous analogue of the discrete chain
+  message-passing module), exact per-node marginal means and variances,
+  the normal log density, mixture component posteriors, and scale-mixture
+  moments.
+- **benchmarks/**: the six remaining design.md section 45 probabilistic
+  suites, all with independent plain-NumPy/SciPy references (never
+  prn_core as its own ground truth, section 46.2) and per-problem rows with
+  declared tolerances (no combined score, section 44).
+  - **PRN-Continuous** (`run_continuous_suite.py`): Gaussian chain
+    marginals versus a dense NumPy precision-inverse reference, multimodal
+    mixture posteriors, Student-t scale-mixture moments versus the closed
+    form, and a nonlinear (tanh) latent grid inferred exactly.
+  - **PRN-Structured** (`run_structured_suite.py`): random tree and cyclic
+    families, the sparse-versus-dense contrast, partition and marginal
+    agreement against an independent variable-elimination reference, and
+    structural uncertainty as model averaging over two declared structures.
+  - **PRN-Temporal** (`run_temporal_suite.py`): HMM smoothing against an
+    independent NumPy forward-backward, an unrolled DBN, a switching
+    observation model, partially observed sequences with marginalized
+    missing emissions, and one-step-ahead predictive NLL/Brier/CRPS rows.
+  - **PRN-Bayesian** (`run_bayesian_suite.py`): parameter estimation via
+    the exact NLL trainer against the conjugate Beta posterior, posterior
+    prediction and prior sensitivity through mean-field Gaussian samples
+    against an independent Monte Carlo, and coverage/ECE rows through the
+    new calibration kernels.
+  - **PRN-Energy** (`run_energy_suite.py`): 1D Ising partition versus an
+    independent transfer-matrix reference, 2D Ising and 3-state Potts
+    grid partitions and marginals versus exhaustive enumeration, and the
+    bimodal double-well fixture with a mass-share witness.
+  - **PRN-Generalization** (`run_generalization_suite.py`): unseen
+    topologies (stars, bipartite, layered), skewed-table distribution
+    shift with a predictive-NLL row, deliberately misspecified factors
+    computed identically on both sides, incomplete and impossible
+    evidence, and the amortized network's in-distribution versus
+    parameter-shifted KL.
+- **tests/**: 8 new test files (31 total); the suite is 285 passed + 11
+  skipped (the skips are the Lean-interface tests when the toolchain is
+  absent; the CI Lean job runs them with the toolchain installed).
+- **docs/registry.json and docs/functions/CS/**: 73 new function entries
+  (CS-184 through CS-257) with dual-tier documentation.
+
 ## Roadmap status against design.md v0.3 Part XIV
 
 | Phase | Status |
@@ -113,6 +165,15 @@ standard is `doc standard.md`.
 | 5. Formal mathematical reasoning | Complete (v0.2 interface: kernel-only PROVEN, counterexample support, certificates) |
 | 6. Mathematical strategy learning | Complete (v0.2 deterministic controller + v0.3 learned controller evaluated against the deterministic baseline) |
 | 7. Discovery and advanced inference | Discovery subsystem complete; SMC/HMC/NUTS, flows, and structural learning remain deferred by design.md section 58's own scope guard |
+
+The Part XII benchmark program (sections 44 through 46) is complete as of
+v0.4: all eight mathematical benchmark categories and all seven
+probabilistic suite members run as gates with independent references. The
+section 47 external-baseline comparisons (NumPyro and the established CAS
+baselines) remain the documented follow-up: the current gates compare PRN
+against exact inference, its own BP/mean-field operators where applicable,
+and independent NumPy/SciPy references, and the NumPyro baseline is
+deliberately not pinned into CI until its dependency budget is justified.
 
 ## Running the gates
 
@@ -127,6 +188,12 @@ PYTHONPATH=. python3 -m pytest tests/ -q
 # Benchmark gates and the milestone experiments
 PYTHONPATH=. python3 benchmarks/run_discrete_suite.py
 PYTHONPATH=. python3 benchmarks/run_math_suite.py
+PYTHONPATH=. python3 benchmarks/run_continuous_suite.py
+PYTHONPATH=. python3 benchmarks/run_structured_suite.py
+PYTHONPATH=. python3 benchmarks/run_temporal_suite.py
+PYTHONPATH=. python3 benchmarks/run_bayesian_suite.py
+PYTHONPATH=. python3 benchmarks/run_energy_suite.py
+PYTHONPATH=. python3 benchmarks/run_generalization_suite.py
 PYTHONPATH=. python3 experiments/exp01_regression_chain.py
 PYTHONPATH=. python3 experiments/exp02_math_core.py
 
@@ -172,3 +239,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | 0.1.0 | Initial wave: Lean formalization (zero unproven obligations), JAX discrete core, lint engine, benchmark gate, and records. |
 | 0.2.0 | Mathematical core wave: Lean Mathematics modules (Expression, Rewrite, Domain, Interval), the Python mathematical core, the numerical engine, the Lean verification interface, discovery, the deterministic controller, amortized inference, the MathBench gate, and the exp02 milestone experiment. |
 | 0.3.0 | Roadmap completion wave: Lean Numerical certificates (Phase 4), the learned strategy controller with its deterministic-baseline evaluation (Phase 6), the exact linear algebra and discrete mathematics subsystems, the mathematics-to-probability bridge, and the Linear, Discrete, and Applied PRN-MathBench categories. |
+| 0.4.0 | Benchmark suite completion wave: the Part XII prediction and calibration metrics, the Gaussian information-form kernels, and the six remaining section 45 probabilistic suites (Continuous, Structured, Temporal, Bayesian, Energy, Generalization) with independent references, wired into CI. |

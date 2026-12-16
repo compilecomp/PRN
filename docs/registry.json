@@ -859,7 +859,7 @@
       "id": "CS-152",
       "name": "brute_greatest_common_divisor",
       "path": "tests/test_discrete_math.py",
-      "summary": "Finds the greatest common divisor by scanning downward from the smaller value \u2014 the independent brute-force referee for the Euclid implementation."
+      "summary": "Finds the greatest common divisor by scanning downward from the smaller value — the independent brute-force referee for the Euclid implementation."
     },
     {
       "id": "CS-153",
@@ -1046,6 +1046,462 @@
       "name": "verify_rule",
       "path": "prn_core/mathematics/formal/verification.py",
       "summary": "Verifies one RewriteRule record with a proof hint by delegating to the text-based rule verification with the same kernel trust boundary."
+    },
+    {
+      "id": "CS-184",
+      "name": "negative_log_likelihood",
+      "path": "prn_core/evaluation/metrics.py",
+      "summary": "The mean negative log-likelihood of observed outcomes under predicted distributions: minus the mean over rows of the log of the predicted probability of the row's observed outcome, with infinity as the declared failure on zero-probability observations."
+    },
+    {
+      "id": "CS-185",
+      "name": "brier_score",
+      "path": "prn_core/evaluation/metrics.py",
+      "summary": "The multiclass Brier score: the mean over prediction rows of the squared distance between the predicted probability vector and the one-hot outcome vector, zero for certain correct predictions and finite on zero-probability mistakes."
+    },
+    {
+      "id": "CS-186",
+      "name": "crps_discrete",
+      "path": "prn_core/evaluation/metrics.py",
+      "summary": "The discrete continuous-ranked probability score over a numeric support: the mean over rows of E|X - y| minus half E|X - X'| computed exactly from pairwise support distances, with no sampling."
+    },
+    {
+      "id": "CS-187",
+      "name": "expected_calibration_error",
+      "path": "prn_core/evaluation/calibration.py",
+      "summary": "The expected calibration error: the count-weighted mean over reliability bins of the absolute gap between the bin's mean confidence and its mean accuracy, derived from the per-bin records."
+    },
+    {
+      "id": "CS-188",
+      "name": "empirical_coverage",
+      "path": "prn_core/evaluation/calibration.py",
+      "summary": "The empirical coverage of aligned credible intervals: the fraction of true values lying inside their inclusive [lower, upper] bounds, with the explicit empty-input zero."
+    },
+    {
+      "id": "CS-189",
+      "name": "reliability_bins",
+      "path": "prn_core/evaluation/calibration.py",
+      "summary": "The per-bin reliability records over equal-width confidence bins of (0, 1]: each bin's instance count, mean top-class confidence, and mean top-class accuracy, with empty bins carrying zero mass."
+    },
+    {
+      "id": "CS-190",
+      "name": "random_tree_factors",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "Generates a random tree-structured benchmark instance: one unary factor per variable plus one pairwise factor linking each variable to a random earlier variable, a spanning tree by construction with positive normalized tables."
+    },
+    {
+      "id": "CS-191",
+      "name": "random_dense_factors",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "Generates a dense cyclic instance: the same seed's spanning-tree instance plus two extra pairwise factors between randomly chosen variable pairs, creating cycles in the factor graph."
+    },
+    {
+      "id": "CS-192",
+      "name": "reference_marginals_and_partition",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "The INDEPENDENT plain-NumPy enumeration reference: walks every mixed-radix assignment, multiplies the factor table entries, and accumulates per-variable masses and the partition, with no prn_core code involved."
+    },
+    {
+      "id": "CS-193",
+      "name": "reference_variable_elimination",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "The INDEPENDENT variable-elimination reference: eliminates variables one at a time by multiplying the touching factors on the union scope and summing the eliminated axis out, a deliberately different algorithm from enumeration."
+    },
+    {
+      "id": "CS-194",
+      "name": "reference_elimination_query",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "The reference partition and kept-variable marginal by the elimination path: eliminates every other variable, multiplies the remaining factors by the same cell arithmetic, and normalizes the kept table."
+    },
+    {
+      "id": "CS-195",
+      "name": "structural_uncertainty_problem",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "The structural-uncertainty problem constants: two candidate structures over four binary variables (a chain and a collider), each as a scope-and-table factor list for the model-averaging mixture."
+    },
+    {
+      "id": "CS-196",
+      "name": "run_structured_suite",
+      "path": "benchmarks/run_structured_suite.py",
+      "summary": "Runs the full PRN-Structured gate: tree and cyclic family rows against the enumeration reference, variable-elimination agreement rows, and the structural-uncertainty mixture rows, with the per-family summary and the breached-row verdict."
+    },
+    {
+      "id": "CS-197",
+      "name": "chain_forward_information",
+      "path": "prn_core/distributions/gaussian.py",
+      "summary": "Sweeps left-to-right along a Gaussian chain in information form, carrying each node's pure forward message as the Schur elimination of the previous node out of the edge joint."
+    },
+    {
+      "id": "CS-198",
+      "name": "chain_backward_information",
+      "path": "prn_core/distributions/gaussian.py",
+      "summary": "Sweeps right-to-left along a Gaussian chain in information form, carrying each node's pure backward message as the Schur elimination of the right neighbor out of the reversed edge joint."
+    },
+    {
+      "id": "CS-199",
+      "name": "chain_gaussian_marginals",
+      "path": "prn_core/distributions/gaussian.py",
+      "summary": "Returns the exact per-node marginal means and variances of a Gaussian chain by combining each node's unary potential with its pure forward and backward information messages."
+    },
+    {
+      "id": "CS-200",
+      "name": "reference_chain_marginals",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "The independent benchmark reference that builds the full dense joint precision of the Gaussian chain fixture with plain NumPy, inverts it, and reads the marginal mean and variance blocks."
+    },
+    {
+      "id": "CS-201",
+      "name": "problem_gaussian_chain",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "Runs the Gaussian graphical-models gate problem: PRN chain marginals versus the dense NumPy inverse reference, reported as separate mean-error and standard-deviation-error rows."
+    },
+    {
+      "id": "CS-202",
+      "name": "problem_mixture_posterior",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "Runs the multimodal gate problem: the PRN mixture-component posterior versus a scipy.stats.norm Bayes reference, reported as marginal-error, KL, and TV rows."
+    },
+    {
+      "id": "CS-203",
+      "name": "problem_student_t_mixture",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "Runs the heavy-tailed gate problem: the Student-t scale mixture over a fixed inverse-scale grid versus the closed-form variance df/(df - 2), with a scipy.stats.t cross-check row."
+    },
+    {
+      "id": "CS-204",
+      "name": "problem_nonlinear_latent",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "Runs the nonlinear latent-variable gate problem: a tanh observation likelihood over a 21-point latent grid inferred exactly through the discrete model and compared to a scipy.stats.norm grid reference."
+    },
+    {
+      "id": "CS-205",
+      "name": "run_continuous_suite",
+      "path": "benchmarks/run_continuous_suite.py",
+      "summary": "Runs the full PRN-Continuous gate: prints every problem's rows with metrics and tolerances, the per-family summary table of counts, and returns the breached-row count as the exit verdict."
+    },
+    {
+      "id": "CS-206",
+      "name": "test_chain_marginals_match_two_node_closed_form",
+      "path": "tests/test_gaussian.py",
+      "summary": "Checks the two-node chain marginals against the hand-computed closed form (means 4/3 and 5/3, variances 2/3)."
+    },
+    {
+      "id": "CS-207",
+      "name": "test_gate_chain_fixture_matches_dense_reference",
+      "path": "tests/test_continuous_suite.py",
+      "summary": "Checks the gate's five-node Gaussian chain fixture against the dense NumPy inverse reference within the gate tolerance."
+    },
+    {
+      "id": "CS-208",
+      "name": "test_gate_mixture_fixture_matches_reference",
+      "path": "tests/test_continuous_suite.py",
+      "summary": "Checks the gate's three-component mixture fixture against its scipy.stats.norm Bayes reference within the gate tolerance."
+    },
+    {
+      "id": "CS-210",
+      "name": "reference_forward_backward",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Computes the smoothed state marginals of a hidden Markov model with a deliberately naive plain-NumPy forward-backward (alpha and beta list recursions) that shares no code path with the JAX chain machinery it certifies."
+    },
+    {
+      "id": "CS-211",
+      "name": "reference_dbn_marginals",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Enumerates every assignment of an unrolled dynamic Bayesian network with plain stdlib product loops and returns each variable's normalized marginal as the brute-force ground truth."
+    },
+    {
+      "id": "CS-212",
+      "name": "reference_switching_posterior",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Enumerates every switch path and symbol path of the switching observation model, keeps only the declared observation sequence, and returns the per-step switch posterior as the brute-force ground truth."
+    },
+    {
+      "id": "CS-213",
+      "name": "reference_missing_marginals",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Enumerates hidden state paths and every completion of the missing emissions, pinning observed symbols, so the missing steps are genuinely marginalized in the partially observed sequence ground truth."
+    },
+    {
+      "id": "CS-214",
+      "name": "reference_filter_predictive",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Runs an independent alpha filter over the observed prefix and pushes it through the transition and emission tables to the normalized one-step-ahead predictive symbol distribution."
+    },
+    {
+      "id": "CS-215",
+      "name": "hmm_evidence_tables",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Builds the HMM chain factor tables for the PRN side: emission-likelihood unaries on observed steps, ones on missing steps, the initial distribution folded into step zero, and the pairwise transition table."
+    },
+    {
+      "id": "CS-216",
+      "name": "problem_hmm_smoothing",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Reports the hmm_smoothing_marginals rows: chain-message smoothed marginals of the fixed HMM against the independent forward-backward, as separate marginal error, KL, and TV rows."
+    },
+    {
+      "id": "CS-217",
+      "name": "problem_dbn_two_slice",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Reports the dbn_two_slice rows: build_model plus query_marginals marginals of the unrolled four-slice DBN against the independent enumeration, as separate marginal error, KL, and TV rows."
+    },
+    {
+      "id": "CS-218",
+      "name": "problem_switching_observation",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Reports the switching_observation_model rows: the switch posterior from query_conditional given the declared observation sequence against the independent enumeration, as separate marginal error and KL rows."
+    },
+    {
+      "id": "CS-219",
+      "name": "problem_partially_observed",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Reports the partially_observed_sequence rows: graph marginals with evidence only on the declared observed steps against the enumeration that marginalizes the missing emissions, as separate marginal error, KL, and TV rows."
+    },
+    {
+      "id": "CS-220",
+      "name": "problem_predictive_scores",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Reports the hmm_predictive_nll_and_brier rows: both sides' one-step-ahead predictive rows scored with the NLL, Brier, and CRPS kernels at the declared next symbol, with the NLL value in the detail line."
+    },
+    {
+      "id": "CS-221",
+      "name": "run_temporal_suite",
+      "path": "benchmarks/run_temporal_suite.py",
+      "summary": "Runs the full PRN-Temporal gate: prints every problem's metric rows with tolerances and PASS/FAIL markers plus one detail line each, prints the per-problem summary counts table, and returns the breached-row count as the gate verdict."
+    },
+    {
+      "id": "CS-222",
+      "name": "reference_neural_energies",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The plain-NumPy forward pass of the unary neural energy factor over the one-hot support rows, reimplemented with NumPy matrix products so the independent Monte Carlo reference shares no code with prn_core."
+    },
+    {
+      "id": "CS-223",
+      "name": "reference_predictive_samples",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The independent NumPy Monte Carlo of the posterior predictive: draws count parameter samples from the same mean-field Gaussian on an np.random.RandomState and returns the per-sample renormalized Gibbs mass of the value-one observations."
+    },
+    {
+      "id": "CS-224",
+      "name": "reference_ece",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The independent NumPy expected calibration error: a plain binning loop assigning each binary prediction to its bin and accumulating the count-weighted gap between mean confidence and mean accuracy."
+    },
+    {
+      "id": "CS-225",
+      "name": "posterior_predictive_samples",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The PRN posterior predictive samples: one renormalized Gibbs mass of the value-one observations per posterior parameter sample, vmapped over count split keys of one explicit PRNG key."
+    },
+    {
+      "id": "CS-226",
+      "name": "row_parameter_estimation",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The parameter_estimation row: the fitted unary factor's Gibbs readout of value one versus the exact conjugate Beta posterior mean and the empirical frequency, metric the sum of the two absolute distances."
+    },
+    {
+      "id": "CS-227",
+      "name": "row_posterior_prediction",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The posterior_prediction row: the mean-field posterior predictive of the next flip's value one averaged over posterior samples versus the independent NumPy Monte Carlo of the same quantity with the same count."
+    },
+    {
+      "id": "CS-228",
+      "name": "row_prior_sensitivity",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The prior_sensitivity row: the response of the predictive spread to the declared tight and loose rho on the same posterior mean, PRN side versus the independent NumPy Monte Carlo side, metric the difference of the two spread gaps."
+    },
+    {
+      "id": "CS-229",
+      "name": "row_epistemic_uncertainty_coverage",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The epistemic_uncertainty_coverage row: the exact central Beta credible intervals of 200 repeated datasets cover the true probability, with the PRN side from the empirical_coverage calibration kernel and the reference from a plain NumPy inside-count loop."
+    },
+    {
+      "id": "CS-230",
+      "name": "row_ece_calibration",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "The ece_calibration_row: the expected calibration error of the Beta posterior predictive probabilities of the next flip across the repeated datasets with the actual next flips as outcomes, kernel side versus the independent NumPy binning loop."
+    },
+    {
+      "id": "CS-231",
+      "name": "run_bayesian_suite",
+      "path": "benchmarks/run_bayesian_suite.py",
+      "summary": "Runs the PRN-Bayesian gate: one shared NLL fit feeds the first three rows, the coverage and ECE rows run their own seeded replication blocks, every row prints metric, tolerance, and detail, and the summary counts breaches for the exit code."
+    },
+    {
+      "id": "CS-232",
+      "name": "test_trainer_fit_reaches_declared_tolerance",
+      "path": "tests/test_bayesian_suite.py",
+      "summary": "Mirror of the parameter_estimation row: the exact NLL trainer fit on the fixed dataset keeps the Gibbs readout within the gate's declared tolerance of both the conjugate posterior mean and the empirical frequency."
+    },
+    {
+      "id": "CS-233",
+      "name": "test_posterior_predictive_sides_agree",
+      "path": "tests/test_bayesian_suite.py",
+      "summary": "Mirror of the posterior_prediction row: the jax-side posterior samples and the NumPy RandomState reference of the same mean-field Gaussian and count agree within the gate's declared tolerance."
+    },
+    {
+      "id": "CS-234",
+      "name": "double_well_factors",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "Builds the bimodal double-well chain fixture: unary tables [1, exp(u)] with +A on the two middle sites and -A elsewhere plus ferromagnetic agreement pairs, with barrier equal to coupling so the all-zeros and 001100 configurations are exactly degenerate top modes."
+    },
+    {
+      "id": "CS-235",
+      "name": "reference_chain_transfer_partition",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The independent transfer-matrix reference for the 1D Ising chain partition: the 2x2 matrix M[i,j] = exp(J s_i s_j + h s_j) powered L-1 times and contracted with the field vector, in plain NumPy float64 with no prn_core symbol."
+    },
+    {
+      "id": "CS-236",
+      "name": "reference_enumeration",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The independent naive exhaustive reference: plain NumPy loops over every mixed-radix assignment multiply the shared factor tables and accumulate the partition and per-variable marginal masses; the exact ground truth of the grid, Potts, and double-well rows."
+    },
+    {
+      "id": "CS-237",
+      "name": "reference_top_two_share",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The independent bimodality witness: the share of total mass carried by the two heaviest joint configurations, computed by the same naive plain-NumPy enumeration with running best and second-best masses."
+    },
+    {
+      "id": "CS-238",
+      "name": "rows_ising_chain_partition",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The 1D Ising chain partition row: the PRN exact partition versus the independent transfer-matrix reference, reported as the relative error (the documented scale-free metric for a float32 enumeration against a float64 reference)."
+    },
+    {
+      "id": "CS-239",
+      "name": "rows_ising_grid_partition",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The 2D Ising grid partition row: the PRN exact partition of the 3x3 open grid versus the independent exhaustive enumeration over 2^9 configurations, reported as the log-partition error."
+    },
+    {
+      "id": "CS-240",
+      "name": "rows_potts_grid_partition",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The Potts grid partition row: the PRN exact partition of the 3-state indicator Potts model on the 3x3 open grid versus the independent enumeration over 3^9 configurations, reported as the log-partition error with the declared float32 allowance."
+    },
+    {
+      "id": "CS-241",
+      "name": "rows_ising_grid_marginals",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The 2D Ising grid marginal rows: PRN exact marginals versus the enumeration's marginal masses, reported as three separate rows (marginal error, KL, TV), each the worst over the nine spins."
+    },
+    {
+      "id": "CS-242",
+      "name": "rows_double_well",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "The multimodal double-well rows: the PRN center-variable marginal versus the reference (marginal error and TV) plus the boolean bimodality row that is 0 exactly when the two heaviest reference configurations carry the declared minimum share of the total mass."
+    },
+    {
+      "id": "CS-243",
+      "name": "run_energy_suite",
+      "path": "benchmarks/run_energy_suite.py",
+      "summary": "Runs the full PRN-Energy gate: prints every family's per-problem rows with metrics and tolerances, the summary counts table, and returns the breached-row count that the main guard turns into the exit code."
+    },
+    {
+      "id": "CS-244",
+      "name": "test_ising_grid_partition_hand_enumeration",
+      "path": "tests/test_energy_suite.py",
+      "summary": "Tests the PRN 2x2 grid partition against a hand-written four-deep spin enumeration of the tiny open grid, anchoring the gate's fixture and reference to checkable-by-hand mathematics."
+    },
+    {
+      "id": "CS-245",
+      "name": "test_marginals_match_reference_on_fixtures",
+      "path": "tests/test_energy_suite.py",
+      "summary": "Tests the PRN marginals against the independent exhaustive enumeration on three tiny fixtures (chain, 2x2 grid, bimodal double-well chain), variable by variable."
+    },
+    {
+      "id": "CS-246",
+      "name": "reference_joint_masses",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The INDEPENDENT plain-NumPy reference joint of one instance: full mixed-radix enumeration of every domain assignment with the product of factor table entries, in float64 with no prn_core code inside the reference."
+    },
+    {
+      "id": "CS-247",
+      "name": "reference_conditional_table",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The INDEPENDENT plain-NumPy reference conditional: the enumerated joint sliced at the evidence values (free-variable axes in ascending order), renormalized in float64, plus the evidence mass returned separately for zero-mass detection."
+    },
+    {
+      "id": "CS-248",
+      "name": "family_instance_metrics",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The worst marginal error, KL, and TV of one topology family's seeded instances, comparing the reference marginals and the PRN marginals with the metric kernels."
+    },
+    {
+      "id": "CS-249",
+      "name": "family_metric_rows",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "Runs the family matrix of one table family over the three topology families and two seeds each, emitting per-family worst-marginal-error, worst-KL, and worst-TV rows against the declared tolerance."
+    },
+    {
+      "id": "CS-250",
+      "name": "rows_shift_predictive_nll",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The predictive NLL agreement row: one skewed star instance with all leaves observed, p(hub | leaves) on both sides, and the absolute difference of the negative log-likelihood of a declared observed hub value."
+    },
+    {
+      "id": "CS-251",
+      "name": "rows_misspecification",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The misspecification rows: PRN marginals of the deliberately misspecified chain against the independent reference enumerating the SAME wrong model, reported as worst marginal error and worst TV; agreement, not correctness, is measured."
+    },
+    {
+      "id": "CS-252",
+      "name": "rows_incomplete_evidence",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The incomplete-evidence rows: a star instance with declared partial evidence, PRN query_conditional over the free variables against the independent reference conditioning, reported as maximum entrywise error and TV over the flattened conditional table."
+    },
+    {
+      "id": "CS-253",
+      "name": "rows_impossible_evidence",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The impossible-evidence boolean row: evidence hitting an exact zero table entry must be detected as zero mass by both sides (reference conditional mass and PRN clamped-graph partition); a silent NaN would fail it."
+    },
+    {
+      "id": "CS-254",
+      "name": "build_shifted_teacher_chain",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "Builds the parameter-shifted teacher chain: the fixed design.md section 16 topology with every CPT entry replaced by a skewed constant near 0/1, through the validation airlock."
+    },
+    {
+      "id": "CS-255",
+      "name": "rows_amortized_in_distribution",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The in-distribution amortized row: the held-out worst KL(amortized || exact) of the amortized module's published run, gated at the same bound its tests assert."
+    },
+    {
+      "id": "CS-256",
+      "name": "rows_amortized_shifted",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The shifted amortized row: the trained recognition network fed the same held-out evidence encodings, scored by a plain-NumPy KL against the exact posteriors of the parameter-shifted teacher chain, gated below a measured no-collapse bound."
+    },
+    {
+      "id": "CS-257",
+      "name": "run_generalization_suite",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "Runs the full PRN-Generalization gate: every category's rows printed with metrics and declared tolerances, the per-category summary counts table, and the breached-row count returned as the exit verdict."
+    },
+    {
+      "id": "CS-258",
+      "name": "test_family_generation_is_deterministic",
+      "path": "tests/test_generalization_suite.py",
+      "summary": "Rebuilds one skewed star-family instance twice from the same seed and asserts the scopes and factor tables are identical."
+    },
+    {
+      "id": "CS-259",
+      "name": "test_impossible_evidence_zero_mass_both_sides",
+      "path": "tests/test_generalization_suite.py",
+      "summary": "Checks that impossible evidence is detected as exactly zero mass by both sides: the reference conditional mass and the PRN clamped-graph partition."
+    },
+    {
+      "id": "CS-260",
+      "name": "reference_shifted_root_posterior",
+      "path": "benchmarks/run_generalization_suite.py",
+      "summary": "The independent plain-NumPy enumeration of the shifted teacher chain's root posterior given one held-out evidence configuration: all 8 assignments weighted by the shifted CPT products, pinned at the observed values, renormalized."
     }
   ]
 }
