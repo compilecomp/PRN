@@ -29,5 +29,5 @@ test = [
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 
-[tool.setuptools]
-packages = { list = ["prn_core"] }
+[tool.setuptools.packages]
+find = { include = ["prn_core*"] }
