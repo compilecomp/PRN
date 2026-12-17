@@ -3275,12 +3275,13 @@ The modeling assumptions (finite obligation lists, rational performance componen
 
 ### 84.1 Authoritative acceptance side
 
-- `prn_core/si/acceptance.py`: the acceptance controller. Evaluates the six checks from recorded gate reports; returns the decision with per-check evidence; enforces the not-applicable justification rule.
+- `prn_core/si/acceptance.py`: the acceptance controller. Evaluates the six checks from the recorded gate inputs (`SiGateInputs`); returns the decision with per-check evidence; enforces the not-applicable justification rule.
 - `prn_core/si/records.py`: the reproducibility record (source hashes, toolchain versions, seeds, benchmark parameters, results) and the improvement ledger that preserves the complete history.
 
 ### 84.2 The agent directory
 
 - `si_agent/hypotheses.py`: the hypothesis space and feature extraction from repository diagnostics.
+- `si_agent/candidates/`: the developed candidate artifacts, each carrying its preserved baseline snapshot, the candidate implementation, the differential battery, the timing comparison, and the idempotent anchored promotion mechanics.
 - `si_agent/hypothesis_model.py`: the JAX hypothesis scorer of section 82.
 - `si_agent/training.py`: seeded training on validated-outcome rows.
 - `si_agent/runner.py`: the cycle driver of section 84.4, calling the acceptance controller one-way.

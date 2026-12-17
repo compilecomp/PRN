@@ -455,7 +455,7 @@ def test_not_applicable_with_justification_accepts():
     by_check = {result.check: result for result in decision.checks}
     excluded = by_check[K_CHECK_CL]
     assert excluded.not_applicable is True
-    assert excluded.passed is True
+    assert excluded.passed is False
     assert excluded.justification == K_CL_EXCLUSION
     assert excluded.evidence == K_EVIDENCE_EXCLUDED
     for check in K_SIX_CHECKS:
@@ -625,3 +625,59 @@ def test_ledger_round_trip_and_byte_identical_determinism(tmp_path):
     assert SiCycleRecord.from_json(
         json.dumps(entries[0], sort_keys=True, separators=K_JSON_SEPARATORS)
     ) == K_RECORD_FIRST
+# CEP:ID: CS-435
+# CEP:WHAT: The corrupted-ledger refusal: a present file that is not a JSON array fails load loudly.
+# CEP:WHY: standard.md chapter 61's reality curve requires the persistence layer's worst-case inputs pinned by tests rather than by prose; a silent skip would hide corrupted history.
+# CEP:STATUS: complete
+# CEP:FAILURE: load not raising ValueError fails the test.
+# CEP:ASSUMES: the temporary file holds a JSON object instead of the array format.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: no untrusted input.
+def test_corrupted_ledger_load_raises(tmp_path):
+    corrupted = tmp_path / "ledger.json"
+    corrupted.write_text('{"not": "an array"}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        SiImprovementLedger(corrupted).load()
+# CEP:ID: CS-436
+# CEP:WHAT: The non-object payload refusal of from_json: a JSON array payload raises ValueError naming the payload type.
+# CEP:WHY: the documented from_json failure behavior must be pinned by a test, not stated only in prose.
+# CEP:STATUS: complete
+# CEP:FAILURE: a different exception type or no exception fails the test.
+# CEP:ASSUMES: the payload is a JSON array.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: no untrusted input.
+def test_from_json_non_object_raises():
+    with pytest.raises(ValueError, match="list"):
+        SiCycleRecord.from_json("[]")
+# CEP:ID: CS-437
+# CEP:WHAT: The non-serializable environment refusal of to_json: a set inside the environment dict raises TypeError.
+# CEP:WHY: the documented serialization failure behavior must be pinned; json.dumps of a set is not canonical JSON.
+# CEP:STATUS: complete
+# CEP:FAILURE: a silent success fails the test.
+# CEP:ASSUMES: the record otherwise carries valid fields.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: no untrusted input.
+def test_to_json_non_serializable_environment_raises():
+    record = dataclasses.replace(K_RECORD_FIRST, environment={"seeds": {1, 2}})
+    with pytest.raises(TypeError):
+        record.to_json()
+# CEP:ID: CS-438
+# CEP:WHAT: The typo'd-exclusion fail-safe: an exclusion key that is not one of the six canonical check names excludes nothing, so the evaluation proceeds and the typo'd check itself is still evaluated.
+# CEP:WHY: design.md section 80.1 forbids silently skipping checks; a misspelled key must not silently silence the intended check, and this pins the fail-safe.
+# CEP:STATUS: complete
+# CEP:FAILURE: an accepted decision on failing gates (the typo'd key silently excluding a real check) fails the test.
+# CEP:ASSUMES: the K_WITNESS_GATES record passes every real check.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI run of this file.
+# CEP:SECURITY: no untrusted input.
+def test_typo_exclusion_key_is_fail_safe():
+    decision = decide(
+        K_WITNESS_GATES,
+        not_applicable={"cmm": "a misspelled check name excludes nothing"},
+    )
+    assert decision.accepted is True
+    evaluated = [result for result in decision.checks if not result.not_applicable]
+    assert len(evaluated) == 6

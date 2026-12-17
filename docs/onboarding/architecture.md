@@ -77,8 +77,10 @@ language, and revision history sections.
 ## Where things live
 
 - `formal/PrnCore/` - Lean modules by concern: Probability, Graph, Energy,
-  Inference, Bayesian, plus Basic and Foundations (the frozen shared core) and
-  Regression (the anchor theorems).
+  Inference, Bayesian, Mathematics, Diagnostics, Robustness, Causal, Decision,
+  SBI, Certificates, plus Basic and Foundations (the frozen shared core),
+  Regression (the anchor theorems), and `SI` (the self-improvement theorem
+  base of design.md Part XX).
 - `prn_core/` - the JAX package by concern: graph, distributions, energies,
   inference, bayesian, training, evaluation, models, and `si` (the
   authoritative acceptance controller of design.md Part XX).

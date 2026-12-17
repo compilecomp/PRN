@@ -13,6 +13,7 @@
 
 import dataclasses
 import json
+import os
 import pathlib
 
 # Proof status of a kernel-checked proof (Lean SiProofStatus.proven): satisfying.
@@ -176,7 +177,7 @@ class SiCheckResult:
 # CEP:COST: data only.
 # CEP:EVIDENCE: tests/test_si_acceptance.py.
 # CEP:SECURITY: no untrusted input.
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=True)
 class SiDecision:
     """The acceptance decision: verdict, per-check results, kinds, reasons."""
 
@@ -404,7 +405,10 @@ class SiCycleRecord:
         """The cycle record reconstructed from canonical JSON text."""
         payload = json.loads(text)
         if not isinstance(payload, dict):
-            raise ValueError("a cycle record payload must be a JSON object")
+            raise ValueError(
+                "a cycle record payload must be a JSON object; got "
+                + type(payload).__name__
+            )
         gate_inputs = payload["gate_inputs"]
         decision = payload["decision"]
         return SiCycleRecord(
@@ -424,6 +428,14 @@ class SiCycleRecord:
         )
 
 
+# CEP:WHAT: The improvement ledger of design.md sections 8.3 and 84.1: the append-only complete cycle history over one JSON array file, with deterministic canonical rewrites.
+# CEP:WHY: design.md section 84.1 assigns this module the ledger that preserves the complete improvement history and section 84.4 requires every cycle's full record appended; the ledger is the authoritative record of accepted and rejected cycles alike, so it is a class with its own contract, not a helper of the cycle record.
+# CEP:STATUS: complete
+# CEP:FAILURE: a malformed existing file fails loudly in load; a crash during append cannot corrupt the stored history because the rewrite goes through a temporary sibling file replaced atomically.
+# CEP:ASSUMES: single-writer use (the authoritative cycle runner of section 84.4); the parent directory is created when missing.
+# CEP:COST: one full read plus one full-file rewrite, linear in the stored cycle count.
+# CEP:EVIDENCE: tests/test_si_acceptance.py::test_ledger_round_trip_and_byte_identical_determinism.
+# CEP:SECURITY: no untrusted input; writes only the caller-provided path and its temporary sibling.
 class SiImprovementLedger:
     """The improvement ledger: complete cycle history, deterministic rewrites."""
 
@@ -472,15 +484,17 @@ class SiImprovementLedger:
     # CEP:EVIDENCE: tests/test_si_acceptance.py::test_ledger_round_trip_and_byte_identical_determinism.
     # CEP:SECURITY: no untrusted input; writes only the caller-provided path.
     def append(self, record):
-        """Appends one cycle record and rewrites the whole ledger file."""
+        """Appends one cycle record and rewrites the whole ledger file atomically."""
         cycles = self.load()
         cycles.append(record)
         texts = [cycle.to_json() for cycle in cycles]
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._path.write_text(
+        temporary = self._path.with_suffix(self._path.suffix + ".tmp")
+        temporary.write_text(
             K_LEDGER_OPEN + K_LEDGER_SEPARATOR.join(texts) + K_LEDGER_CLOSE,
             encoding="utf-8",
         )
+        os.replace(temporary, self._path)
 
     # CEP:WHAT: The complete cycle history through the property surface: the stored cycles in insertion order.
     # CEP:WHY: design.md section 82.3 grows the hypothesis model's training corpus from the recorded real outcomes of the ledger as the improvement ledger grows; the property gives the agent side a read-only view of exactly the same file-sourced records load answers, with a fresh list so the caller cannot mutate the ledger's history through it.

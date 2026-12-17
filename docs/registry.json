@@ -2546,6 +2546,42 @@
       "name": "run_experiment",
       "path": "experiments/exp03_self_improvement.py",
       "summary": "The first-cycle experiment body and CI gate: runs the improvement cycle, verifies the acceptance evidence (zero battery mismatches, regression pass, accepted decision, strict time improvement at the largest size, and a recorded authoritative promotion state), prints the evidence summary, and returns the exit code."
+    },
+    {
+      "id": "CS-435",
+      "name": "test_corrupted_ledger_load_raises",
+      "path": "tests/test_si_acceptance.py",
+      "summary": "The corrupted-ledger refusal: a present file that is not a JSON array fails load loudly."
+    },
+    {
+      "id": "CS-436",
+      "name": "test_from_json_non_object_raises",
+      "path": "tests/test_si_acceptance.py",
+      "summary": "The non-object payload refusal of from_json: a JSON array payload raises ValueError naming the payload type."
+    },
+    {
+      "id": "CS-437",
+      "name": "test_to_json_non_serializable_environment_raises",
+      "path": "tests/test_si_acceptance.py",
+      "summary": "The non-serializable environment refusal of to_json: a set inside the environment dict raises TypeError."
+    },
+    {
+      "id": "CS-438",
+      "name": "test_typo_exclusion_key_is_fail_safe",
+      "path": "tests/test_si_acceptance.py",
+      "summary": "The typo'd-exclusion fail-safe: an exclusion key that is not one of the six canonical check names excludes nothing, so the evaluation proceeds and the typo'd check itself is still evaluated."
+    },
+    {
+      "id": "CS-439",
+      "name": "test_run_cycle_refuses_forbidden_ledger_paths",
+      "path": "si_agent/tests/test_runner.py",
+      "summary": "The ledger-path guard: run_cycle refuses a ledger path under the authoritative trees of design.md section 81.2 (prn_core, formal, tests, benchmarks, tools, docs) before any stage runs."
+    },
+    {
+      "id": "CS-440",
+      "name": "test_integrate_disallowed_on_unpromoted_module",
+      "path": "si_agent/tests/test_runner.py",
+      "summary": "The disallowed integration on a not-yet-promoted module: with promotion disallowed and the candidate marker absent, the integrate stage returns not_promoted and writes nothing."
     }
   ]
 }

@@ -24,6 +24,14 @@ K_DEFAULT_LEDGER: str = "experiments/si_ledger.json"
 K_AUTHORITATIVE_PROMOTIONS: tuple[str, ...] = ("applied", "already_authoritative")
 
 
+# CEP:WHAT: Parses the experiment's command line: the ledger path (defaulting to the canonical experiments/si_ledger.json) and the allow-promotion switch (defaulting off).
+# CEP:WHY: design.md section 84.5 makes the ledger path a caller decision so CI's verification runs write to a temporary path while the wave's application run writes the canonical record, and the mutation switch must be explicit and off by default.
+# CEP:STATUS: complete
+# CEP:FAILURE: argparse exits nonzero on malformed arguments.
+# CEP:ASSUMES: argv is the process argument list or None.
+# CEP:COST: constant.
+# CEP:EVIDENCE: CI's verification-mode invocation and the wave's application invocation.
+# CEP:SECURITY: no untrusted input; the switch is the only mutation authority.
 def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run the first PRN-SI self-improvement cycle (design.md 84.5)."
@@ -64,6 +72,11 @@ def run_experiment(ledger_path: str, allow_promotion: bool) -> int:
         (
             "strict time improvement at the largest size",
             largest["candidate_median_ms"] < largest["baseline_median_ms"],
+        ),
+        (
+            "deterministic work-model improvement at the largest size",
+            runner.K_CANDIDATE_WORK_COEFFICIENT * int(largest_size) * int(largest_size)
+            < runner.K_BASELINE_WORK_COEFFICIENT * int(largest_size) * int(largest_size),
         ),
         (
             "improvement recorded as authoritative",
@@ -113,6 +126,14 @@ def run_experiment(ledger_path: str, allow_promotion: bool) -> int:
     return 0
 
 
+# CEP:WHAT: The entry point: parses the arguments, creates the ledger's parent directory when needed, runs the experiment, and exits with its code.
+# CEP:WHY: the experiment is a CI gate, so its exit code must propagate to the process status.
+# CEP:STATUS: complete
+# CEP:FAILURE: propagates the experiment's nonzero exit code; any exception fails the gate.
+# CEP:ASSUMES: run from the repository root.
+# CEP:COST: the cycle's cost.
+# CEP:EVIDENCE: CI runs this file in the python-core job.
+# CEP:SECURITY: no untrusted input.
 def main(argv: list[str] | None = None) -> None:
     arguments = parse_arguments(argv)
     ledger_parent = pathlib.Path(arguments.ledger).parent

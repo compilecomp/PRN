@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This directory is the machine learning workspace of the PRN-SI self improvement subsystem (design.md Part XX). It contains the learned hypothesis model of design.md section 82, the declared hypothesis space with the feature extraction, and the seeded training pipeline whose labels the authoritative acceptance predicate computes. The directory is experimental: nothing in it belongs to the trusted computing base, and none of its learned scores are correctness evidence (design.md Part XX preamble and section 82.1).
+This directory is the machine learning workspace of the PRN-SI self improvement subsystem (design.md Part XX). It contains the learned hypothesis model of design.md section 82, the declared hypothesis space with the feature extraction, the seeded training pipeline whose labels the authoritative acceptance predicate computes, the candidate artifact and cycle runner of the first improvement cycle, and the directory's own test suite. The directory is experimental: nothing in it belongs to the trusted computing base, and none of its learned scores are correctness evidence (design.md Part XX preamble and section 82.1).
 
 The directory follows the repository engineering rules (standard.md) and the documentation rules (doc standard.md) with the same force as the authoritative tree, as design.md section 81.1 requires.
 
@@ -13,18 +13,18 @@ The directory follows the repository engineering rules (standard.md) and the doc
 | hypotheses.py | The declared six-feature schema, the LimitationReport and HypothesisSpec records, the feature extraction, and the seeded initial hypothesis bank. |
 | hypothesis_model.py | The JAX hypothesis scorer: seeded initialization, scoring, ranking, the mean squared error loss, the fixed-epoch trainer, and float32 JSON serialization. |
 | training.py | The guarded import of the acceptance side, the feature-to-gate-input mapping, the seeded synthetic corpus with acceptance-derived labels, and train_model. |
+| candidates/graph_validation_candidate.py | The candidate artifact of the first cycle: the preserved baseline snapshot, the single-traversal candidate, the differential battery, the timing comparison, and the idempotent anchored promotion mechanics. |
+| runner.py | The eleven-stage cycle driver of design.md section 84.4: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. |
 | tests/ | The directory's own test suite (design.md section 81.1). |
-
-runner.py (the cycle driver of design.md section 84.4) is not present in this wave. It is a planned separate deliverable, and this directory contains no runner.
 
 ## Trust boundary
 
-The dependency direction is one direction only (design.md sections 81.1 and 81.3): si_agent imports prn_core, and prn_core never imports si_agent. The one import this directory makes of the authoritative side is the acceptance controller, used for training labels:
+The dependency direction is one direction only (design.md sections 81.1 and 81.3): si_agent imports prn_core, and prn_core never imports si_agent. The imports this directory makes of the authoritative side are the acceptance records and the acceptance controller:
 
-- prn_core.si.records (SiGateInputs, SiObligationRecord, SiPerfRecord)
+- prn_core.si.records (SiGateInputs, SiObligationRecord, SiPerfRecord, SiCycleRecord, SiImprovementLedger)
 - prn_core.si.acceptance (decide)
 
-The training labels come from the acceptance predicate itself (design.md section 82.3): the corpus maps each feature vector to SiGateInputs through the one documented function gate_inputs_from_features, and the label is 1.0 if decide(...).accepted else 0.0. The model never decides acceptance, never evaluates its own candidate, and never defines correctness (design.md sections 80.4 and 82.1). The import failure path raises ImportError with the documented contract message, and the test suite skips the training tests cleanly while the acceptance package is absent (it is present in this checkout, so the tests run).
+training.py uses decide for the training labels; runner.py uses decide for the cycle's decide stage and the records and ledger for the record stage. The training labels come from the acceptance predicate itself (design.md section 82.3): the corpus maps each feature vector to SiGateInputs through the one documented function gate_inputs_from_features, and the label is 1.0 if decide(...).accepted else 0.0. The model never decides acceptance, never evaluates its own candidate, and never defines correctness (design.md sections 80.4 and 82.1). The runner's only write to the authoritative tree is the explicitly allowed, anchored promotion of design.md section 84.4; a disallowed or rejected cycle leaves the tree untouched, and the ledger path is guarded against the write-forbidden trees of section 81.2. The import failure path of training.py raises ImportError with the documented contract message, and the test suite skips the training tests cleanly while the acceptance package is absent (it is present in this checkout, so the tests run).
 
 ## Determinism and pinning
 
@@ -56,3 +56,4 @@ test_training.py skips cleanly (pytest.importorskip on prn_core.si.records and p
 | Version | Description |
 |---|---|
 | 1.0 | Initial wave: hypotheses, the model, training, and the test suite per design.md sections 84.2 and 84.3. |
+| 1.1 | Cycle wave: the graph-validation candidate artifact, the eleven-stage runner, the runner test suite, and the first-cycle experiment integration per design.md sections 84.4 and 84.5. |

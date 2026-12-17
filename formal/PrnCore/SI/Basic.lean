@@ -4,7 +4,7 @@ CEP:WHY: design.md section 83 requires the Lean formalization to cover the proof
 CEP:CLASS: FV-0
 CEP:STATUS: complete
 CEP:FAILURE: This module contains definitions only; every theorem about them lives in the sibling SI modules and a failure there is a build failure. No definition silently weakens a Part I through XIX definition; all names carry the si/Si prefix and cannot collide.
-CEP:ASSUMES: Lean 4 core only (toolchain pinned in lean-toolchain); PrnCore.Basic for the Rat order helper heritage. The model is finite and rational exactly as Parts I through XVIII model their domains: obligations are finite lists, performance components are rationals, capability domains are finite string lists, and the artifact's provenance string is never read by any gate function.
+CEP:ASSUMES: Lean 4 core only (toolchain pinned in lean-toolchain); this module consumes nothing from PrnCore.Basic and imports nothing from the probability or mathematics modules. The model is finite and rational exactly as Parts I through XVIII model their domains: obligations are finite lists, performance components are rationals, capability domains are finite string lists, and the artifact's provenance string is never read by any gate function.
 CEP:COST: compile-time only.
 CEP:EVIDENCE: lake build PrnCore in CI; zero unproven obligations.
 CEP:SECURITY: no untrusted input; pure mathematics.
@@ -14,8 +14,6 @@ CEP:FV-SCRIPT: formal/PrnCore/SI/Basic.lean
 CEP:FV-SORRY-COUNT: 0
 CEP:FV-AXIOMS: none; native_decide is banned in this file and not used.
 -/
-
-import PrnCore.Basic
 
 /- Section 1: the proof-status vocabulary of PRN-SI-001 section 5.2. -/
 

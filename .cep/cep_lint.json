@@ -6,6 +6,7 @@
   "file_globs": [
     "prn_core/**/*.py",
     "tests/**/*.py",
+    "si_agent/**/*.py",
     "benchmarks/**/*.py",
     "experiments/**/*.py",
     "tools/cep_lint/**/*.py",
@@ -16,7 +17,7 @@
     0,
     1
   ],
-  "notes": "Dialect interpretations (documented per standard.md 0.3 applicability note): first-party dialects of this repository are the Python tree (prn_core, tests, benchmarks, experiments, tools) and the Lean tree (formal). Python constant contexts for the magic-number rule are module-level UPPER_CASE assignments (the analog of constexpr declarations). Lean function definitions are 'def' declarations; theorems are proof objects, not function definitions, per standard.md 10.2's 'function' scope. Lean definition names follow Lean's camelCase convention (standard.md chapter 33 has no Lean naming section; the closest line-comment analog rule of chapter 24.1 applies). Macro-prefix has no macro syntax to check in either dialect, so it cannot fire here, as configured.",
+  "notes": "Dialect interpretations (documented per standard.md 0.3 applicability note): first-party dialects of this repository are the Python tree (prn_core, tests, benchmarks, experiments, tools, si_agent) and the Lean tree (formal). Python constant contexts for the magic-number rule are module-level UPPER_CASE assignments (the analog of constexpr declarations). Lean function definitions are 'def' declarations; theorems are proof objects, not function definitions, per standard.md 10.2's 'function' scope. Lean definition names follow Lean's camelCase convention (standard.md chapter 33 has no Lean naming section; the closest line-comment analog rule of chapter 24.1 applies). Macro-prefix has no macro syntax to check in either dialect, so it cannot fire here, as configured.",
   "rules": {
     "CEP-LINT-FILE-HEADER": {
       "severity": 1,

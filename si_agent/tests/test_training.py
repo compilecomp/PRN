@@ -34,7 +34,7 @@ from si_agent.training import train_model
 # documented sibling contract), so the suite stays green before it lands.
 
 # Rows whose labels the test recomputes through the documented mapping.
-K_RECHECK_ROWS: int = 5
+K_RECHECK_ROWS: int = 64
 
 # The accepted label value.
 K_LABEL_ACCEPTED: float = 1.0

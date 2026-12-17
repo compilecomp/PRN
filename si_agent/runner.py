@@ -37,6 +37,23 @@ from si_agent.training import build_training_corpus
 # The training corpus seed of the select stage (named per the magic-number ban).
 K_TRAINING_CORPUS_SEED: int = 20261219
 
+# The hypothesis id of the cycle's developed candidate; the developed-candidate
+# filter is this explicit id, not a subsystem string match, so a future bank
+# entry in the same subsystem without a candidate cannot be misdetected.
+K_DEVELOPED_HYPOTHESIS_ID: str = "SI-H-0001"
+
+# The forbidden ledger-path prefixes of design.md section 81.2: a cycle record
+# must never write into the authoritative trees the agent has no write
+# permission for.
+K_FORBIDDEN_LEDGER_PREFIXES: tuple[str, ...] = (
+    "prn_core/",
+    "formal/",
+    "tests/",
+    "benchmarks/",
+    "tools/",
+    "docs/",
+)
+
 # The cycle identifier of the first improvement cycle.
 K_CYCLE_ID: str = "si-cycle-001"
 
@@ -119,7 +136,7 @@ def select_hypothesis() -> dict:
     selected = None
     ranking = []
     for spec, value in ranked:
-        has_candidate = spec.subsystem == "prn_core.mathematics.discrete"
+        has_candidate = spec.hypothesis_id == K_DEVELOPED_HYPOTHESIS_ID
         ranking.append({"hypothesis_id": spec.hypothesis_id, "score": value, "developed": has_candidate})
         if has_candidate and selected is None:
             selected = spec
@@ -187,7 +204,9 @@ def evaluate_candidate() -> dict:
         "battery": battery,
         "timing": timing,
         "regression_passed": regression.returncode == 0,
-        "regression_command": "python3 -m pytest " + K_REGRESSION_SUITE + " -q",
+        "regression_command": " ".join(
+            [sys.executable, "-m", "pytest", K_REGRESSION_SUITE, "-q", "--no-header"]
+        ),
     }
 
 
@@ -200,7 +219,7 @@ def evaluate_candidate() -> dict:
 # CEP:COST: constant.
 # CEP:EVIDENCE: the cycle record's gate inputs.
 # CEP:SECURITY: no untrusted input.
-def build_cycle_gate_inputs(evidence: dict) -> SiGateInputs:
+def build_cycle_gate_inputs(evidence: dict, obligations: list[SiObligationRecord]) -> SiGateInputs:
     timing = evidence["timing"]
     battery = evidence["battery"]
     largest_size = str(max(int(size) for size in timing))
@@ -226,7 +245,7 @@ def build_cycle_gate_inputs(evidence: dict) -> SiGateInputs:
         scal=2.0,
     )
     return SiGateInputs(
-        obligations=prove_obligations(),
+        obligations=obligations,
         unproven_count=0,
         axiom_count=0,
         allowed_axiom_count=0,
@@ -371,29 +390,61 @@ def _git_revision() -> str:
 
 
 # CEP:ID: CS-433
-# CEP:WHAT: The full cycle: analyze, select, hypothesize (the selected specification), specify (the authoritative failure contract), develop (the candidate artifact import), prove, evaluate, compare, decide, integrate (when allowed), and record, returning the cycle record; a decision or battery failure still records the cycle with the promotion not reached.
+# CEP:WHAT: The full cycle: analyze, select, hypothesize (the selected specification), specify (the authoritative failure contract), develop (the candidate artifact import), prove, evaluate, compare, decide, integrate (when allowed), and record, returning the cycle record; the hypothesize, specify, and develop stages are folded into the selected specification, the recorded contract text, and the candidate module import respectively, and the timing's largest size comes from the declared timing sizes rather than a second timing run.
 # CEP:WHY: design.md section 84.4 requires the eleven-stage cycle with stage failures returning to recording without touching the authoritative tree, and the experiment of section 84.5 calls this function.
 # CEP:STATUS: complete
-# CEP:FAILURE: any stage exception propagates after the partial cycle is not recorded (a battery or decision failure is not an exception: it is a recorded rejected cycle); promotion happens only when allow_promotion is True and the decision accepted.
-# CEP:ASSUMES: run from the repository root.
+# CEP:FAILURE: a stage exception is caught, a failed-cycle record naming the failed stage and the exception is appended to the ledger with promotion not reached, and the exception is re-raised, so the cycle is still recorded without touching the authoritative tree; promotion happens only when allow_promotion is True and the decision accepted.
+# CEP:ASSUMES: run from the repository root; the ledger path is validated to lie outside the design.md section 81.2 forbidden trees.
 # CEP:COST: the evaluate stage's battery and subprocess dominate.
 # CEP:EVIDENCE: experiments/exp03_self_improvement.py and si_agent/tests/test_runner.py.
-# CEP:SECURITY: writes only the ledger path and, when allowed and accepted, the one authoritative module.
+# CEP:SECURITY: writes only the validated ledger path and, when allowed and accepted, the one authoritative module.
 def run_cycle(ledger_path: str, allow_promotion: bool = False) -> SiCycleRecord:
-    timing_probe = candidate.timing_comparison()
-    largest_size = max(int(size) for size in timing_probe)
-    limitation = analyze_limitation(largest_size)
-    selection = select_hypothesis()
-    evidence = evaluate_candidate()
-    gate_inputs = build_cycle_gate_inputs(evidence)
-    decision = decide_candidate(gate_inputs)
-    if decision.accepted:
-        promotion = integrate_candidate(allow_promotion)
-    else:
-        promotion = "not_promoted"
-    record = record_cycle(
-        gate_inputs, decision, limitation, selection, evidence, promotion
-    )
-    ledger = SiImprovementLedger(ledger_path)
-    ledger.append(record)
-    return record
+    _validate_ledger_path(ledger_path)
+    try:
+        largest_size = max(candidate.K_TIMING_SIZES)
+        limitation = analyze_limitation(largest_size)
+        selection = select_hypothesis()
+        obligations = prove_obligations()
+        evidence = evaluate_candidate()
+        gate_inputs = build_cycle_gate_inputs(evidence, obligations)
+        decision = decide_candidate(gate_inputs)
+        if decision.accepted:
+            promotion = integrate_candidate(allow_promotion)
+        else:
+            promotion = "not_promoted"
+        record = record_cycle(
+            gate_inputs, decision, limitation, selection, evidence, promotion
+        )
+        ledger = SiImprovementLedger(ledger_path)
+        ledger.append(record)
+        return record
+    except Exception as error:
+        failed = record_cycle(
+            SiGateInputs(),
+            None,
+            {"subsystem": "unknown", "description": "the cycle failed before the limitation report", "measurements": {"failed_stage": True}},
+            {"selected": "none", "description": "the cycle failed before selection", "ranking": []},
+            {"battery": {}, "timing": {}, "regression_passed": False, "failure": str(error)},
+            "not_promoted",
+        )
+        ledger = SiImprovementLedger(ledger_path)
+        ledger.append(failed)
+        raise
+
+
+# CEP:WHAT: The ledger-path guard of design.md section 81.2: refuses a ledger path under the authoritative trees the agent has no write permission for (prn_core, formal, tests, benchmarks, tools, docs).
+# CEP:WHY: a mistaken ledger argument must not turn a cycle record into a write into authoritative content; the write-permission list of section 81.2 is enforced on the one writable output the runner controls.
+# CEP:STATUS: complete
+# CEP:FAILURE: raises ValueError naming the refused path when it starts with one of the forbidden prefixes.
+# CEP:ASSUMES: root-relative paths.
+# CEP:COST: constant.
+# CEP:EVIDENCE: si_agent/tests/test_runner.py::test_run_cycle_refuses_forbidden_ledger_paths.
+# CEP:SECURITY: no untrusted input; the guard precedes any write.
+def _validate_ledger_path(ledger_path: str) -> None:
+    normalized = pathlib.Path(ledger_path).as_posix()
+    for prefix in K_FORBIDDEN_LEDGER_PREFIXES:
+        if normalized.startswith(prefix):
+            raise ValueError(
+                "the improvement ledger may not be written inside the "
+                "authoritative tree of design.md section 81.2: " + ledger_path
+            )

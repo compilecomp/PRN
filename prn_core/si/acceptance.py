@@ -206,7 +206,9 @@ def _validate_exclusions(not_applicable):
         if not isinstance(justification, str) or not justification.strip():
             raise ValueError(
                 f"the not-applicable exclusion of check {check!r} must carry a "
-                "non-empty justification (design.md section 80.1)"
+                "non-empty justification (design.md section 80.1); got "
+                f"{justification!r} of type "
+                f"{type(justification).__name__}"
             )
 
 
@@ -289,7 +291,7 @@ def _check_evidence(check, gate_inputs, kinds):
 # CEP:WHY: design.md section 80.1 defines the acceptance predicate as the six-check conjunction evaluated in that order and requires a non-applying check to be recorded as not applicable with a justification instead of being silently skipped; this function is that recorded evaluation — the single place where the exclusion rule is enforced (through the upfront validator) and where each check's outcome is paired with its evidence; the canonical order is iterated from the fixed tuple K_CHECK_ORDER, never from dict or set iteration order (standard.md chapter 28.3).
 # CEP:STATUS: complete
 # CEP:FAILURE: an unjustified exclusion raises ValueError before any check is evaluated; an exclusion key that is not one of the six canonical names excludes nothing (the check is still evaluated), so a typo'd key cannot silence a check.
-# CEP:ASSUMES: the gate inputs were assembled by the trusted evaluation side (design.md section 80.4); an excluded check is recorded with passed true (the justified exclusion satisfies the check for the decision) and the caller's justification text, while an evaluated check carries the empty justification string.
+# CEP:ASSUMES: the gate inputs were assembled by the trusted evaluation side (design.md section 80.4); an excluded check is recorded with passed false and not_applicable true (the decision formula treats a justified exclusion as satisfied, while a downstream consumer filtering on passed alone does not overcount excluded checks as evaluated passes) and the caller's justification text, while an evaluated check carries the empty justification string.
 # CEP:COST: constant over the six checks plus the evidence texts' linear scans.
 # CEP:EVIDENCE: tests/test_si_acceptance.py (the all-pass test, the per-check failure tests, and the not-applicable tests).
 # CEP:SECURITY: no untrusted input.
@@ -314,7 +316,7 @@ def evaluate_gates(
             results.append(
                 SiCheckResult(
                     check=check,
-                    passed=True,
+                    passed=False,
                     not_applicable=True,
                     justification=not_applicable[check],
                     evidence=K_EVIDENCE_NOT_APPLICABLE,

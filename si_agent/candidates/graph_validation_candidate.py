@@ -165,6 +165,14 @@ def candidate_validate_adjacency(adjacency: list[list[int]]) -> None:
     return None
 
 
+# CEP:WHAT: The exact-int type gate shared by the baseline snapshot: it raises ValueError for any value that is not an int, with bools rejected, exactly as the authoritative module's own helper does.
+# CEP:WHY: the preserved baseline implementation calls this helper per cell, so the snapshot must carry its own copy rather than importing the authoritative module (whose promotion would silently change the baseline's behavior under test).
+# CEP:STATUS: complete
+# CEP:FAILURE: raises ValueError naming the parameter when the value is not an exact int.
+# CEP:ASSUMES: value is any Python object.
+# CEP:COST: constant-time isinstance checks.
+# CEP:EVIDENCE: the battery's type-defect cases through the baseline implementation.
+# CEP:SECURITY: no untrusted input.
 def _require_int(value, parameter_name):
     if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError(parameter_name + " must be an exact int")
@@ -318,6 +326,14 @@ def differential_battery(
     }
 
 
+# CEP:WHAT: Generates one seeded random valid adjacency matrix of the given size by drawing the upper triangle from the generator and mirroring it.
+# CEP:WHY: the random battery and the timing comparison need deterministic valid inputs larger than the enumerable sizes.
+# CEP:STATUS: complete
+# CEP:FAILURE: none; the output is valid by construction.
+# CEP:ASSUMES: the caller supplies a seeded random.Random instance.
+# CEP:COST: quadratic in the size.
+# CEP:EVIDENCE: the battery's random case counts and the timing medians.
+# CEP:SECURITY: no untrusted input.
 def _random_valid_matrix(generator: random.Random, size: int) -> list[list[int]]:
     matrix = [[0] * size for _ in range(size)]
     for row_index in range(size):
