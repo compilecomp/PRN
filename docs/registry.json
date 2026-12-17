@@ -2582,6 +2582,204 @@
       "name": "test_integrate_disallowed_on_unpromoted_module",
       "path": "si_agent/tests/test_runner.py",
       "summary": "The disallowed integration on a not-yet-promoted module: with promotion disallowed and the candidate marker absent, the integrate stage returns not_promoted and writes nothing."
+    },
+    {
+      "id": "CS-441",
+      "name": "campaign_goal",
+      "path": "prn_core/si/goal.py",
+      "summary": "The declared campaign goal record of design.md section 79.5 (PRN-SI-GOAL-002, maximum speed and thinking accuracy): the fixed record with the goal's name, its version, and both declared regression limits at one, the no-regression campaign the Lean transitivity and campaign-chain theorems hypothesize."
+    },
+    {
+      "id": "CS-442",
+      "name": "goal_advance",
+      "path": "prn_core/si/goal.py",
+      "summary": "The goal-advance predicate, the Python mirror of the Lean siGoalAdvanceB: the candidate strictly improves at least one of the two objective components (execution time or the thinking-accuracy error) while the other component regresses at most to its declared limit times the baseline value, with the goal record guarded before any comparison."
+    },
+    {
+      "id": "CS-443",
+      "name": "goal_evidence",
+      "path": "prn_core/si/goal.py",
+      "summary": "The factual two-component evidence text of one goal evaluation: the four measured quantities (the baseline and candidate time and error), the two declared limits, and the verdict's reason, a pure function of its inputs so equal records yield the identical text."
+    },
+    {
+      "id": "CS-444",
+      "name": "baseline_pairwise_message",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The preserved baseline snapshot of the authoritative pairwise message kernel (the broadcast-multiply-and-axis-sum form of pairwise_message of prn_core/inference/message_passing.py), recorded verbatim as the second cycle's differential battery comparison reference."
+    },
+    {
+      "id": "CS-445",
+      "name": "baseline_chain_marginals",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The preserved baseline snapshot of the authoritative chain marginal computation (the two-pass unnormalized sweep of chain_marginals), recorded verbatim with its underflow-to-NaN failure behavior as the battery's reference and the cycle's accuracy-limitation evidence."
+    },
+    {
+      "id": "CS-446",
+      "name": "candidate_chain_marginals",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The candidate implementation of the second cycle: the normalized sweep that rescales every outgoing message to sum to one (valid by the proved message normalization invariance of the Lean headMarginalScaleInvariant theorem) with each pairwise step computed as one matrix-vector product, keeping factors at order one so long chains of small potentials no longer underflow."
+    },
+    {
+      "id": "CS-447",
+      "name": "candidate_chain_log_partition",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The candidate's log partition: the sum of the per-step log scales of the normalized forward sweep plus the log of the last variable's total, returned as the float32 log Z, so the partition stays representable on chains whose direct product of the per-step scales underflows float32 to exact zero."
+    },
+    {
+      "id": "CS-448",
+      "name": "differential_battery",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The differential battery of the goal-directed cycle: the exhaustive exact-rational set (both implementations compared against a Fraction reference independent of jax), the seeded moderate set (baseline against candidate), and the extreme underflow set (the baseline's NaN variables counted, the candidate compared against an independent float64 reference), returning the case counts, the mismatch counters, the baseline NaN variable count, and the candidate's maximum absolute error."
+    },
+    {
+      "id": "CS-449",
+      "name": "timing_comparison",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The deterministic timing comparison: for each declared (domain, chain length) size it builds one seeded chain, warms both implementations up, and times them over the declared repetitions, returning the per-size medians in milliseconds and the baseline-to-candidate ratio under the size's key."
+    },
+    {
+      "id": "CS-450",
+      "name": "already_applied",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "Reports whether the authoritative inference module already carries the promoted candidate by its two promotion markers (the matvec pairwise line and the chain_log_partition definition, both required), with a missing module reporting False, so the goal-directed promotion is idempotent and post-promotion runs verify instead of re-applying."
+    },
+    {
+      "id": "CS-451",
+      "name": "apply_promotion",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "Applies the promotion to the authoritative inference module through the declared anchored replacements (the header lines, the pairwise block, the chain-marginals block, and the partition insertion), raising ValueError when any anchored old text is absent or not unique, verifying both promotion markers on the patched text, and returning without writing when already applied."
+    },
+    {
+      "id": "CS-452",
+      "name": "baseline_chain_partition",
+      "path": "si_agent/candidates/chain_message_candidate.py",
+      "summary": "The pre-cycle authoritative partition computation preserved verbatim: the pure forward sweep of the baseline kernel plus the last-variable reduction of chain_partition_from_messages, with its underflow-to-zero failure on the extreme chains recorded by the battery rather than hidden."
+    },
+    {
+      "id": "CS-453",
+      "name": "analyze_limitation",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The analyze stage of the goal-directed cycle: constructs the limitation report of the chain-message kernel with both objective components of the declared campaign goal (the underflow-to-NaN thinking-accuracy failure and the broadcast-form speed cost of the same kernel, identified at declaration time and preserved verbatim in the candidate artifact's baseline snapshot) and the per-step work model of the two message forms."
+    },
+    {
+      "id": "CS-454",
+      "name": "select_hypothesis",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The select stage of the goal-directed cycle: trains the hypothesis model on the goal-mode corpus (the acceptance labels the controller computes under the declared goal), ranks the bank, and returns the top-ranked entry whose hypothesis id is the developed candidate's, recording the full ranking; raises ValueError when no bank entry carries the developed id."
+    },
+    {
+      "id": "CS-455",
+      "name": "prove_obligations",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The prove stage of the goal-directed cycle: the four obligation records of the chain-message candidate (the marginal scale invariance proven through the cited Lean headMarginalScaleInvariant theorem, the bounded exhaustive equivalence against exact rational references and the bounded moderate-chain equivalence both proven, and the full-domain equivalence conditional on the recorded per-step scale-invariance argument)."
+    },
+    {
+      "id": "CS-456",
+      "name": "evaluate_candidate",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The evaluate stage of the goal-directed cycle: runs the candidate's differential battery, its timing comparison, and the authoritative regression suite tests/test_message_passing.py as a subprocess, returning the evidence bundle with a nonzero regression exit recorded as a failed battery."
+    },
+    {
+      "id": "CS-457",
+      "name": "build_cycle_gate_inputs",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The compare stage of the goal-directed cycle: assembles the SiGateInputs record with the performance vectors carrying the two objective components (the primary timing row's baseline and candidate medians as time, and the baseline's NaN convention error against the candidate's measured extreme-chain error as error), the declared per-step work model at the primary chain shape, the four mandatory test results, and the capability-domain declaration, the goal deliberately not a field of the packet since the goal is the controller's own declared data."
+    },
+    {
+      "id": "CS-458",
+      "name": "decide_candidate",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The decide stage of the goal-directed cycle: submits the gate-input record to the trusted acceptance controller in goal mode with the declared campaign goal and the Lean gate's recorded not-applicable justification, returning the SiDecision with the goal, the advance verdict, and the two-component evidence."
+    },
+    {
+      "id": "CS-459",
+      "name": "integrate_candidate",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The integrate stage of the goal-directed cycle: applies the anchored promotion to the authoritative inference module when allowed and not yet applied, re-runs the regression suite after a real application, and returns the promotion status (applied, already_authoritative, or not_promoted)."
+    },
+    {
+      "id": "CS-460",
+      "name": "record_cycle",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The record stage of the goal-directed cycle: assembles the SiCycleRecord with the environment (the toolchain, versions, the three seeds, the declared goal with both regression limits, and the timing grid parameters), the measurements, and the decision with its goal fields, appends it to the ledger, and returns the record."
+    },
+    {
+      "id": "CS-461",
+      "name": "run_goal_cycle",
+      "path": "si_agent/goal_runner.py",
+      "summary": "The full goal-directed cycle (si-cycle-002): evaluates the battery first (the limitation's NaN-count evidence is its baseline measurement), then analyzes, selects under the declared goal, proves, compares, decides through the controller in goal mode, integrates when accepted and allowed, and records; a stage exception is a recorded failed cycle with the promotion not reached, not a mutation of the authoritative tree."
+    },
+    {
+      "id": "CS-462",
+      "name": "test_goal_directed_cycle_target_declares_both_goal_gains",
+      "path": "si_agent/tests/test_hypotheses.py",
+      "summary": "The goal-directed cycle target test: SI-H-0006 exists in the bank with a unique id, a seven-value feature vector inside the inclusive unit interval, and both goal-directed gains (the expected speed gain and the expected thinking-accuracy gain) declared strictly positive, the declared goal-relevance of the second cycle's target under the campaign goal."
+    },
+    {
+      "id": "CS-463",
+      "name": "test_goal_mode_corpus_labels_are_goal_mode_decisions",
+      "path": "si_agent/tests/test_training.py",
+      "summary": "The goal-mode corpus test: under the declared campaign goal, build_training_corpus's labels equal the goal-mode decide on the same gate inputs (an independent recomputation of every label), the same seed with no goal keeps the plain labels, and the two corpora draw the identical feature rows from the shared seed."
+    },
+    {
+      "id": "CS-471",
+      "name": "assert_goal_guard_rejects",
+      "path": "tests/test_si_goal.py",
+      "summary": "The shared guard assertion: both goal functions (goal_advance and goal_evidence) raise the expected exception type when handed the given malformed goal record over the fixed base and speed-only performance pair, so a malformed record can never pass one function while silently failing the other."
+    },
+    {
+      "id": "CS-472",
+      "name": "legacy_decision_payload",
+      "path": "tests/test_si_goal.py",
+      "summary": "The legacy-payload fixture builder: the canonical decision payload with the three goal keys removed, the exact shape a writer before the goal-directed revision would have produced, derived from the controller's own payload builder so the two shapes cannot drift apart."
+    },
+    {
+      "id": "CS-476",
+      "name": "chain_log_partition",
+      "path": "prn_core/inference/message_passing.py",
+      "summary": "The promoted public log-partition kernel of the second PRN-SI goal-directed cycle: one normalized forward sweep whose every step rescales the outgoing message to unit sum and accumulates the logarithm of the dropped scale, plus the logarithm of the last variable's total (its unary table times its normalized forward message), returned as the float32 log Z so the partition stays representable on chains whose direct product of the per-step scales underflows float32 to exact zero."
+    },
+    {
+      "id": "CS-477",
+      "name": "run_experiment",
+      "path": "experiments/exp04_self_improvement_goal.py",
+      "summary": "The goal-directed second-cycle experiment body and CI gate: runs the goal cycle, then asserts eleven named evidence checks (zero marginal and partition mismatches, regression pass, accepted decision recording the declared campaign goal and its advance, strict time and thinking-accuracy improvements at the primary timing row, the extreme error inside the declared bound, the deterministic work-model improvement, and an authoritative promotion status), prints the evidence summary, and returns the exit code."
+    },
+    {
+      "id": "CS-478",
+      "name": "parse_arguments",
+      "path": "experiments/exp04_self_improvement_goal.py",
+      "summary": "The experiment's command-line parser: two arguments only — the ledger path (defaulting to the canonical experiments/si_ledger.json) and the allow-promotion switch (store_true, defaulting off, the single mutation authority), with argparse itself exiting nonzero on malformed input."
+    },
+    {
+      "id": "CS-479",
+      "name": "_validate_goal",
+      "path": "prn_core/si/goal.py",
+      "summary": "The goal-record guard shared by goal_advance and goal_evidence: one type check (a non-SiCampaignGoal raises TypeError) followed by three checks per regression limit (real number with bools rejected, finite, positive), each naming the offending field, so no undeclared or malformed limit can ever reach a comparison."
+    },
+    {
+      "id": "CS-480",
+      "name": "test_gate_inputs_assembly_and_goal_mode_acceptance",
+      "path": "si_agent/tests/test_goal_runner.py",
+      "summary": "The gate-input assembly and goal-mode acceptance test: on the reduced evidence bundle the assembled record carries the exact extreme error and declared bound, four passing test results, matching trace lists, strict improvements in the time, work, and error components, and the proper one-element capability-domain extension, and the goal-mode decision is accepted with the declared goal recorded and advanced and all three improvement kinds."
+    },
+    {
+      "id": "CS-481",
+      "name": "test_full_goal_cycle_with_reduced_battery_promotion_off",
+      "path": "si_agent/tests/test_goal_runner.py",
+      "summary": "The full goal cycle on the reduced battery with promotion off: the decision is accepted with the declared goal recorded and advanced, the promotion status stays in the non-mutating pair, the record round-trips through the ledger with both goal fields intact, and the authoritative chain module is byte-identical before and after — the bypass-freedom evidence of si-cycle-002."
+    },
+    {
+      "id": "CS-482",
+      "name": "test_anchored_promotion_on_temporary_module_copy",
+      "path": "si_agent/tests/test_goal_runner.py",
+      "summary": "The anchored-promotion mechanics test on a temporary module copy: inverts the artifact's five declared replacement pairs to reconstruct the pre-cycle layout, applies the anchored promotion, and proves already_applied's idempotent detection, the byte-for-byte round-trip identity with the committed promoted module, and the integrate stage's already_authoritative verdict without writing."
+    },
+    {
+      "id": "CS-483",
+      "name": "test_run_goal_cycle_stage_failure_appends_failed_record",
+      "path": "si_agent/tests/test_goal_runner.py",
+      "summary": "The stage-failure path test: a monkeypatched evaluate stage that raises makes run_goal_cycle append exactly one failed record (the cycle id, the not-promoted status, the absent decision) and re-raise the exception, while the authoritative module stays byte-identical."
     }
   ]
 }

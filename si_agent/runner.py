@@ -54,6 +54,16 @@ K_FORBIDDEN_LEDGER_PREFIXES: tuple[str, ...] = (
     "docs/",
 )
 
+# The forbidden ledger-path exact names of design.md section 81.2: the
+# authoritative specifications themselves are root-level files the agent has
+# no write permission for, so a ledger path equal to one of them is refused
+# exactly like a path inside the forbidden trees.
+K_FORBIDDEN_LEDGER_FILES: tuple[str, ...] = (
+    "design.md",
+    "standard.md",
+    "doc standard.md",
+)
+
 # The cycle identifier of the first improvement cycle.
 K_CYCLE_ID: str = "si-cycle-001"
 
@@ -432,19 +442,48 @@ def run_cycle(ledger_path: str, allow_promotion: bool = False) -> SiCycleRecord:
         raise
 
 
-# CEP:WHAT: The ledger-path guard of design.md section 81.2: refuses a ledger path under the authoritative trees the agent has no write permission for (prn_core, formal, tests, benchmarks, tools, docs).
+# CEP:WHAT: The ledger-path guard of design.md section 81.2: refuses a ledger path under the authoritative trees the agent has no write permission for (prn_core, formal, tests, benchmarks, tools, docs), a path equal to one of the authoritative root specification files (design.md, standard.md, doc standard.md), a relative path escaping the repository root, and an absolute path resolving inside the forbidden trees (the forbidden trees cannot be reached by spelling them absolutely); an absolute path outside the repository root (the CI temporary ledger pattern) touches no authoritative content and is allowed.
 # CEP:WHY: a mistaken ledger argument must not turn a cycle record into a write into authoritative content; the write-permission list of section 81.2 is enforced on the one writable output the runner controls.
 # CEP:STATUS: complete
 # CEP:FAILURE: raises ValueError naming the refused path when it starts with one of the forbidden prefixes.
-# CEP:ASSUMES: root-relative paths.
+# CEP:ASSUMES: repository-relative paths, absolute paths, and root-escaping relative paths alike.
 # CEP:COST: constant.
-# CEP:EVIDENCE: si_agent/tests/test_runner.py::test_run_cycle_refuses_forbidden_ledger_paths.
+# CEP:EVIDENCE: si_agent/tests/test_runner.py::test_run_cycle_refuses_forbidden_ledger_paths and si_agent/tests/test_goal_runner.py::test_ledger_path_guard_refuses_authoritative_paths.
 # CEP:SECURITY: no untrusted input; the guard precedes any write.
 def _validate_ledger_path(ledger_path: str) -> None:
-    normalized = pathlib.Path(ledger_path).as_posix()
+    candidate = pathlib.Path(ledger_path)
+    root = pathlib.Path(".").resolve()
+    resolved = (
+        candidate.resolve()
+        if candidate.is_absolute()
+        else (root / candidate).resolve()
+    )
+    inside = resolved.is_relative_to(root)
+    normalized = candidate.as_posix()
+    if candidate.is_absolute():
+        if inside:
+            # An absolute path inside the repository is checked through its
+            # repository-relative form, so the forbidden trees cannot be
+            # reached by spelling them absolutely.
+            normalized = resolved.relative_to(root).as_posix()
+        else:
+            # An absolute path outside the repository root (the CI temporary
+            # ledger pattern) touches no authoritative content.
+            return
+    if not inside:
+        raise ValueError(
+            "the improvement ledger path may not escape the repository root: "
+            + ledger_path
+        )
     for prefix in K_FORBIDDEN_LEDGER_PREFIXES:
         if normalized.startswith(prefix):
             raise ValueError(
                 "the improvement ledger may not be written inside the "
                 "authoritative tree of design.md section 81.2: " + ledger_path
+            )
+    for name in K_FORBIDDEN_LEDGER_FILES:
+        if normalized == name:
+            raise ValueError(
+                "the improvement ledger may not overwrite the authoritative "
+                "specification of design.md section 81.2: " + ledger_path
             )

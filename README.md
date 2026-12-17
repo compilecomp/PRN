@@ -35,6 +35,11 @@ PYTHONPATH=. python3 experiments/exp02_math_core.py
 PYTHONPATH=. python3 -m pytest si_agent/tests -q
 PYTHONPATH=. python3 experiments/exp03_self_improvement.py --ledger /tmp/si_ledger_check.json
 
+# The goal-directed second-cycle experiment under the declared campaign goal
+# PRN-SI-GOAL-002 (design.md Part XX section 84.7; the same verification mode
+# never mutates the repository)
+PYTHONPATH=. python3 experiments/exp04_self_improvement_goal.py --ledger /tmp/si_goal_ledger_check.json
+
 # The external-baseline gate (design.md section 47; requires the baselines
 # extra: pip install -e ".[baselines]" — absent dependencies are reported as
 # UNSUPPORTED rows, never a silent skip)
@@ -86,3 +91,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | 0.5.0 | External-baseline wave: the design.md section 47 comparison gate (NumPyro NUTS/SVI, pgmpy VE and sampling, independent loopy BP and mean field, SymPy, mpmath), the pinned baselines dependency group, the dedicated CI job, the 13-test baseline-suite file, the recorded gate and baseline JSON records, and results_v0.5.md (benchmark documentation and SOTA positioning). |
 | 0.6.0 | Closed-loop capability wave: design.md v0.5 Parts XVIII and XIX (Diagnostics, Robustness, Causal, Decision, SBI, Certificates, and the AG2-targeted Part XIX upgrade), the ten new Lean modules behind them, the six new JAX/NumPy packages with 63 new tests.
 | 0.7.0 | Self-improvement wave: design.md v0.6 Part XX (PRN-SI per self improvement idea.md), the six Lean SI modules (93 theorems), the trusted acceptance controller of prn_core/si, the isolated si_agent directory with the JAX hypothesis model and the eleven-stage runner, and the first accepted and promoted improvement cycle (the single-traversal adjacency validator, 3.26 to 3.55 times faster on the recorded medians, verified by 1594 differential cases). |
+| 0.8.0 | Goal-directed revision wave: design.md v0.7 Part XX, the declared campaign goal PRN-SI-GOAL-002 (maximum speed and thinking accuracy) as the authoritative goal record and goal-advance predicate of prn_core/si/goal.py, the goal mode of the acceptance controller's improvement gate (a strengthening, never a weakening: acceptance under the goal implies acceptance without it), the Lean goal theorem base formal/PrnCore/SI/Goal.lean, the goal-directed hypothesis schema and cycle runner with the goal tests, and cycle si-cycle-002 (the chain-message underflow fix: the normalized sweep and the matvec kernel of the chain marginals, recorded as the first goal-directed accepted generation). |

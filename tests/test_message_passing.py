@@ -134,3 +134,22 @@ def test_message_scaling_invariance():
     marginal = jnp.asarray([0.3, 0.7], dtype=jnp.float32)
     invariant = message_scaling_invariance(marginal, K_MESSAGE_SCALE)
     assert jnp.allclose(invariant, marginal, atol=K_FLOAT_TOLERANCE)
+
+
+# CEP:WHAT: The log partition of the normalized forward sweep exponentiates to the exact brute-force partition of the same chain.
+# CEP:WHY: The log-partition kernel added by the goal-directed si-cycle-002 promotion must reproduce the partition exactly on the non-underflow domain: the per-step scales the sweep drops are recovered as logarithms, so exp(log Z) equals Z itself wherever Z is representable; this is the kernel's regression against the brute-force ground truth.
+# CEP:STATUS: complete
+# CEP:FAILURE: any disagreement beyond the float tolerance fails.
+# CEP:ASSUMES: chain-shaped tables with positive entries.
+# CEP:COST: one normalized sweep.
+# CEP:EVIDENCE: CI; the exp04 goal-directed self-improvement gate (experiments/exp04_self_improvement_goal.py).
+# CEP:SECURITY: no untrusted input.
+def test_log_partition_matches_brute_force():
+    from prn_core.inference.message_passing import chain_log_partition
+    from prn_core.inference.exact import partition_function
+
+    unary_tables, pair_tables = build_chain_tables()
+    graph = chain_to_graph(unary_tables, pair_tables)
+    exact_partition = float(partition_function(graph))
+    log_z = float(chain_log_partition(unary_tables, pair_tables))
+    assert abs(float(jnp.exp(log_z)) - exact_partition) < K_FLOAT_TOLERANCE

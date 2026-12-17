@@ -1,5 +1,5 @@
 # CEP:FILE: docs/onboarding/architecture.md
-# CEP:WHAT: The onboarding architecture guide of the PRN repository: what the system is, how the two trees fit together, where the rules live, and how a change moves from idea to merged code.
+# CEP:WHAT: The onboarding architecture guide of the PRN repository: what the system is, how the two trees fit together, where the rules live, and how a change moves from idea to merged code, including the v0.8 declared campaign goal of the self-improvement subsystem (the goal record, the goal mode of the improvement gate, and the goal-directed cycle runner).
 # CEP:WHY: design.md section 9.1 places onboarding guides in docs/onboarding and the documentation standard requires documents with a purpose; new engineers need the five-minute orientation the Rosetta tier one view promises.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -43,6 +43,8 @@ Acceptance is the conjunction of six decidable checks that mirror the Lean gates
 The cycle runner in `si_agent/runner.py` executes the eleven stages of section 84.4: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, and record. Every cycle's full record, including the acceptance decision and the measurements, is appended to the improvement ledger at `experiments/si_ledger.json` (sections 84.1 and 84.4).
 
 The first accepted improvement is the promoted graph-validation validator: the single-traversal `validate_adjacency` of `prn_core/mathematics/discrete/graph_properties.py`, accepted with the computational improvement kind after a differential battery of 602 exhaustive and 992 seeded random cases with zero mismatches (section 84.5; the experiment is `experiments/exp03_self_improvement.py`).
+
+The v0.8 wave adds the declared campaign goal on top of the subsystem (sections 79.5 and 80.5). The authoritative goal record lives in `prn_core/si/goal.py`: PRN-SI-GOAL-002, maximum speed and thinking accuracy, with the two objective components (execution time and the thinking-accuracy error, both lower-is-better) and both declared regression limits at one, the no-regression campaign. The acceptance controller's improvement gate has a goal mode: with the declared goal passed alongside the gate inputs, the improvement gate additionally requires the goal advance, strict improvement in one objective component with the other within its declared limit times the baseline. The goal mode is a strengthening, never a weakening: acceptance under the goal implies acceptance without it, and every correctness check is untouched by the goal. The goal-directed cycle runner `si_agent/goal_runner.py` runs the campaign's goal-directed cycles with its experiment `experiments/exp04_self_improvement_goal.py` (section 84.7, the first goal-directed generation si-cycle-002).
 
 ## The rules of the repository
 
@@ -100,3 +102,4 @@ language, and revision history sections.
 | --- | --- |
 | 1.0 | Initial onboarding guide for the v0.1 wave. |
 | 1.1 | v0.7 wave: the PRN-SI self-improvement subsystem section and the `si_agent/` and `prn_core/si` layout entries. |
+| 1.2 | v0.8 wave: the declared campaign goal paragraph (the goal record of `prn_core/si/goal.py`, the goal mode of the improvement gate, and the goal-directed cycle runner with its experiment). |

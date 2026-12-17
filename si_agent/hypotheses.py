@@ -1,12 +1,12 @@
 # CEP:FILE: si_agent/hypotheses.py
-# CEP:WHAT: The declared hypothesis space of the PRN-SI agent (design.md sections 82.1 and 84.2): the six-feature schema K_FEATURE_NAMES, the LimitationReport and HypothesisSpec records, the deterministic feature extraction from repository diagnostics, and the seeded initial hypothesis bank that the first improvement cycles rank.
-# CEP:WHY: design.md section 84.2 places the hypothesis space and the feature extraction from repository diagnostics in si_agent/hypotheses.py, and design.md section 82.2 requires the feature families and their normalization to be declared data rather than hidden constants, so the schema, the per-feature extraction rule, and the hand-declared bank values are all named, documented constants of this module.
+# CEP:WHAT: The declared hypothesis space of the PRN-SI agent (design.md sections 82.1 and 84.2): the seven-feature schema K_FEATURE_NAMES (the limitation severity, the subsystem locality, the two goal-directed expected gains of the campaign goal of design.md section 79.5 — the expected speed gain and the expected thinking-accuracy gain —, the expected capability gain, the estimated verification cost, and the regression risk), the LimitationReport and HypothesisSpec records, the deterministic feature extraction from repository diagnostics, and the seeded initial hypothesis bank that the first improvement cycles rank.
+# CEP:WHY: design.md section 84.2 places the hypothesis space and the feature extraction from repository diagnostics in si_agent/hypotheses.py, design.md section 82.2 requires the feature families and their normalization to be declared data rather than hidden constants, and design.md section 82.1 declares one expected-gain feature per goal component under the campaign goal of section 79.5 (the expected speed gain and the expected thinking-accuracy gain, adjacent in the schema so the two goal-directed gains read as one block), so the schema, the per-feature extraction rule, and the hand-declared bank values are all named, documented constants of this module.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
 # CEP:FAILURE: extract_features raises ValueError for a LimitationReport whose measurements mapping is not a dict, for a measurement value that is not a number (bools rejected), or for a non-finite measurement value, instead of silently coercing; the declared bank is fixed data with no failure path.
 # CEP:ASSUMES: measurement keys use the feature names of K_FEATURE_NAMES; the bank's feature values are hand-declared data (design.md section 82.2), not learned values, and every value carries its rationale in a comment next to the entry; the bank descriptions state real, inspectable limitations of the referenced modules.
 # CEP:COST: extract_features is linear in the declared feature count; the bank is constant data.
-# CEP:EVIDENCE: si_agent/tests/test_hypotheses.py.
+# CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (the extraction, bank-integrity, SI-H-0006 goal-directed-gains, and determinism tests).
 # CEP:SECURITY: no untrusted input; pure deterministic Python with no randomness.
 
 """The hypothesis space and feature extraction (design.md sections 82.1 and 84.2)."""
@@ -14,15 +14,19 @@
 import math
 from dataclasses import dataclass
 
-# The declared feature schema of design.md section 82.1: six floats in the
+# The declared feature schema of design.md section 82.1: seven floats in the
 # inclusive unit interval covering the limitation severity, the subsystem
-# locality, the two expected gains, the estimated verification cost, and the
-# regression risk. The name order fixes the feature vector order everywhere
-# in the agent (extraction, scoring, training).
+# locality, the two goal-directed expected gains (the expected speed gain
+# and the expected thinking-accuracy gain, adjacent because both express the
+# campaign goal's two components), the expected capability gain, the
+# estimated verification cost, and the regression risk. The name order
+# fixes the feature vector order everywhere in the agent (extraction,
+# scoring, training).
 K_FEATURE_NAMES: tuple[str, ...] = (
     "severity",
     "locality",
     "expected_time_gain",
+    "expected_accuracy_gain",
     "expected_capability_gain",
     "verification_cost",
     "risk",
@@ -57,11 +61,11 @@ class LimitationReport:
 
 @dataclass(frozen=True)
 class HypothesisSpec:
-    # CEP:WHAT: One improvement hypothesis: the unique identifier, the subsystem, the description, and the six declared feature values in K_FEATURE_NAMES order.
+    # CEP:WHAT: One improvement hypothesis: the unique identifier, the subsystem, the description, and the seven declared feature values in K_FEATURE_NAMES order.
     # CEP:WHY: design.md section 82.1 defines the hypothesis model as a scoring function over improvement hypotheses; the spec is the unit it ranks, and the frozen record keeps a hypothesis immutable once declared.
     # CEP:STATUS: complete
     # CEP:FAILURE: none; data only; malformed feature lengths are rejected by the scorer's guard, not here.
-    # CEP:ASSUMES: features is a tuple of six floats within the inclusive unit interval (the schema the extraction produces and the bank declares).
+    # CEP:ASSUMES: features is a tuple of seven floats within the inclusive unit interval (the schema the extraction produces and the bank declares).
     # CEP:COST: data only.
     # CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (bank integrity) and si_agent/tests/test_hypothesis_model.py (ranking).
     # CEP:SECURITY: no untrusted input.
@@ -72,11 +76,11 @@ class HypothesisSpec:
 
 
 # CEP:ID: CS-384
-# CEP:WHAT: The deterministic declared mapping from a limitation report's measurements to the six features of K_FEATURE_NAMES, taken in schema order, with every value clamped into the inclusive unit interval.
+# CEP:WHAT: The deterministic declared mapping from a limitation report's measurements to the seven features of K_FEATURE_NAMES, taken in schema order, with every value clamped into the inclusive unit interval.
 # CEP:WHY: design.md section 82.2 requires feature normalization to be declared data: the rule is one documented mapping, not hidden constants, and the clamp keeps every feature inside the declared bounds no matter what the diagnostic measured.
 # CEP:STATUS: complete
 # CEP:FAILURE: raises ValueError when the report is not a LimitationReport, when measurements is not a dict, when a measurement value is not a number (bools rejected), or when a measurement value is non-finite; never returns a value outside the inclusive unit interval.
-# CEP:ASSUMES: the per-feature rule is uniform and declared: each feature takes its same-named measurement clamped into [0, 1] (severity, locality, expected_time_gain, expected_capability_gain, verification_cost, and risk each read the measurement under their own schema name); an absent declared key contributes the declared unmeasured value K_UNMEASURED_VALUE; measurement keys outside the declared schema are ignored because the schema is the authority.
+# CEP:ASSUMES: the per-feature rule is uniform and declared: each feature takes its same-named measurement clamped into [0, 1] (severity, locality, expected_time_gain, expected_accuracy_gain, expected_capability_gain, verification_cost, and risk each read the measurement under their own schema name); an absent declared key contributes the declared unmeasured value K_UNMEASURED_VALUE; measurement keys outside the declared schema are ignored because the schema is the authority.
 # CEP:COST: linear in the declared feature count; no randomness.
 # CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (the extraction determinism, clamping, and invalid-measurement tests).
 # CEP:SECURITY: no untrusted input; deterministic.
@@ -104,33 +108,36 @@ def extract_features(report: LimitationReport) -> tuple[float, ...]:
 
 
 # CEP:ID: CS-385
-# CEP:WHAT: The seeded initial hypothesis bank for the first improvement cycles: five hand-declared limitations of the live repository, each with a hand-set feature vector whose every value carries its rationale in a comment (declared data, not learned data).
-# CEP:WHY: design.md section 79.2 requires the agent to identify improvement opportunities and section 82.2 requires feature values to be declared data, so the first cycles rank a fixed, documented bank instead of an empty set; the first entry is the graph-validation limitation the first improvement cycle of design.md section 84.5 targets, and the other four are declared but undeveloped limitations across prn_core subsystems (inference, diagnostics, certificates, training).
+# CEP:WHAT: The seeded initial hypothesis bank for the first improvement cycles: six hand-declared limitations of the live repository, each with a hand-set feature vector whose every value carries its rationale in a comment (declared data, not learned data).
+# CEP:WHY: design.md section 79.2 requires the agent to identify improvement opportunities and section 82.2 requires feature values to be declared data, so the first cycles rank a fixed, documented bank instead of an empty set; the first entry is the graph-validation limitation the first improvement cycle of design.md section 84.5 targets, the next four are declared but undeveloped limitations across prn_core subsystems (inference, diagnostics, certificates, training), and the sixth is the long-chain message-passing limitation that the second, goal-directed cycle of design.md section 84.7 targets under the declared campaign goal, declaring both goal-directed gains of the seven-feature schema (the expected speed gain and the expected thinking-accuracy gain).
 # CEP:STATUS: complete
-# CEP:FAILURE: fixed data with no failure path; the integrity test asserts the ids are unique, the feature lengths are six, and every value is inside the inclusive unit interval.
-# CEP:ASSUMES: the five descriptions state real, inspectable limitations of the referenced modules (the multi-pass adjacency validation of prn_core/mathematics/discrete/graph_properties.py, the enumeration cost of prn_core/inference/exact.py, the per-candidate enumeration of prn_core/diagnostics/correction.py, the pairwise-only bound composition of prn_core/certificates/bounds.py, and the fixed-schedule trainer of prn_core/training/objectives.py).
+# CEP:FAILURE: fixed data with no failure path; the integrity test asserts the ids are unique, the feature lengths are seven, and every value is inside the inclusive unit interval.
+# CEP:ASSUMES: the descriptions state real, inspectable limitations of the referenced modules as identified at declaration time; the promoted cycles' entries (SI-H-0001 and SI-H-0006) preserve their limitations verbatim in their candidate artifacts' baseline snapshots, so their texts describe the pre-cycle states the cycles targeted (the ledger records each promotion and the regression suites re-verify the promoted modules), while the undeveloped entries describe the live modules (the enumeration cost of prn_core/inference/exact.py, the per-candidate enumeration of prn_core/diagnostics/correction.py, the pairwise-only bound composition of prn_core/certificates/bounds.py, and the fixed-schedule trainer of prn_core/training/objectives.py).
 # CEP:COST: constant data; no computation.
-# CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (bank integrity and determinism).
+# CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (bank integrity, the SI-H-0006 goal-directed gains, and determinism).
 # CEP:SECURITY: no untrusted input.
 def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
     return [
-        # The first improvement cycle's target (design.md section 84.5):
-        # validate_adjacency walks the matrix in four separate passes (the
-        # row-shape pass, the entry type-and-value pass, the diagonal pass,
-        # and the symmetry pass), so one fused traversal can raise the same
-        # ValueErrors with one walk instead of several.
+        # The first improvement cycle's target (design.md section 84.5),
+        # identified at declaration time and promoted by si-cycle-001: the
+        # pre-cycle validate_adjacency walked the matrix in four separate
+        # passes (the row-shape pass, the entry type-and-value pass, the
+        # diagonal pass, and the symmetry pass), so one fused traversal raises
+        # the same ValueErrors with one walk instead of several.
         HypothesisSpec(
             hypothesis_id="SI-H-0001",
             subsystem="prn_core.mathematics.discrete",
             description=(
-                "validate_adjacency in prn_core/mathematics/discrete/"
-                "graph_properties.py validates an adjacency matrix in four"
-                " separate passes (row shape, entry type and value, diagonal,"
-                " and symmetry), so the entry scan plus the diagonal and"
-                " symmetry revisits traverse the matrix several times where a"
-                " single fused pass can raise the same ValueErrors in one"
-                " traversal; this limitation is the target of the first"
-                " improvement cycle of design.md section 84.5"
+                "identified at declaration time and preserved verbatim in"
+                " the first cycle's candidate artifact, then promoted by"
+                " si-cycle-001: the pre-cycle validate_adjacency of"
+                " prn_core/mathematics/discrete/graph_properties.py validated"
+                " an adjacency matrix in four separate passes (row shape, entry"
+                " type and value, diagonal, and symmetry), so the entry scan"
+                " plus the diagonal and symmetry revisits traversed the matrix"
+                " several times where a single fused pass raises the same"
+                " ValueErrors in one traversal; this limitation was the target"
+                " of the first improvement cycle of design.md section 84.5"
             ),
             features=(
                 # severity 0.7: every graph call in the discrete suite pays
@@ -144,6 +151,10 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # two thirds of the validation work; half is the declared
                 # expectation for realistic matrix sizes.
                 0.5,
+                # expected_accuracy_gain 0.0: the fused validator changes no
+                # numerical output of any kind, so no thinking-accuracy gain
+                # is declared.
+                0.0,
                 # expected_capability_gain 0.1: no new mathematical
                 # predicate; the modest value reflects larger graphs
                 # becoming feasible within the same time budget.
@@ -180,6 +191,11 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # expected_time_gain 0.8: elimination on sparse structures
                 # removes the dominant exponential term.
                 0.8,
+                # expected_accuracy_gain 0.2: variable elimination can reduce
+                # accumulated cancellation on deep factors, but the numerics
+                # are unchanged in kind, so the declaration stays honest and
+                # modest.
+                0.2,
                 # expected_capability_gain 0.4: larger graphs become exactly
                 # solvable, a verified capability domain expansion.
                 0.4,
@@ -216,6 +232,10 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # expected_time_gain 0.3: reuse removes only the repeated
                 # enumeration share of the loop.
                 0.3,
+                # expected_accuracy_gain 0.0: the reused cells are bitwise
+                # identical to the recomputed ones, so the correction loop's
+                # numerical outputs are unchanged.
+                0.0,
                 # expected_capability_gain 0.0: identical diagnostics and
                 # decisions, purely computational.
                 0.0,
@@ -248,6 +268,10 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # expected_time_gain 0.2: removes linear-cost recomputation
                 # only.
                 0.2,
+                # expected_accuracy_gain 0.1: an n-ary composed certificate
+                # can tighten the recorded error bound modestly compared
+                # with pairwise re-derivation.
+                0.1,
                 # expected_capability_gain 0.2: an n-ary composed-certificate
                 # record strengthens the assurance vocabulary.
                 0.2,
@@ -280,6 +304,10 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # expected_time_gain 0.3: fewer steps to reach the same
                 # loss target.
                 0.3,
+                # expected_accuracy_gain 0.2: an adaptive schedule can reach
+                # a lower loss within the same bounded budget, a modest
+                # accuracy gain on the training objective.
+                0.2,
                 # expected_capability_gain 0.0: same objective, same
                 # results, purely computational.
                 0.0,
@@ -289,6 +317,61 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 # risk 0.4: a schedule change could break the documented
                 # non-increasing loss history contract.
                 0.4,
+            ),
+        ),
+        # The goal-directed second cycle's target (design.md section 84.7,
+        # under the declared campaign goal of design.md section 79.5),
+        # identified at declaration time and promoted by the goal-directed
+        # cycle: the pre-cycle long-chain marginal underflow and the broadcast
+        # message kernel of message passing.
+        HypothesisSpec(
+            hypothesis_id="SI-H-0006",
+            subsystem="prn_core.inference",
+            description=(
+                "identified at declaration time and preserved verbatim in"
+                " the candidate artifact's baseline snapshot, then promoted by"
+                " the goal-directed cycle: the pre-cycle chain_marginals of"
+                " prn_core/inference/message_passing.py propagated unnormalized"
+                " messages along the chain, so the float32 forward messages"
+                " underflow to zero on long chains (about one hundred and"
+                " twenty steps with small potentials and about two hundred"
+                " and forty with typical potentials, the recorded witness"
+                " chains), which made every marginal NaN exactly where the"
+                " reasoning engine needs them (the zero numerators divide by"
+                " zero), and the pairwise message kernel materialized a full"
+                " d-by-d broadcast intermediate before its reduction where one"
+                " fused matrix-vector product computes the same message; the"
+                " candidate is the normalized-sweep marginal with an"
+                " accumulated log scale (the scale invariance the Lean"
+                " headMarginalScaleInvariant theorem proves) plus the matvec"
+                " kernel, and this limitation was the target of the second,"
+                " goal-directed improvement cycle of design.md section 84.7"
+            ),
+            features=(
+                # severity 0.9: NaN marginals are broken reasoning outputs on
+                # reachable inputs.
+                0.9,
+                # locality 0.8: one module, two kernels, public contract
+                # preserved.
+                0.8,
+                # expected_time_gain 0.6: the matvec kernel removes the
+                # broadcast intermediate; the si-cycle-002 ledger record
+                # measures whole-sweep median ratios 1.42 to 1.54 on the
+                # timing grid.
+                0.6,
+                # expected_accuracy_gain 0.9: the underflow failure
+                # eliminated: NaN marginals become exact to the float64
+                # reference.
+                0.9,
+                # expected_capability_gain 0.7: long chains become a
+                # supported verified input regime.
+                0.7,
+                # verification_cost 0.3: exact rational references and the
+                # existing Lean scale-invariance theorem.
+                0.3,
+                # risk 0.2: a numerical path change bounded by the
+                # differential battery.
+                0.2,
             ),
         ),
     ]

@@ -36,24 +36,25 @@ from si_agent.hypothesis_model import train
 # precedent of the learned-controller tests).
 K_ALT_SEED: int = 20261218
 
-# A declared in-range feature vector for the determinism and guard tests.
-K_SAMPLE_FEATURES: tuple[float, ...] = (0.1, 0.25, 0.5, 0.75, 0.35, 0.6)
+# A declared in-range feature vector for the determinism and guard tests
+# (one value per declared feature of the seven-feature schema).
+K_SAMPLE_FEATURES: tuple[float, ...] = (0.1, 0.25, 0.5, 0.4, 0.75, 0.35, 0.6)
 
 # A five-entry feature vector for the wrong-length guard.
 K_SHORT_FEATURES: tuple[float, ...] = (0.1, 0.2, 0.3, 0.4, 0.5)
 
-# A seven-entry feature vector for the wrong-length guard.
-K_LONG_FEATURES: tuple[float, ...] = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7)
+# An eight-entry feature vector for the wrong-length guard.
+K_LONG_FEATURES: tuple[float, ...] = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
 
 # A feature vector with a boolean entry (bools are ints by subclassing and
 # are rejected by their own check).
-K_BOOLEAN_FEATURES: tuple = (0.1, 0.2, 0.3, 0.4, 0.5, True)
+K_BOOLEAN_FEATURES: tuple = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, True)
 
 # A feature vector with a non-numeric entry.
-K_NONNUMERIC_FEATURES: tuple = (0.1, 0.2, "x", 0.4, 0.5, 0.6)
+K_NONNUMERIC_FEATURES: tuple = (0.1, 0.2, "x", 0.4, 0.5, 0.6, 0.7)
 
 # A feature vector with a non-finite entry.
-K_NONFINITE_FEATURES: tuple = (0.1, 0.2, float("nan"), 0.4, 0.5, 0.6)
+K_NONFINITE_FEATURES: tuple = (0.1, 0.2, float("nan"), 0.4, 0.5, 0.6, 0.7)
 
 # The first entry of a ranking or history.
 K_FIRST: int = 0

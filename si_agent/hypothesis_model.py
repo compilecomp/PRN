@@ -1,10 +1,10 @@
 # CEP:FILE: si_agent/hypothesis_model.py
-# CEP:WHAT: The JAX hypothesis scorer of design.md section 82: a one-hidden-layer tanh network with a single sigmoid output over the six declared hypothesis features, deterministic seeded initialization, a pure forward pass, ranking under a documented total order, the mean-squared-error loss, the fixed-epoch full-batch gradient-descent trainer inside jax.lax.scan, and exact float32 JSON serialization.
+# CEP:WHAT: The JAX hypothesis scorer of design.md section 82: a one-hidden-layer tanh network with a single sigmoid output over the seven declared hypothesis features, deterministic seeded initialization, a pure forward pass, ranking under a documented total order, the mean-squared-error loss, the fixed-epoch full-batch gradient-descent trainer inside jax.lax.scan, and exact float32 JSON serialization.
 # CEP:WHY: design.md section 82.1 defines the learned hypothesis model as a scoring function that ranks identified improvement opportunities and never decides acceptance, section 82.2 requires deterministic inference and training under fixed seeds with declared precision, and sections 84.2 and 84.3 place the scorer in si_agent/hypothesis_model.py with tests for training and inference determinism, ranking invariance, and guard behavior on empty and malformed inputs.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
-# CEP:FAILURE: score and rank_hypotheses raise ValueError for a feature vector whose length is not six, for a non-sequence argument, for non-numeric or boolean entries, and for non-finite entries; loss, the trainer, and the scan raise ValueError for a batch that is not an (n, 6) matrix aligned with an (n,) label vector, for an empty batch, for a wrong feature width, and for a non-integer or non-positive epoch count (bools rejected); params_from_json raises ValueError for malformed documents; training terminates only at the fixed epoch budget and records the post-update loss history (bounded, documented, never silent).
-# CEP:ASSUMES: features are six floats in the inclusive unit interval (the declared schema of si_agent/hypotheses.py); the pinned CPU JAX backend makes identical keys and inputs bitwise reproducible; the scorer is a proposal component outside the trusted computing base (design.md Part XX preamble), so its scores are ranking proposals, never correctness evidence.
+# CEP:FAILURE: score and rank_hypotheses raise ValueError for a feature vector whose length is not seven, for a non-sequence argument, for non-numeric or boolean entries, and for non-finite entries; loss, the trainer, and the scan raise ValueError for a batch that is not an (n, 7) matrix aligned with an (n,) label vector, for an empty batch, for a wrong feature width, and for a non-integer or non-positive epoch count (bools rejected); params_from_json raises ValueError for malformed documents; training terminates only at the fixed epoch budget and records the post-update loss history (bounded, documented, never silent).
+# CEP:ASSUMES: features are seven floats in the inclusive unit interval (the declared schema of si_agent/hypotheses.py, including the two goal-directed expected gains); the pinned CPU JAX backend makes identical keys and inputs bitwise reproducible; the scorer is a proposal component outside the trusted computing base (design.md Part XX preamble), so its scores are ranking proposals, never correctness evidence.
 # CEP:COST: initialization is four keyed draws; one score is one forward pass over one row; one loss is one batched forward pass plus one reduction; training is the declared epoch count of full-batch gradient steps inside one jax.lax.scan.
 # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py.
 # CEP:SECURITY: no untrusted input; randomness only through the explicit seed.
@@ -26,8 +26,9 @@ K_MODEL_SEED: int = 20261217
 # Width of the tanh hidden layer.
 K_HIDDEN_UNITS: int = 8
 
-# Declared feature count of the schema in si_agent/hypotheses.py.
-K_FEATURE_COUNT: int = 6
+# Declared feature count of the schema in si_agent/hypotheses.py (the seven
+# declared feature names of K_FEATURE_NAMES).
+K_FEATURE_COUNT: int = 7
 
 # Learning rate of the full-batch gradient-descent trainer.
 K_LEARNING_RATE: float = 0.1
@@ -74,7 +75,7 @@ class HypothesisModelParams:
     # CEP:COST: data only.
     # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py (shape and dtype assertions).
     # CEP:SECURITY: no untrusted input.
-    # CEP:TENSOR: w1 float32 (8, 6) row-major; b1 float32 (8,); w2 float32 (8,); b2 float32 ().
+    # CEP:TENSOR: w1 float32 (8, 7) row-major; b1 float32 (8,); w2 float32 (8,); b2 float32 ().
     w1: jnp.ndarray
     b1: jnp.ndarray
     w2: jnp.ndarray
@@ -86,10 +87,10 @@ class HypothesisModelParams:
 jax.tree_util.register_dataclass(HypothesisModelParams)
 
 
-# CEP:WHAT: Validates one feature vector against the declared schema: a tuple or list of exactly six finite real numbers with bools rejected, returned as a list of Python floats.
+# CEP:WHAT: Validates one feature vector against the declared schema: a tuple or list of exactly seven finite real numbers with bools rejected, returned as a list of Python floats.
 # CEP:WHY: design.md section 84.3 requires guard behavior on malformed inputs, and the score and the gate-input mapping of si_agent/training.py share this one guard so a malformed feature vector fails identically at both consumers instead of broadcasting silently anywhere.
 # CEP:STATUS: complete
-# CEP:FAILURE: raises ValueError when the features are not a tuple or list, when the length differs from six, when an entry is not a number (bools rejected), or when an entry is non-finite.
+# CEP:FAILURE: raises ValueError when the features are not a tuple or list, when the length differs from seven, when an entry is not a number (bools rejected), or when an entry is non-finite.
 # CEP:ASSUMES: the caller passes a candidate feature vector of any shape; clamping into the unit interval is the producer's declared duty (extract_features or the bank), not this guard's.
 # CEP:COST: linear in the declared feature count.
 # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py (the score guard tests).
@@ -97,7 +98,7 @@ jax.tree_util.register_dataclass(HypothesisModelParams)
 def _validated_feature_values(features) -> list[float]:
     if not isinstance(features, (tuple, list)):
         raise ValueError(
-            "features must be a tuple or list of six floats (the declared"
+            "features must be a tuple or list of seven floats (the declared"
             " feature schema)"
         )
     if len(features) != K_FEATURE_COUNT:
@@ -129,7 +130,7 @@ def init_params(seed: int = K_MODEL_SEED) -> HypothesisModelParams:
         raise ValueError("seed must be an integer (bools are rejected)")
     key = jax.random.PRNGKey(seed)
     layer_keys = jax.random.split(key, K_LAYER_KEY_COUNT)
-    # CEP:TENSOR: w1 float32 (8, 6) row-major; w2 float32 (8,); biases zero.
+    # CEP:TENSOR: w1 float32 (8, 7) row-major; w2 float32 (8,); biases zero.
     w1 = (
         jax.random.normal(
             layer_keys[K_HIDDEN_KEY_INDEX],
@@ -159,14 +160,14 @@ def init_params(seed: int = K_MODEL_SEED) -> HypothesisModelParams:
 # CEP:COST: one matrix-vector product per layer per row.
 # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py.
 # CEP:SECURITY: no untrusted input; deterministic.
-# CEP:TENSOR: batch float32 (n, 6) row-major; hidden float32 (n, 8); returns float32 (n,).
+# CEP:TENSOR: batch float32 (n, 7) row-major; hidden float32 (n, 8); returns float32 (n,).
 def _forward(params: HypothesisModelParams, batch):
     hidden = jnp.tanh(batch @ jnp.transpose(params.w1) + params.b1)
     return jax.nn.sigmoid(hidden @ params.w2 + params.b2)
 
 
 # CEP:ID: CS-387
-# CEP:WHAT: Scores one feature vector: validates the six-entry schema, casts the values to an explicit float32 (1, 6) array, runs the forward pass, and returns the single score as a Python float.
+# CEP:WHAT: Scores one feature vector: validates the seven-entry schema, casts the values to an explicit float32 (1, 7) array, runs the forward pass, and returns the single score as a Python float.
 # CEP:WHY: design.md section 82.1 makes the scorer a ranking function over hypotheses, so one hypothesis scores through one forward pass; the explicit length, type, and finiteness guards give malformed inputs a ValueError instead of a silent broadcast, and the explicit float32 cast honors the Tensor Protocol's no-hidden-promotion rule (standard.md 59.2.1).
 # CEP:STATUS: complete
 # CEP:FAILURE: raises ValueError for a non-sequence argument, a wrong length, a non-numeric or boolean entry, or a non-finite entry; never returns NaN silently.
@@ -176,7 +177,7 @@ def _forward(params: HypothesisModelParams, batch):
 # CEP:SECURITY: no untrusted input; deterministic.
 def score(params: HypothesisModelParams, features) -> float:
     values = _validated_feature_values(features)
-    # CEP:TENSOR: one float32 (1, 6) row-major batch, cast explicitly.
+    # CEP:TENSOR: one float32 (1, 7) row-major batch, cast explicitly.
     batch = jnp.asarray([values], dtype=jnp.float32)
     predictions = _forward(params, batch)
     return float(predictions[K_FIRST_ROW])
@@ -205,7 +206,7 @@ def rank_hypotheses(
     return ordered
 
 
-# CEP:WHAT: Validates and casts one training batch: the features to a float32 (n, 6) matrix and the labels to a float32 (n,) vector, with shape, alignment, and non-emptiness guards.
+# CEP:WHAT: Validates and casts one training batch: the features to a float32 (n, 7) matrix and the labels to a float32 (n,) vector, with shape, alignment, and non-emptiness guards.
 # CEP:WHY: standard.md 59.2.1 bans implicit dtype promotions and silent broadcasts in the machine learning layer, so both arrays are cast explicitly and every shape mismatch raises before any kernel runs.
 # CEP:STATUS: complete
 # CEP:FAILURE: raises ValueError for a non-matrix feature batch, a non-vector label vector, a row-count mismatch, an empty batch, and a wrong feature width.
@@ -218,7 +219,7 @@ def _validated_batch(features_batch, labels):
     labels_vector = jnp.asarray(labels, dtype=jnp.float32)
     if features.ndim != K_FEATURE_BATCH_NDIM or labels_vector.ndim != K_LABEL_VECTOR_NDIM:
         raise ValueError(
-            "features_batch must be an (n, 6) matrix and labels an (n,)"
+            "features_batch must be an (n, 7) matrix and labels an (n,)"
             " vector"
         )
     if features.shape[K_FIRST_ROW] != labels_vector.shape[K_FIRST_ROW]:
@@ -242,7 +243,7 @@ def _validated_batch(features_batch, labels):
 # CEP:COST: one batched forward pass plus one reduction.
 # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py (the guard and decrease tests).
 # CEP:SECURITY: no untrusted input.
-# CEP:TENSOR: features float32 (n, 6); labels float32 (n,); returns a float32 scalar.
+# CEP:TENSOR: features float32 (n, 7); labels float32 (n,); returns a float32 scalar.
 def loss(params: HypothesisModelParams, features_batch, labels) -> jnp.ndarray:
     features, labels_vector = _validated_batch(features_batch, labels)
     return _mse(params, features, labels_vector)
@@ -288,7 +289,7 @@ def _gradient_step(params: HypothesisModelParams, features, labels):
 # CEP:COST: the declared epoch count of full-batch gradient steps inside one scan; deterministic for equal inputs.
 # CEP:EVIDENCE: si_agent/tests/test_hypothesis_model.py (the training determinism and loss-history tests).
 # CEP:SECURITY: no untrusted input; deterministic.
-# CEP:TENSOR: features float32 (n, 6); labels float32 (n,); history float32 (epochs,).
+# CEP:TENSOR: features float32 (n, 7); labels float32 (n,); history float32 (epochs,).
 def _fit(params: HypothesisModelParams, features_batch, labels, epochs: int):
     features, labels_vector = _validated_batch(features_batch, labels)
     if not isinstance(epochs, int) or isinstance(epochs, bool) or epochs < 1:

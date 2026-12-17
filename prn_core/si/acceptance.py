@@ -1,5 +1,5 @@
 # CEP:FILE: prn_core/si/acceptance.py
-# CEP:WHAT: The trusted acceptance controller of design.md sections 80 and 84.1: the six decidable checks of section 80.1 as the Python mirrors of the Lean gate functions of formal/PrnCore/SI/Basic.lean — cm_pass mirrors siCmB (every obligation proven or conditional), cl_pass mirrors siClB (zero unproven obligations and the axiom count within the disclosed allowance), ci_pass mirrors siCiB (every implementation trace allowed by the specification's trace set), cn_pass mirrors siCnB (the observed error within the permitted error bound), ce_pass mirrors siCeB (every mandatory test result passing), and the improvement gate mirrors siImprovementB through improvement_kinds (capability expansion, strict performance improvement, or numerical error improvement) — together with evaluate_gates, which records one SiCheckResult per check in the canonical order cm, cl, ci, cn, ce, i with factual evidence and the justified not-applicable exclusion of section 80.1, and decide, whose acceptance is exactly the conjunction of the six check outcomes (the mirror of the Lean siAcceptGateB and SiAccept) with the no-compensation rule of section 80.3 (the Lean siAccNoCompensation theorem): no performance score is ever consulted, so no weighted score can rescue a failed check.
+# CEP:WHAT: The trusted acceptance controller of design.md sections 80 and 84.1: the six decidable checks of section 80.1 as the Python mirrors of the Lean gate functions of formal/PrnCore/SI/Basic.lean — cm_pass mirrors siCmB (every obligation proven or conditional), cl_pass mirrors siClB (zero unproven obligations and the axiom count within the disclosed allowance), ci_pass mirrors siCiB (every implementation trace allowed by the specification's trace set), cn_pass mirrors siCnB (the observed error within the permitted error bound), ce_pass mirrors siCeB (every mandatory test result passing), and the improvement gate mirrors siImprovementB through improvement_kinds (capability expansion, strict performance improvement, or numerical error improvement) — together with evaluate_gates, which records one SiCheckResult per check in the canonical order cm, cl, ci, cn, ce, i with factual evidence and the justified not-applicable exclusion of section 80.1, and decide, whose acceptance is exactly the conjunction of the six check outcomes (the mirror of the Lean siAcceptGateB and SiAccept) with the no-compensation rule of section 80.3 (the Lean siAccNoCompensation theorem): no performance score is ever consulted, so no weighted score can rescue a failed check. In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean). In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean). In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean). In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean). In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean). In goal mode (a declared campaign goal of prn_core/si/goal.py passed to evaluate_gates or decide, design.md section 80.5) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components, and the decision records the goal's name, the advance verdict, and the two-component evidence (the Python mirror of the Lean siGoalAcceptGateB, siGoalAcceptImpliesAccept, and siGoalNoCompensation of formal/PrnCore/SI/Goal.lean).
 # CEP:WHY: design.md section 80.1 makes the acceptance predicate the six-check conjunction and forbids silently skipping a check (a non-applying check must be recorded as not applicable with a justification, and section 84.3 requires the controller to enforce that justification rule), section 80.3 forbids any score from compensating a failed correctness check, and section 84.1 fixes this module as the authoritative controller the isolated si_agent side calls one-way (section 81.1); mirroring the Lean gate functions field-for-field keeps the Python predicate and the Lean predicate in lockstep, so the Bool/Prop bridges and rejection theorems of formal/PrnCore/SI/Acceptance.lean (siAcceptGateBIff, the six per-check rejection theorems, siAccNoCompensation, and the siAccRejectWitness rejection witness) certify exactly what this module computes on the same evidence records.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -11,6 +11,9 @@
 
 """The trusted acceptance controller: the six checks and the decision (section 80)."""
 
+from prn_core.si.goal import SiCampaignGoal
+from prn_core.si.goal import goal_advance
+from prn_core.si.goal import goal_evidence
 from prn_core.si.records import K_CHECK_CE
 from prn_core.si.records import K_CHECK_CI
 from prn_core.si.records import K_CHECK_CL
@@ -214,14 +217,14 @@ def _validate_exclusions(not_applicable):
 
 # CEP:ID: CS-381
 # CEP:WHAT: The factual evidence text of one evaluated (non-excluded) check: a short deterministic statement of the measured gate inputs, naming the failing detail (the first non-satisfying obligation, the first disallowed trace, the unproven or over-allowance count, the violated error bound, the failing test count, or the absence of any improvement kind) exactly when the check fails.
-# CEP:WHY: design.md section 80.1 requires the six checks to be evaluated in order and section 84.1 requires the controller to return the decision with per-check evidence; the evidence strings state the measured inputs so a rejection is auditable without re-running the gates, and each string is a pure function of the gate inputs (first failing element in list order, fixed counts and values), so the same inputs always yield the same evidence text.
+# CEP:WHY: design.md section 80.1 requires the six checks to be evaluated in order and section 84.1 requires the controller to return the decision with per-check evidence; the evidence strings state the measured inputs so a rejection is auditable without re-running the gates, and each string is a pure function of the gate inputs (first failing element in list order, fixed counts and values), so the same inputs always yield the same evidence text; in goal mode the I-check text additionally carries the goal module's two-component evidence of the goal evaluation (design.md section 80.5).
 # CEP:STATUS: complete
-# CEP:FAILURE: none; a text builder. A check that passes states the passing counts; a check that fails names the first failing detail.
-# CEP:ASSUMES: the check name is one of the six canonical names and the kinds list is the improvement_kinds result of the same gate inputs.
+# CEP:FAILURE: none from the check texts themselves; a text builder. A check that passes states the passing counts; a check that fails names the first failing detail. In goal mode the I-check text appends the goal evidence, and a malformed goal record raises the goal module's TypeError or ValueError before any text is built.
+# CEP:ASSUMES: the check name is one of the six canonical names, the kinds list is the improvement_kinds result of the same gate inputs, and the goal is none or a SiCampaignGoal record validated by the goal module's guard.
 # CEP:COST: linear in the check's own input list.
 # CEP:EVIDENCE: tests/test_si_acceptance.py (the per-check failure tests assert the evidence is recorded; the no-compensation test asserts the failing Cm evidence names the invalid obligation).
 # CEP:SECURITY: no untrusted input.
-def _check_evidence(check, gate_inputs, kinds):
+def _check_evidence(check, gate_inputs, kinds, goal=None):
     if check == K_CHECK_CM:
         failing = [
             record
@@ -281,22 +284,32 @@ def _check_evidence(check, gate_inputs, kinds):
         return (
             f"all {len(gate_inputs.test_results)} mandatory test results pass"
         )
-    if kinds:
-        return "improvement demonstrated, kinds: " + ", ".join(kinds)
-    return "no improvement kind is demonstrated"
+    if check == K_CHECK_I:
+        if kinds:
+            text = "improvement demonstrated, kinds: " + ", ".join(kinds)
+        else:
+            text = "no improvement kind is demonstrated"
+        if goal is not None:
+            text += "; goal check: " + goal_evidence(
+                gate_inputs.perf_base, gate_inputs.perf_new, goal
+            )
+        return text
+    raise ValueError(f"unknown check name {check!r}")
 
 
 # CEP:ID: CS-382
-# CEP:WHAT: The per-check evaluation of one candidate: one SiCheckResult for each of the six checks in the canonical order cm, cl, ci, cn, ce, i, each carrying its outcome, its applicability, the recorded justification of a not-applicable exclusion, and the factual evidence text of an evaluated check.
+# CEP:WHAT: The per-check evaluation of one candidate: one SiCheckResult for each of the six checks in the canonical order cm, cl, ci, cn, ce, i, each carrying its outcome, its applicability, the recorded justification of a not-applicable exclusion, and the factual evidence text of an evaluated check; in goal mode (a declared campaign goal passed with the gate inputs) the improvement check I is additionally strengthened by the goal-advance predicate over the two recorded performance components.
 # CEP:WHY: design.md section 80.1 defines the acceptance predicate as the six-check conjunction evaluated in that order and requires a non-applying check to be recorded as not applicable with a justification instead of being silently skipped; this function is that recorded evaluation — the single place where the exclusion rule is enforced (through the upfront validator) and where each check's outcome is paired with its evidence; the canonical order is iterated from the fixed tuple K_CHECK_ORDER, never from dict or set iteration order (standard.md chapter 28.3).
 # CEP:STATUS: complete
-# CEP:FAILURE: an unjustified exclusion raises ValueError before any check is evaluated; an exclusion key that is not one of the six canonical names excludes nothing (the check is still evaluated), so a typo'd key cannot silence a check.
-# CEP:ASSUMES: the gate inputs were assembled by the trusted evaluation side (design.md section 80.4); an excluded check is recorded with passed false and not_applicable true (the decision formula treats a justified exclusion as satisfied, while a downstream consumer filtering on passed alone does not overcount excluded checks as evaluated passes) and the caller's justification text, while an evaluated check carries the empty justification string.
+# CEP:FAILURE: an unjustified exclusion raises ValueError before any check is evaluated; an exclusion key that is not one of the six canonical names excludes nothing (the check is still evaluated), so a typo'd key cannot silence a check; a malformed goal record raises the goal module's TypeError or ValueError before any result is returned.
+# CEP:ASSUMES: the gate inputs were assembled by the trusted evaluation side (design.md section 80.4) and the goal, when declared, is a valid SiCampaignGoal record of prn_core/si/goal.py; an excluded check is recorded with passed false and not_applicable true (the decision formula treats a justified exclusion as satisfied, while a downstream consumer filtering on passed alone does not overcount excluded checks as evaluated passes) and the caller's justification text, while an evaluated check carries the empty justification string.
 # CEP:COST: constant over the six checks plus the evidence texts' linear scans.
 # CEP:EVIDENCE: tests/test_si_acceptance.py (the all-pass test, the per-check failure tests, and the not-applicable tests).
 # CEP:SECURITY: no untrusted input.
 def evaluate_gates(
-    gate_inputs: SiGateInputs, not_applicable: dict[str, str] | None = None
+    gate_inputs: SiGateInputs,
+    not_applicable: dict[str, str] | None = None,
+    goal: SiCampaignGoal | None = None,
 ) -> list[SiCheckResult]:
     """The six check results in the canonical order, with evidence per check."""
     _validate_exclusions(not_applicable)
@@ -307,7 +320,11 @@ def evaluate_gates(
         K_CHECK_CI: ci_pass(gate_inputs),
         K_CHECK_CN: cn_pass(gate_inputs),
         K_CHECK_CE: ce_pass(gate_inputs),
-        K_CHECK_I: bool(kinds),
+        K_CHECK_I: bool(kinds)
+        and (
+            goal is None
+            or goal_advance(gate_inputs.perf_base, gate_inputs.perf_new, goal)
+        ),
     }
     results = []
     for check in K_CHECK_ORDER:
@@ -329,26 +346,28 @@ def evaluate_gates(
                     passed=passed,
                     not_applicable=False,
                     justification="",
-                    evidence=_check_evidence(check, gate_inputs, kinds),
+                    evidence=_check_evidence(check, gate_inputs, kinds, goal),
                 )
             )
     return results
 
 
 # CEP:ID: CS-383
-# CEP:WHAT: The acceptance decision: accepted exactly when every one of the six checks passed or is a justified not-applicable exclusion, with the per-check results, the improvement kinds found, and one short reason text per failing check.
+# CEP:WHAT: The acceptance decision: accepted exactly when every one of the six checks passed or is a justified not-applicable exclusion, with the per-check results, the improvement kinds found, and one short reason text per failing check; in goal mode (a declared campaign goal) the decision additionally records the goal's name, the advance verdict, and the two-component goal evidence on the SiDecision record (design.md section 80.5).
 # CEP:WHY: design.md sections 80.1 and 80.3: the acceptance predicate is the conjunction of the six check outcomes, failure of any single check rejects the candidate regardless of performance measurements or scores, and a rejected candidate must not modify the authoritative implementation in any way — so this function is the mirror of the Lean siAcceptGateB (over SiGateInputs) and the SiAccept conjunction, with the no-compensation rule of the Lean siAccNoCompensation theorem built in structurally: the decision aggregates check outcomes only and never consults any performance score, weighted or otherwise, so no weight vector can rescue a failed correctness check; the reasons list names each failing check with its evidence so the rejection is auditable, and the improvement kinds are carried on the decision regardless of the verdict, because the reporting of a demonstrated improvement is evidence, never compensation.
 # CEP:STATUS: complete
-# CEP:FAILURE: a single failing check makes accepted false (the per-check rejection theorems of formal/PrnCore/SI/Acceptance.lean, mirrored in the per-check failure tests); the unjustified-exclusion ValueError of evaluate_gates propagates from here as well; a not-applicable exclusion with a recorded justification never blocks acceptance.
+# CEP:FAILURE: a single failing check makes accepted false (the per-check rejection theorems of formal/PrnCore/SI/Acceptance.lean, mirrored in the per-check failure tests); in goal mode a candidate whose improvement kinds hold but that advances neither goal component is rejected through check i alone (the Lean siGoalAcceptImpliesAccept strengthening direction); the unjustified-exclusion ValueError of evaluate_gates and the goal module's TypeError or ValueError on a malformed goal record propagate from here as well; a not-applicable exclusion with a recorded justification never blocks acceptance.
 # CEP:ASSUMES: the gate inputs were assembled by the trusted evaluation side; decide is a pure function of the gate inputs and the exclusion mapping alone (no provenance, no agent state, no clock, no random source — the provenance-independence of the Lean siTbProvenanceIrrelevance theorem holds by construction, because SiGateInputs carries no provenance field to read).
 # CEP:COST: one evaluate_gates call plus one improvement-kind evaluation, both linear in the gate-input lists.
-# CEP:EVIDENCE: tests/test_si_acceptance.py (the all-pass acceptance, the six per-check rejections, the no-compensation rejection of the strictly Pareto-improving witness, the provenance-witness acceptance, and the not-applicable acceptance).
+# CEP:EVIDENCE: tests/test_si_acceptance.py (the all-pass acceptance, the six per-check rejections, the no-compensation rejection of the strictly Pareto-improving witness, the provenance-witness acceptance, and the not-applicable acceptance); tests/test_si_goal.py (the goal-mode acceptance, the goal-mode strengthening rejection, the goal-mode no-compensation witness, and the goal-field serialization).
 # CEP:SECURITY: no untrusted input; the agent's self-assessment is never an argument (design.md section 80.4).
 def decide(
-    gate_inputs: SiGateInputs, not_applicable: dict[str, str] | None = None
+    gate_inputs: SiGateInputs,
+    not_applicable: dict[str, str] | None = None,
+    goal: SiCampaignGoal | None = None,
 ) -> SiDecision:
     """The acceptance decision over the six checks (no compensation, ever)."""
-    checks = evaluate_gates(gate_inputs, not_applicable)
+    checks = evaluate_gates(gate_inputs, not_applicable, goal)
     kinds = improvement_kinds(gate_inputs)
     accepted = all(result.passed or result.not_applicable for result in checks)
     reasons = []
@@ -358,9 +377,21 @@ def decide(
                 reasons.append(
                     f"check {result.check} failed: {result.evidence}"
                 )
+    goal_advanced = (
+        goal_advance(gate_inputs.perf_base, gate_inputs.perf_new, goal)
+        if goal is not None
+        else False
+    )
     return SiDecision(
         accepted=accepted,
         checks=list(checks),
         improvement_kinds=list(kinds),
         reasons=reasons,
+        goal="" if goal is None else goal.name,
+        goal_advanced=goal_advanced,
+        goal_evidence=(
+            goal_evidence(gate_inputs.perf_base, gate_inputs.perf_new, goal)
+            if goal is not None
+            else ""
+        ),
     )

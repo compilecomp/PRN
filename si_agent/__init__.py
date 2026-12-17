@@ -21,4 +21,11 @@ pay the JAX import cost.
 
 # Submodule names importable from this package; importing them is the
 # caller's act, which keeps the package import itself free of JAX.
-__all__: list[str] = ["hypotheses", "hypothesis_model", "training"]
+__all__: list[str] = [
+    "hypotheses",
+    "hypothesis_model",
+    "training",
+    "runner",
+    "goal_runner",
+    "candidates",
+]

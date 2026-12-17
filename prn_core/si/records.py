@@ -169,7 +169,7 @@ class SiCheckResult:
     evidence: str
 
 
-# CEP:WHAT: The acceptance decision record: the verdict, the per-check results in the canonical order, the improvement kinds found, and one short reason text per failing check.
+# CEP:WHAT: The acceptance decision record: the verdict, the per-check results in the canonical order, the improvement kinds found, one short reason text per failing check, and the goal-mode fields (the declared goal's name, the goal-advance verdict, and the two-component goal evidence text; empty, false, and empty without a declared goal).
 # CEP:WHY: design.md sections 80.1 and 80.3 make acceptance the conjunction of the six check outcomes with the no-compensation rule, and section 84.1 requires the controller to return the decision with per-check evidence; the record carries no performance-score field anywhere so no weighted score can enter a decision after the fact (the Lean siAccNoCompensation theorem's non-consultation, mirrored structurally).
 # CEP:STATUS: complete
 # CEP:FAILURE: none; a data record produced by the decide function of prn_core/si/acceptance.py.
@@ -179,12 +179,15 @@ class SiCheckResult:
 # CEP:SECURITY: no untrusted input.
 @dataclasses.dataclass(frozen=True)
 class SiDecision:
-    """The acceptance decision: verdict, per-check results, kinds, reasons."""
+    """The acceptance decision: verdict, checks, kinds, reasons, goal fields."""
 
     accepted: bool
     checks: list[SiCheckResult] = dataclasses.field(default_factory=list)
     improvement_kinds: list[str] = dataclasses.field(default_factory=list)
     reasons: list[str] = dataclasses.field(default_factory=list)
+    goal: str = ""
+    goal_advanced: bool = False
+    goal_evidence: str = ""
 
 
 # CEP:WHAT: The JSON payload of one performance vector record: the five components under their field names.
@@ -240,7 +243,7 @@ def _gate_inputs_payload(gate_inputs):
 
 
 # CEP:ID: CS-368
-# CEP:WHAT: The canonical JSON payload of one decision record: the verdict, the per-check results with each SiCheckResult expanded into a plain dictionary, the improvement kinds found, and one reason text per failing check, or none when no decision is carried.
+# CEP:WHAT: The canonical JSON payload of one decision record: the verdict, the per-check results with each SiCheckResult expanded into a plain dictionary, the improvement kinds found, one reason text per failing check, and the three goal-mode fields (the goal name, the advance verdict, and the goal evidence), or none when no decision is carried.
 # CEP:WHY: The cycle record's serialization must carry the controller's full per-check evidence trail (design.md section 80.1: every check recorded with its outcome and evidence; section 84.3: the decision is tested per check), and the payload expands each SiCheckResult into the five plain fields so the payload is pure JSON data with no type tags; the none case covers stage-failure cycles recorded without a decision.
 # CEP:STATUS: complete
 # CEP:FAILURE: none; a pure dictionary builder over the record's own fields.
@@ -265,6 +268,9 @@ def _decision_payload(decision):
         ],
         "improvement_kinds": list(decision.improvement_kinds),
         "reasons": list(decision.reasons),
+        "goal": decision.goal,
+        "goal_advanced": decision.goal_advanced,
+        "goal_evidence": decision.goal_evidence,
     }
 
 
@@ -322,10 +328,10 @@ def _gate_inputs_from_payload(payload):
 # CEP:WHAT: The decision record rebuilt from its canonical JSON payload.
 # CEP:WHY: The reconstruction side of the cycle-record serialization: each stored per-check result comes back as a SiCheckResult with its outcome, applicability, justification, and evidence, so a reloaded decision carries the same audit trail the controller produced.
 # CEP:STATUS: complete
-# CEP:FAILURE: a missing key raises KeyError with the field's name, an explicit failure rather than a silent default.
-# CEP:ASSUMES: the payload was produced by _decision_payload.
+# CEP:FAILURE: a missing non-goal key raises KeyError with the field's name, an explicit failure rather than a silent default; the three goal keys carry the documented legacy defaults (empty name, false, empty evidence) for payloads written before the goal-directed revision, so a stored record reloads as the decision the controller produced at its own time.
+# CEP:ASSUMES: the payload was produced by _decision_payload, or by the pre-goal-revision serialization that lacked the goal keys.
 # CEP:COST: linear in the check count.
-# CEP:EVIDENCE: tests/test_si_acceptance.py::test_ledger_round_trip_and_byte_identical_determinism.
+# CEP:EVIDENCE: tests/test_si_acceptance.py::test_ledger_round_trip_and_byte_identical_determinism; tests/test_si_goal.py::test_decision_payload_goal_round_trip_and_legacy_defaults.
 # CEP:SECURITY: no untrusted input.
 def _decision_from_payload(payload):
     return SiDecision(
@@ -342,6 +348,12 @@ def _decision_from_payload(payload):
         ],
         improvement_kinds=list(payload["improvement_kinds"]),
         reasons=list(payload["reasons"]),
+        # The goal fields default for records written before the goal-directed
+        # revision (the ledger's first cycle predates them), so a stored record
+        # reloads as the decision the controller produced at its own time.
+        goal=payload.get("goal", ""),
+        goal_advanced=payload.get("goal_advanced", False),
+        goal_evidence=payload.get("goal_evidence", ""),
     )
 
 

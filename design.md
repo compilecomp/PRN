@@ -1,13 +1,15 @@
 # PRN: Full Technical Design Specification
 
 **Probabilistic Reasoning Network**  
-**Version 0.6 · Integrated Research Architecture**
+**Version 0.7 · Integrated Research Architecture**
 
 **Core technologies:** Python, JAX, Lean 4, Mathlib  
 **Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
 **Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
 
 ## Revision history
+
+**0.7 (2026-12-18).** Goal-directed revision. Adds the declared campaign goal of Part XX (PRN-SI-GOAL-002, maximum speed and thinking accuracy) with the goal-advance predicate, the goal mode of the acceptance controller's improvement gate, the goal-directed hypothesis schema, the second improvement cycle, and the Lean goal theorem base (`formal/PrnCore/SI/Goal.lean`). No existing section's normative content is weakened; the goal mode only strengthens the improvement check.
 
 **0.6 (2026-12-17).** Self-improvement revision. Adds Part XX: the autonomous self-improvement subsystem (PRN-SI) specified by PRN-SI-001, with the acceptance controller, the isolated agent directory, the learned hypothesis model, and its Lean theorem base. No existing section's normative content changed; section 61's decision table gains the corresponding rows.
 
@@ -3179,6 +3181,16 @@ A candidate is a valid improvement when it satisfies every mandatory correctness
 
 The implementation of this part must reach SI-M1 and SI-M2 in its first wave: the experiment of section 84.5 must record an agent-identified limitation and an independently evaluated candidate.
 
+### 79.5 The declared campaign goal
+
+The improvement campaign operates under a declared goal, PRN-SI-GOAL-002: maximize speed and thinking accuracy.
+
+The goal is a declared target-specific objective within section 79.3's multi-objective evaluation. Its two objective components are taken from the performance vector: execution time \(T\) and the thinking-accuracy error \(E\), the numerical error of the reasoning outputs, both lower-is-better. Speed is the cost of computation; thinking accuracy is the fidelity of the reasoning product itself, measured as the discrepancy of PRN's inference and mathematical outputs against an independent reference on the declared evaluation domain.
+
+A candidate advances the goal when it strictly improves at least one of the two objective components and regresses neither component beyond the declared regression limit of the goal record. The declared campaign record carries both regression limits at one (the no-regression campaign: no regression purchased in either direction), and that value is the hypothesis of the transitivity and campaign-chain theorems of section 83; larger limit factors compose multiplicatively across chained advances and are outside those theorems. The regression limits are declared policy data of the authoritative goal record, fixed before evaluation, and they bind both directions: a speed improvement may not purchase a thinking-accuracy regression beyond the limit, and an accuracy improvement may not purchase a speed regression beyond the limit. The goal is a pair, never a scalar: no weighted score of \(T\) and \(E\) may substitute for the two-component analysis, and no score may compensate a failed correctness check.
+
+The goal governs three places and nothing else: hypothesis selection (the goal-relevance of a hypothesis is declared feature data of its specification), the improvement gate in goal mode (section 80.5), and the improvement ledger (every goal-directed cycle records the goal and its advance decision). The goal never defines correctness, never weakens a check, and never bypasses acceptance; a goal-advancing candidate that fails any correctness check is rejected exactly as before.
+
 ## 80. The acceptance controller
 
 ### 80.1 The six checks
@@ -3214,6 +3226,12 @@ The controller evaluates multi-objectively. A candidate that is dominated (stric
 
 The acceptance controller is part of the authoritative tree and is never called from inside the agent's evaluation of its own candidate. The controller consumes the candidate artifact and the evaluation reports; it must not consume the agent's self-assessment as evidence.
 
+### 80.5 The goal mode of the improvement gate
+
+When a campaign goal is declared for a candidate, the improvement gate I is strengthened: the candidate must demonstrate its improvement kinds as before and additionally advance the goal, evaluated by the authoritative goal-advance predicate over the two recorded performance components (strict improvement in execution time or in the thinking-accuracy error, with neither component regressed beyond the goal record's declared regression limit). The goal mode is a strengthening, never a weakening: acceptance under the goal implies acceptance without it, every correctness check is untouched by the goal, and a goal-advancing candidate that fails any correctness check is rejected with the same no-compensation rule as always. The decision records the goal, the advance verdict, and the two-component evidence.
+
+When no goal is declared, the controller evaluates exactly the predicate of section 80.1 and nothing changes.
+
 ## 81. The isolated agent environment and trust boundary
 
 ### 81.1 The separate agent directory
@@ -3243,7 +3261,9 @@ Every candidate artifact carries its provenance, and the acceptance decision is 
 
 ### 82.1 Role
 
-The hypothesis model is a learned scoring function over improvement hypotheses: it ranks identified opportunities by predicted improvement value under declared feature families (limitation severity, affected subsystem, expected gain, estimated verification cost). It selects which hypothesis to develop first. It never decides acceptance, never evaluates its own candidate, and never defines correctness.
+The hypothesis model is a learned scoring function over improvement hypotheses: it ranks identified opportunities by predicted improvement value under declared feature families (limitation severity, affected subsystem locality, the two goal-directed expected gains, the expected capability gain, estimated verification cost, and regression risk). It selects which hypothesis to develop first. It never decides acceptance, never evaluates its own candidate, and never defines correctness.
+
+Under the campaign goal of section 79.5, the schema declares one expected-gain feature per goal component: the expected speed gain and the expected thinking-accuracy gain. A hypothesis that declares neither goal-directed gain remains in the bank and ranks, but it cannot be selected as the goal-directed cycle's target, because its declared features state no expected advance of the campaign's two components.
 
 ### 82.2 Required behavior
 
@@ -3255,6 +3275,8 @@ The hypothesis model is a learned scoring function over improvement hypotheses: 
 ### 82.3 Training data discipline
 
 Initial training uses seeded synthetic cycles with independently computed outcome labels (for example, simulated acceptance decisions generated from the acceptance predicate itself, not from the model). As the improvement ledger grows, recorded real outcomes replace synthetic ones. The provenance of every training row is recorded.
+
+For goal-directed cycles the corpus labels are the goal-mode acceptance decisions: the same acceptance predicate with the declared campaign goal, so the learned ranking tracks what the authoritative controller will accept under the goal, computed independently of the model.
 
 ## 83. Lean theorem targets
 
@@ -3268,6 +3290,7 @@ The Lean 4 formalization must cover, over the finite rational model of the accep
 - Capability-domain monotonicity: under the mandatory preservation condition, the verified capability domain never shrinks across accepted generations.
 - Pareto dominance: strict dominance on the rational performance vector is irreflexive and transitive.
 - Valid-improvement classification: capability expansion with preserved correctness is a valid capability improvement, and strict Pareto improvement with preserved correctness is a valid computational improvement.
+- The campaign goal: the goal-advance predicate over the two rational objective components (execution time and thinking-accuracy error) is decidable, irreflexive, and transitive on the two-component order under the declared no-regression campaign (both declared limits one, the declared record's values; larger limits compose multiplicatively); goal advance decomposes into a strict improvement in one component with the other within the declared regression limit; goal-mode acceptance implies acceptance (the goal strengthens the improvement gate and never weakens a correctness check); the no-compensation rule survives the goal (a goal-advancing candidate with a failed correctness check is rejected regardless of any weighted score of the two components); and the campaign objective strictly improves across accepted goal-advancing generations without either component regressing beyond the limits.
 
 The modeling assumptions (finite obligation lists, rational performance components, evaluation as explicit records) are the same style as Parts I through XVIII: the formalization states its finite-domain assumptions in every module header.
 
@@ -3275,8 +3298,9 @@ The modeling assumptions (finite obligation lists, rational performance componen
 
 ### 84.1 Authoritative acceptance side
 
-- `prn_core/si/acceptance.py`: the acceptance controller. Evaluates the six checks from the recorded gate inputs (`SiGateInputs`); returns the decision with per-check evidence; enforces the not-applicable justification rule.
+- `prn_core/si/acceptance.py`: the acceptance controller. Evaluates the six checks from the recorded gate inputs (`SiGateInputs`); returns the decision with per-check evidence; enforces the not-applicable justification rule. In goal mode (a declared campaign goal passed with the gate inputs) the improvement gate additionally requires the goal advance and the decision records the goal, the advance verdict, and the two-component evidence.
 - `prn_core/si/records.py`: the reproducibility record (source hashes, toolchain versions, seeds, benchmark parameters, results) and the improvement ledger that preserves the complete history.
+- `prn_core/si/goal.py`: the authoritative campaign-goal record and the goal-advance predicate over the two recorded performance components, the Python mirror of the Lean goal functions of `formal/PrnCore/SI/Goal.lean`: the declared goal identity (PRN-SI-GOAL-002, maximum speed and thinking accuracy), the two objective components (execution time and thinking-accuracy error), and the declared regression limits that bind both directions.
 
 ### 84.2 The agent directory
 
@@ -3295,7 +3319,7 @@ The modeling assumptions (finite obligation lists, rational performance componen
 
 ### 84.4 The improvement cycle
 
-The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. A stage failure returns the cycle to recording without touching the authoritative tree. Every cycle's full record is appended to the ledger.
+The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. A stage failure returns the cycle to recording without touching the authoritative tree. Every cycle's full record is appended to the ledger. (The goal-directed second cycle's runner executes the evaluate stage before the analyze stage so the limitation report consumes the battery's own NaN-count measurement; the deviation is disclosed in the runner's module header and its record remains the complete cycle.)
 
 ### 84.5 First-cycle experiment
 
@@ -3303,4 +3327,8 @@ The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify
 
 ### 84.6 Documentation
 
-The Lean-to-JAX correspondence table gains the PRN-SI rows. The onboarding architecture document gains the agent boundary. Registry entries cover the new Python functions.
+The Lean-to-JAX correspondence table gains the PRN-SI rows and the goal rows. The onboarding architecture document gains the agent boundary. Registry entries cover the new Python functions.
+
+### 84.7 The goal-directed second cycle experiment
+
+`experiments/exp04_self_improvement_goal.py` must run one complete goal-directed improvement cycle against the live repository under the declared campaign goal of section 79.5: an agent-identified limitation of the goal's two objective components (a thinking-accuracy failure and a speed cost in the same kernel), a candidate developed in the agent directory, independent evaluation through the acceptance controller in goal mode, the recorded decision with the goal-advance verdict, and, when the candidate is accepted, the measured two-component improvement against the baseline. The experiment is a CI gate and its artifacts are the evidence rows for the campaign goal's first accepted generation: the goal is set, and the first goal-directed cycle under it is run, recorded, and re-verified idempotently in CI.
