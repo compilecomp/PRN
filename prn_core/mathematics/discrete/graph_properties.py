@@ -29,15 +29,15 @@ def _require_int(value, parameter_name):
     return value
 
 
-# CEP:ID: CS-135
-# CEP:WHAT: Validates that a list of lists is the adjacency matrix of a simple undirected graph by checking squareness, zero-one entries, a zero diagonal, and symmetry, in that order.
-# CEP:WHY: design.md section 14 requires every transformation to report its preconditions; this validator is the explicit precondition of the degree functions below, and each structural defect raises instead of being silently accepted.
+# CEP:ID: CS-415
+# CEP:WHAT: Validates that a list of lists is the adjacency matrix of a simple undirected graph with one row-shape pass and one upper-triangle traversal with the row hoisted to a local and the entry and mirror type-and-range checks inlined, preserving the four documented defect rejections; promoted by the first PRN-SI self-improvement cycle (si_agent/candidates/graph_validation_candidate.py, experiment experiments/exp03_self_improvement.py) after the differential battery and the acceptance decision, replacing the four-pass traversal recorded in that artifact's baseline snapshot.
+# CEP:WHY: design.md Part XX section 84.5 and the first cycle's acceptance record: the candidate halves the cell visits of the entry pass and removes the per-cell helper call while the differential battery (exhaustive to four vertices plus seeded random to three hundred) establishes verdict and single-defect message identity with the pre-cycle baseline.
 # CEP:STATUS: complete
 # CEP:FAILURE: Raises ValueError for a row that is not a list or tuple (rather than leaking a TypeError), for a row whose length differs from the row count, for an entry that is not an exact int zero or one (bools and floats rejected), for a nonzero diagonal entry, and for a pair of mirrored entries that differs.
-# CEP:ASSUMES: The zero-row matrix of the empty graph is valid, and the entries are exact ints, enforced by the explicit type-and-zero-one scan.
-# CEP:COST: quadratic in the number of vertices.
-# CEP:EVIDENCE: tests/test_discrete_math.py::test_validate_adjacency_accepts_literal_graphs and test_validate_adjacency_rejects_malformed_matrices.
-# CEP:SECURITY: no untrusted input.
+# CEP:ASSUMES: The zero-row matrix of the empty graph is valid, and the entries are exact ints, enforced by the explicit type-and-zero-one checks.
+# CEP:COST: one upper-triangle traversal (half n squared plus n cells) plus the shape pass; quadratic in the number of vertices.
+# CEP:EVIDENCE: tests/test_discrete_math.py::test_validate_adjacency_accepts_literal_graphs and test_validate_adjacency_rejects_malformed_matrices; the cycle record in experiments/si_ledger.json.
+# CEP:SECURITY: no untrusted input; deterministic.
 def validate_adjacency(adjacency: list[list[int]]) -> None:
     size = len(adjacency)
     for row_index in range(size):
@@ -53,29 +53,43 @@ def validate_adjacency(adjacency: list[list[int]]) -> None:
                 f" {len(row)} but the matrix has {size} rows"
             )
     for row_index in range(size):
-        for column_index in range(size):
-            entry = adjacency[row_index][column_index]
-            _require_int(entry, f"adjacency entry at row {row_index} and column {column_index}")
+        row = adjacency[row_index]
+        for column_index in range(row_index, size):
+            entry = row[column_index]
+            if not isinstance(entry, int) or isinstance(entry, bool):
+                raise ValueError(
+                    "adjacency entry at row "
+                    f"{row_index} and column {column_index} must be an exact int"
+                )
             if entry not in (0, 1):
                 raise ValueError(
                     f"adjacency entries must be zero or one: entry {entry} at"
                     f" row {row_index} and column {column_index}"
                 )
-    for position in range(size):
-        diagonal_entry = adjacency[position][position]
-        if diagonal_entry != 0:
-            raise ValueError(
-                f"adjacency diagonal must be zero: entry {diagonal_entry} at"
-                f" row {position} and column {position}"
-            )
-    for row_index in range(size):
-        for column_index in range(row_index + 1, size):
-            if adjacency[row_index][column_index] != adjacency[column_index][row_index]:
-                raise ValueError(
-                    f"adjacency matrix must be symmetric: the entries at row"
-                    f" {row_index} column {column_index} and row {column_index}"
-                    f" column {row_index} differ"
-                )
+            if column_index == row_index:
+                if entry != 0:
+                    raise ValueError(
+                        f"adjacency diagonal must be zero: entry {entry} at"
+                        f" row {row_index} and column {column_index}"
+                    )
+            else:
+                mirror = adjacency[column_index][row_index]
+                if not isinstance(mirror, int) or isinstance(mirror, bool):
+                    raise ValueError(
+                        "adjacency entry at row "
+                        f"{column_index} and column {row_index} must be an exact int"
+                    )
+                if mirror not in (0, 1):
+                    raise ValueError(
+                        f"adjacency entries must be zero or one: entry {mirror} at"
+                        f" row {column_index} and column {row_index}"
+                    )
+                if mirror != entry:
+                    raise ValueError(
+                        f"adjacency matrix must be symmetric: the entries at row"
+                        f" {row_index} column {column_index} and row {column_index}"
+                        f" column {row_index} differ"
+                    )
     return None
 
 

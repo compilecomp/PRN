@@ -1,5 +1,5 @@
 # CEP:FILE: .github/workflows/ci.yml
-# CEP:WHAT: The continuous integration workflow: installs the pinned toolchains and runs every gate of the repository (Lean lake build with the zero-sorry check, the Lean-interface pytest gate, the pytest suite, the eight benchmark gates (discrete, MathBench, Continuous, Structured, Temporal, Bayesian, Energy, Generalization), both milestone experiments, the external-baseline gate (NumPyro, pgmpy, loopy BP, mean field, SymPy, mpmath) with the baseline-suite tests, and the three cep_lint invocations: self-test, repository scan with the DOC-SYNC contract, and the engine self-lint).
+# CEP:WHAT: The continuous integration workflow: installs the pinned toolchains and runs every gate of the repository (Lean lake build with the zero-sorry check, the Lean-interface pytest gate, the pytest suite plus the isolated self-improvement agent suite, the eight benchmark gates (discrete, MathBench, Continuous, Structured, Temporal, Bayesian, Energy, Generalization), both milestone experiments, the first self-improvement cycle experiment in its non-mutating verification mode (design.md section 84.5), the external-baseline gate (NumPyro, pgmpy, loopy BP, mean field, SymPy, mpmath) with the baseline-suite tests, and the three cep_lint invocations: self-test, repository scan with the DOC-SYNC contract, and the engine self-lint).
 # CEP:WHY: design.md Part XI requires CI verification of both sides; standard.md chapters 16 and 50.6 require mechanical enforcement (lint self-test, repository scan, DOC-SYNC) and CEP&CC 54.3.1 requires the proof scripts to pass on every commit; this workflow is the single place those contracts execute.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
@@ -55,6 +55,8 @@ jobs:
         run: pip install -e ".[test]"
       - name: Run the test suite
         run: PYTHONPATH=. python3 -m pytest tests/ -q
+      - name: Run the self-improvement agent suite (design.md section 84.2)
+        run: PYTHONPATH=. python3 -m pytest si_agent/tests -q
       - name: Run the discrete benchmark gate
         run: PYTHONPATH=. python3 benchmarks/run_discrete_suite.py
       - name: Run the mathematical benchmark gate (PRN-MathBench)
@@ -75,6 +77,8 @@ jobs:
         run: |
           PYTHONPATH=. python3 experiments/exp01_regression_chain.py
           PYTHONPATH=. python3 experiments/exp02_math_core.py
+      - name: Run the first self-improvement cycle (design.md section 84.5, verification mode)
+        run: PYTHONPATH=. python3 experiments/exp03_self_improvement.py --ledger /tmp/si_ledger_ci.json
 
   cep-lint:
     runs-on: ubuntu-latest

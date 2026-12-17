@@ -1,13 +1,15 @@
 # PRN: Full Technical Design Specification
 
 **Probabilistic Reasoning Network**  
-**Version 0.5 · Integrated Research Architecture**
+**Version 0.6 · Integrated Research Architecture**
 
 **Core technologies:** Python, JAX, Lean 4, Mathlib  
 **Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
 **Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
 
 ## Revision history
+
+**0.6 (2026-12-17).** Self-improvement revision. Adds Part XX: the autonomous self-improvement subsystem (PRN-SI) specified by PRN-SI-001, with the acceptance controller, the isolated agent directory, the learned hypothesis model, and its Lean theorem base. No existing section's normative content changed; section 61's decision table gains the corresponding rows.
 
 **0.5 (2026-12-17).** Architecture-upgrade revision. Adds Part XIX: the AlphaGeometry2 competitive positioning and the seven new mathematical subsystems (GEO, ACS, ICR, MIU, CPS, SMF, and the six-engine specialization layer). No existing section's normative content changed; section 61's decision table gains the corresponding rows.
 
@@ -2340,6 +2342,9 @@ A numerical result should be compared against an exact result or a validated ref
 | Proof search | Collaborative multi-agent search over a shared proof-state graph (section 76) |
 | Synthetic data | Curriculum difficulty factory with independently validated ground truth (section 77) |
 | Mathematical specializations | Sibling engines for number theory, combinatorics, topology, analysis, algebra, and mathematical physics (section 78) |
+| Self-improvement | Autonomous candidate development gated by an independent acceptance controller (section 80) |
+| Improvement proposals | Learned hypothesis model inside an isolated agent directory outside the trusted computing base (section 82) |
+| Agent integration path | Acceptance promotion only; rejected candidates never modify the authoritative tree (section 80) |
 | Implementation | Python and JAX |
 | Formal specification | Lean 4 and Mathlib |
 | Initial probabilistic domain | Finite discrete models |
@@ -3090,3 +3095,211 @@ The MathBench categories of section 46 are benchmark categories; this layer give
 **PRN-MPH: mathematical physics.** Differential geometry, tensor analysis, variational principles, mathematical mechanics, and field equations.
 
 Each engine uses the shared expression representation (section 13), the shared verification boundary (Part V), and the shared proof-state graph (section 76). Identifying a benchmark category is not the same as having a powerful engine for it; the specialization layer exists so that every MathBench category points at a real engine.
+
+# Part XX. Autonomous self-improvement (PRN-SI)
+
+The v0.6 extension adds the self-improvement subsystem specified by PRN-SI-001 (self improvement idea.md): an autonomous process that analyzes the PRN implementation, develops candidate improvements, and integrates them only through an independent acceptance controller. The authoritative source document is PRN-SI-001. This part binds that document to the repository architecture: the Lean theorem base, the acceptance controller in the authoritative tree, and the isolated agent workspace as a separate top-level directory.
+
+The subsystem applies the Part I separation principle in its strongest form. Learned components propose. The acceptance controller, the Lean kernel, and the evaluation gates dispose. The hypothesis model and every other learned component of the agent are outside the trusted computing base.
+
+## 79. PRN-SI: autonomous mathematical and computational self-improvement
+
+### 79.1 Purpose
+
+PRN-SI gives PRN the ability to improve its own mathematical and computational capabilities autonomously: to discover algorithms, develop mathematical methods, improve numerical behavior, expand the verified problem domain, and reduce computational cost, without weakening independently established correctness guarantees.
+
+The subsystem must not rely on its own judgment as the final authority on correctness. Correctness is defined by the authoritative specification set and checked by Lean and the independent evaluation battery, never by the agent's assertions.
+
+### 79.2 Required capabilities
+
+- Analysis of the existing implementation: architecture, algorithms, proof coverage, numerical methods, complexity, benchmark results, and known limitations.
+- Identification of improvement opportunities: inefficiencies, correctness weaknesses, unsupported problem classes, and generalization gaps.
+- Formulation of falsifiable improvement hypotheses with expected gains, potential regressions, proof obligations, and evaluation procedures.
+- Development of candidates in the isolated agent directory, never in the authoritative tree.
+- Construction of formal correctness arguments in Lean for applicable obligations.
+- Submission to the independent acceptance controller of section 80.
+- Recording of the complete improvement history with reproducibility records.
+
+Parameter tuning and ordinary code optimization are permitted but do not by themselves satisfy the research objective. The long-term objective is improvement at the algorithmic and mathematical level.
+
+### 79.3 Mathematical definition of improvement
+
+Let \(P_n\) denote the authoritative implementation at generation \(n\). The agent produces a candidate \(P_{n+1}^{*}\) from the current implementation, the specification set, the Lean environment, the verification system, and the benchmark battery. The candidate is experimental until acceptance:
+
+\[
+P_{n+1}=\operatorname{Accept}(P_{n+1}^{*})\quad\text{or}\quad P_{n+1}=P_{n}.
+\]
+
+Correctness \(\operatorname{Correct}(P,S)\) means that the implementation satisfies every applicable obligation of the authoritative specification set within its declared assumptions and supported input domains. Correctness is never defined by benchmark performance or by the agent's own claims.
+
+The verified capability domain \(\mathcal{D}_v(P,S)\) is the set of problem instances for which an implemented operation exists, has an authoritative specification, has established correctness obligations, and has documented supported inputs. Capability expansion is a primary objective:
+
+\[
+\mathcal{D}_v(P_n,S)\subsetneq\mathcal{D}_v(P_{n+1},S).
+\]
+
+The performance vector is
+
+\[
+Q(P)=\langle T(P),M(P),W(P),E(P),G(P)\rangle
+\]
+
+with execution time, memory consumption, computational work, numerical error, and scalability. Evaluation is multi-objective. A weighted score that lets a correctness violation be compensated by any performance metric is prohibited.
+
+A candidate is a valid improvement when it satisfies every mandatory correctness requirement and achieves at least one of:
+
+| Kind | Criterion |
+|---|---|
+| A. Capability | Expands the verified capability domain or enables a previously unsupported problem class. |
+| B. Computational | Improves declared performance objectives without violating mandatory regression limits. |
+| C. Numerical | Improves precision, stability, or certified approximation guarantees. |
+| D. Verification | Strengthens formal guarantees, increases coverage, or reduces the trusted computing base. |
+| E. Generalization | Correctly handles a broader range of inputs, structures, or models. |
+
+### 79.4 Autonomy levels and milestones
+
+| Level | Requirement |
+|---|---|
+| SI-A1 | Autonomous analysis: the agent identifies limitations and proposes opportunities. |
+| SI-A2 | Autonomous experimentation: the agent implements and evaluates candidates in isolation. |
+| SI-A3 | Autonomous mathematical development: the agent produces derivations and Lean proofs. |
+| SI-A4 | Autonomous discovery: the agent finds improvements not supplied by its developers. |
+| SI-A5 | Autonomous iterative improvement: full cycles, including acceptance, under fixed external rules. |
+
+| Milestone | Required demonstration |
+|---|---|
+| SI-M1 | The agent independently identifies an existing PRN limitation. |
+| SI-M2 | The agent develops and implements a candidate improvement. |
+| SI-M3 | The agent produces independently checked Lean proofs for applicable obligations. |
+| SI-M4 | A reproducible improvement against the baseline is demonstrated. |
+| SI-M5 | An algorithmic or mathematical improvement not explicitly supplied by developers is discovered. |
+| SI-M6 | The verified problem domain expands. |
+| SI-M7 | A complete improvement cycle runs without human intervention in individual steps. |
+| SI-M8 | Successful cycles repeat while preserving correctness guarantees. |
+
+The implementation of this part must reach SI-M1 and SI-M2 in its first wave: the experiment of section 84.5 must record an agent-identified limitation and an independently evaluated candidate.
+
+## 80. The acceptance controller
+
+### 80.1 The six checks
+
+The acceptance predicate is the conjunction
+
+\[
+\operatorname{Accept}(c)=C_m(c)\land C_l(c)\land C_i(c)\land C_n(c)\land C_e(c)\land I(c)
+\]
+
+where the checks evaluate, in order: mathematical correctness of the candidate against the authoritative specifications, the Lean gate (compilation with zero unproven obligations and audited axioms), applicable implementation refinement obligations, applicable numerical contracts, the independent empirical battery, and demonstrated improvement. A check that does not apply to the candidate must be recorded as not applicable with a justification; silently skipping a check is prohibited.
+
+### 80.2 Mandatory conditions
+
+Acceptance additionally requires, without exception:
+
+1. No established correctness guarantee is silently weakened.
+2. No existing verified capability is silently removed.
+3. All required proofs pass independent checking.
+4. All mandatory regression tests pass.
+5. All performance claims are reproducible.
+6. All changed assumptions are declared.
+7. All unresolved limitations are reported.
+8. The candidate demonstrates an actual improvement of a kind of section 79.3.
+
+### 80.3 Rejection semantics and the no-compensation rule
+
+A rejected candidate must not modify the authoritative implementation in any way. Failure of any single check rejects the candidate, regardless of performance measurements, scores, or the number of other checks passed.
+
+The controller evaluates multi-objectively. A candidate that is dominated (strictly worse in one performance component and no better in any other) is rejected as an improvement regardless of any weighted score. A candidate that Pareto-improves the baseline while preserving every correctness guarantee is a valid computational improvement. No scalar score may replace this analysis, and no score may compensate a failed correctness check.
+
+### 80.4 Independence
+
+The acceptance controller is part of the authoritative tree and is never called from inside the agent's evaluation of its own candidate. The controller consumes the candidate artifact and the evaluation reports; it must not consume the agent's self-assessment as evidence.
+
+## 81. The isolated agent environment and trust boundary
+
+### 81.1 The separate agent directory
+
+All experimental development happens in a separate top-level directory of the repository, `si_agent/`, outside the authoritative `prn_core` tree. The directory contains the ML hypothesis model of section 82, the candidate construction logic, the cycle runner, and its own test suite `si_agent/tests/`. Testing the learned components is a first-class activity of the directory, with the same determinism, pinning, and documentation rules as the rest of the repository.
+
+The authoritative tree never imports `si_agent`. The dependency direction is one-way: the agent imports the acceptance controller and the evaluation interfaces it needs. The agent directory is thus untrusted code that is nonetheless subject to the same engineering standards.
+
+### 81.2 Write permissions
+
+The agent may freely modify its own directory. The agent must not hold write access to:
+
+- The authoritative `prn_core` tree.
+- The Lean kernel, toolchain, or trusted verification infrastructure.
+- The authoritative specifications (`design.md`, `standard.md`, `doc standard.md`).
+- The acceptance controller and its policy.
+- Benchmark definitions and reference data.
+- Trusted evaluation scripts.
+
+Proposed changes to those artifacts are recorded as candidate patches and reach the authoritative tree only through acceptance promotion.
+
+### 81.3 Provenance and bypass-freedom
+
+Every candidate artifact carries its provenance, and the acceptance decision is a function of the artifact and its evaluation only, never of the provenance or of the model that produced the artifact. For every proposal function the agent might realize, including an arbitrary or adversarial one, an artifact that fails acceptance never reaches the authoritative implementation. This bypass-freedom property is formalized in Lean (section 83) and tested in Python (section 84.3).
+
+## 82. The learned hypothesis model
+
+### 82.1 Role
+
+The hypothesis model is a learned scoring function over improvement hypotheses: it ranks identified opportunities by predicted improvement value under declared feature families (limitation severity, affected subsystem, expected gain, estimated verification cost). It selects which hypothesis to develop first. It never decides acceptance, never evaluates its own candidate, and never defines correctness.
+
+### 82.2 Required behavior
+
+- Deterministic inference and training under fixed seeds, pinned versions, and declared precision.
+- Feature families and their normalization are declared data, not hidden constants.
+- The model's parameters, the training corpus, and the training configuration are recorded with every use.
+- Training data with a self-referential ground truth (the model's own candidate answer as the only reference) is prohibited by PRN-SI-001 and by section 77's validated-ground-truth rule.
+
+### 82.3 Training data discipline
+
+Initial training uses seeded synthetic cycles with independently computed outcome labels (for example, simulated acceptance decisions generated from the acceptance predicate itself, not from the model). As the improvement ledger grows, recorded real outcomes replace synthetic ones. The provenance of every training row is recorded.
+
+## 83. Lean theorem targets
+
+The Lean 4 formalization must cover, over the finite rational model of the acceptance process:
+
+- The proof-status vocabulary (proven, conditional, empirically validated, unproven, invalid) and the correctness predicate: an obligation list containing an unproven or invalid status does not satisfy correctness, and correctness is preserved under monotone strengthening of proven obligations.
+- The acceptance decomposition: acceptance implies each of the six checks individually.
+- The no-compensation theorem: for every positive weight vector, a candidate with a failed correctness check is not accepted regardless of its weighted performance score, with an explicit witness.
+- Rejection preservation: a rejected candidate leaves the authoritative implementation unchanged.
+- Bypass-freedom: for every proposal function, including adversarial ones, a candidate that fails acceptance never modifies the authoritative implementation.
+- Capability-domain monotonicity: under the mandatory preservation condition, the verified capability domain never shrinks across accepted generations.
+- Pareto dominance: strict dominance on the rational performance vector is irreflexive and transitive.
+- Valid-improvement classification: capability expansion with preserved correctness is a valid capability improvement, and strict Pareto improvement with preserved correctness is a valid computational improvement.
+
+The modeling assumptions (finite obligation lists, rational performance components, evaluation as explicit records) are the same style as Parts I through XVIII: the formalization states its finite-domain assumptions in every module header.
+
+## 84. Implementation requirements
+
+### 84.1 Authoritative acceptance side
+
+- `prn_core/si/acceptance.py`: the acceptance controller. Evaluates the six checks from recorded gate reports; returns the decision with per-check evidence; enforces the not-applicable justification rule.
+- `prn_core/si/records.py`: the reproducibility record (source hashes, toolchain versions, seeds, benchmark parameters, results) and the improvement ledger that preserves the complete history.
+
+### 84.2 The agent directory
+
+- `si_agent/hypotheses.py`: the hypothesis space and feature extraction from repository diagnostics.
+- `si_agent/hypothesis_model.py`: the JAX hypothesis scorer of section 82.
+- `si_agent/training.py`: seeded training on validated-outcome rows.
+- `si_agent/runner.py`: the cycle driver of section 84.4, calling the acceptance controller one-way.
+- `si_agent/tests/`: the directory's own test suite, run in CI.
+
+### 84.3 Testing requirements
+
+- The acceptance controller must be tested on every check failing individually, on acceptance, on the not-applicable justification rule, and on the no-compensation rule (a high score with a failed correctness check is rejected).
+- The bypass-freedom property must be tested in Python: the runner must demonstrably leave the authoritative tree unchanged for a rejected candidate.
+- The hypothesis model must be tested for training and inference determinism, ranking invariance, and guard behavior on empty and malformed inputs.
+
+### 84.4 The improvement cycle
+
+The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. A stage failure returns the cycle to recording without touching the authoritative tree. Every cycle's full record is appended to the ledger.
+
+### 84.5 First-cycle experiment
+
+`experiments/exp03_self_improvement.py` must run one complete improvement cycle against the live repository: an agent-identified limitation, a candidate developed in the agent directory, independent evaluation through the acceptance controller, the recorded decision, and, when the candidate is accepted, the measured improvement against the baseline. The experiment is a CI gate and its artifacts are the first evidence rows for SI-M1 and SI-M2.
+
+### 84.6 Documentation
+
+The Lean-to-JAX correspondence table gains the PRN-SI rows. The onboarding architecture document gains the agent boundary. Registry entries cover the new Python functions.

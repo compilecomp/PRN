@@ -2138,6 +2138,414 @@
       "name": "perturbation_slopes",
       "path": "prn_core/decision/sensitivity.py",
       "summary": "The per-action expected-utility slopes of one declared perturbation (probability cell: the utility of that outcome on that action, zero elsewhere; utility value: the probability of that outcome on every action) with the declared indices validated against the grids before any gather."
+    },
+    {
+      "id": "CS-367",
+      "name": "_gate_inputs_payload",
+      "path": "prn_core/si/records.py",
+      "summary": "Builds the canonical JSON payload of one gate-input record: every field of the SiGateInputs mirror with the obligation list and both performance vectors expanded into plain dictionaries, or none when a cycle carries no gate inputs."
+    },
+    {
+      "id": "CS-368",
+      "name": "_decision_payload",
+      "path": "prn_core/si/records.py",
+      "summary": "Builds the canonical JSON payload of one decision record: the verdict, the per-check results expanded into plain dictionaries, the improvement kinds found, and one reason text per failing check, or none when a cycle carries no decision."
+    },
+    {
+      "id": "CS-369",
+      "name": "_gate_inputs_from_payload",
+      "path": "prn_core/si/records.py",
+      "summary": "Rebuilds the gate-input record from its canonical JSON payload: the obligations, the gate counts, the trace lists, the error contract, the test results, both performance vectors, and the capability and input-support domains are reconstructed field-for-field."
+    },
+    {
+      "id": "CS-370",
+      "name": "_decision_from_payload",
+      "path": "prn_core/si/records.py",
+      "summary": "Rebuilds the decision record from its canonical JSON payload, restoring each per-check result with its outcome, applicability, justification, and evidence so a reloaded decision carries the controller's full audit trail."
+    },
+    {
+      "id": "CS-371",
+      "name": "SiCycleRecord.to_json",
+      "path": "prn_core/si/records.py",
+      "summary": "Serializes one cycle record canonically: every field with the gate inputs and the decision expanded into plain dictionaries, sorted keys, and the fixed separator pair, so equal records serialize to byte-identical text regardless of dict insertion order."
+    },
+    {
+      "id": "CS-372",
+      "name": "SiCycleRecord.from_json",
+      "path": "prn_core/si/records.py",
+      "summary": "Reconstructs the cycle record from its canonical JSON text as the static inverse of to_json, rebuilding the gate inputs, the decision with its per-check results, and the environment and measurements dicts verbatim."
+    },
+    {
+      "id": "CS-373",
+      "name": "SiImprovementLedger.load",
+      "path": "prn_core/si/records.py",
+      "summary": "Answers every stored cycle record reloaded from the ledger file, rebuilding each entry through SiCycleRecord.from_json; a missing file answers the empty list, and a present file that is not a JSON list of records raises instead of reading as empty."
+    },
+    {
+      "id": "CS-374",
+      "name": "SiImprovementLedger.append",
+      "path": "prn_core/si/records.py",
+      "summary": "Appends one cycle record to the ledger by reading the stored cycles, joining the record in insertion order, and rewriting the whole JSON array with each record serialized by to_json, so history is never dropped and the file stays one deterministic function of the record sequence."
+    },
+    {
+      "id": "CS-375",
+      "name": "cm_pass",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The Cm check, the Python mirror of the Lean siCmB: every obligation of the candidate carries a satisfying status, and a satisfying status is exactly proven or conditional; an unrecognized status is non-satisfying rather than an exception."
+    },
+    {
+      "id": "CS-376",
+      "name": "cl_pass",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The Cl check, the Python mirror of the Lean siClB: zero unresolved proof obligations and the axiom count within the disclosed allowance."
+    },
+    {
+      "id": "CS-377",
+      "name": "ci_pass",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The Ci check, the Python mirror of the Lean siCiB: every implementation trace of the candidate occurs in the allowed trace set of the specification."
+    },
+    {
+      "id": "CS-378",
+      "name": "cn_pass",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The Cn check, the Python mirror of the Lean siCnB: the observed error is within the permitted error bound, one weak-order comparison of the two recorded values."
+    },
+    {
+      "id": "CS-379",
+      "name": "ce_pass",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The Ce check, the Python mirror of the Lean siCeB: every mandatory test result of the empirical battery passes, any single failure rejecting."
+    },
+    {
+      "id": "CS-380",
+      "name": "improvement_kinds",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The demonstrated improvement kinds of the candidate in the fixed order capability, computational, numerical: capability when the baseline capability domain is a proper subset of the candidate's, computational when the performance vector is no worse in all five components and strictly better in at least one, and numerical when the error component is strictly below the baseline's."
+    },
+    {
+      "id": "CS-381",
+      "name": "_check_evidence",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "Builds the factual evidence text of one evaluated check: a short deterministic statement of the measured gate inputs that names the first failing detail (a non-satisfying obligation, a disallowed trace, the unproven or over-allowance count, the violated error bound, the failing test count, or the absence of any improvement kind) exactly when the check fails."
+    },
+    {
+      "id": "CS-382",
+      "name": "evaluate_gates",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "Evaluates the six checks in the canonical order cm, cl, ci, cn, ce, i, recording one SiCheckResult per check with its outcome, its applicability, the recorded justification of a not-applicable exclusion, and the factual evidence text of an evaluated check; an unjustified exclusion raises before any check is skipped."
+    },
+    {
+      "id": "CS-383",
+      "name": "decide",
+      "path": "prn_core/si/acceptance.py",
+      "summary": "The acceptance decision: accepted exactly when every one of the six checks passed or is a justified not-applicable exclusion, with the per-check results, the improvement kinds found, and one short reason text per failing check; no performance score is ever consulted, so no weighted score can rescue a failed check."
+    },
+    {
+      "id": "CS-384",
+      "name": "extract_features",
+      "path": "si_agent/hypotheses.py",
+      "summary": "The deterministic declared mapping from a limitation report's measurements to the six features of the declared schema, taken in schema order with every value clamped into the inclusive unit interval; an absent declared key contributes the declared unmeasured value and malformed measurements raise instead of coercing."
+    },
+    {
+      "id": "CS-385",
+      "name": "build_initial_hypothesis_bank",
+      "path": "si_agent/hypotheses.py",
+      "summary": "Returns the seeded initial hypothesis bank for the first improvement cycles: five hand-declared limitations of the live repository with hand-set feature vectors, the first entry being the graph-validation limitation targeted by the first cycle."
+    },
+    {
+      "id": "CS-386",
+      "name": "init_params",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Initializes the scorer parameters from an explicit integer seed: one PRNGKey split into a hidden-layer key and an output key, normal draws at the declared init scale for the two weight vectors, and zero biases, all float32 with the declared shapes."
+    },
+    {
+      "id": "CS-387",
+      "name": "score",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Scores one six-entry feature vector through one forward pass: the values are validated against the declared schema, cast to an explicit float32 (1, 6) array, and the single sigmoid output is returned as a Python float."
+    },
+    {
+      "id": "CS-388",
+      "name": "rank_hypotheses",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Ranks hypothesis specs by the scorer: descending score with ties broken by hypothesis_id ascending, a deterministic total order returned as spec-score pairs that never depends on input order."
+    },
+    {
+      "id": "CS-389",
+      "name": "loss",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "The mean squared error of the batched scores against the labels, with the batch validated and cast to float32 at the entry so a malformed batch raises before any kernel runs."
+    },
+    {
+      "id": "CS-390",
+      "name": "_fit",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Trains the scorer inside one jax.lax.scan for a declared epoch count: each scan step applies one full-batch gradient update and records the post-update loss, so the returned history has one entry per epoch and the training always terminates at the fixed budget."
+    },
+    {
+      "id": "CS-391",
+      "name": "train",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "The public trainer: the fixed epoch budget of full-batch gradient descent on the validated batch, returning the final parameters."
+    },
+    {
+      "id": "CS-392",
+      "name": "params_to_json",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Serializes the parameters to sorted-key JSON text: every float32 array entry as a Python float plus the dtype marker, a lossless record of the model's state."
+    },
+    {
+      "id": "CS-393",
+      "name": "params_from_json",
+      "path": "si_agent/hypothesis_model.py",
+      "summary": "Deserializes the parameters from the params_to_json text: validates the document keys and dtype marker, casts every entry back to explicit float32 arrays, and checks the declared shapes, so the round trip is bitwise exact and malformed documents raise."
+    },
+    {
+      "id": "CS-394",
+      "name": "_import_si_modules",
+      "path": "si_agent/training.py",
+      "summary": "The guarded import of the authoritative acceptance side: prn_core.si.records (SiGateInputs, SiObligationRecord, SiPerfRecord) and prn_core.si.acceptance (decide), raising ImportError with the documented contract message when either module is not importable."
+    },
+    {
+      "id": "CS-395",
+      "name": "gate_inputs_from_features",
+      "path": "si_agent/training.py",
+      "summary": "The documented deterministic mapping from one six-feature hypothesis vector to the SiGateInputs record of the shared finite model: the verification cost sets the regression-guard obligation and the unproven count (Cm and Cl), the severity sets one mandatory test result (Ce), the risk sets the observed error (Cn), the capability gain grows the capability domain (kind A), and severity, locality, and time gain set the two performance vectors (kind B)."
+    },
+    {
+      "id": "CS-396",
+      "name": "build_training_corpus",
+      "path": "si_agent/training.py",
+      "summary": "Builds the seeded synthetic training corpus: one split of the corpus seed draws the uniform feature matrix and the no-claim mask, every label is computed by calling the authoritative acceptance predicate on the gate inputs the documented mapping derives from that row's features, and the returned provenance records the generator, seed, row count, label rule, and prn_core.si functions consumed."
+    },
+    {
+      "id": "CS-397",
+      "name": "train_model",
+      "path": "si_agent/training.py",
+      "summary": "Trains the hypothesis scorer end to end: builds the fixed seeded corpus, casts it to the (rows, 6) float32 feature matrix and the (rows,) label vector, initializes from the seed argument, and runs the fixed epoch budget of full-batch gradient steps, returning the final parameters and the per-epoch post-update loss history."
+    },
+    {
+      "id": "CS-398",
+      "name": "test_extract_features_defaults_unmeasured_and_ignores_unknown_keys",
+      "path": "si_agent/tests/test_hypotheses.py",
+      "summary": "Pins the unmeasured-default and unknown-key rules of the feature extraction: a missing declared feature contributes the declared zero and an unknown measurement key is ignored, keeping the declared mapping the single authority."
+    },
+    {
+      "id": "CS-399",
+      "name": "test_extract_features_rejects_invalid_reports_and_measurements",
+      "path": "si_agent/tests/test_hypotheses.py",
+      "summary": "Verifies the invalid-measurement discipline: non-numeric, boolean, and non-finite measurement values, a measurements mapping that is not a dict, and a report that is not a LimitationReport all raise ValueError."
+    },
+    {
+      "id": "CS-400",
+      "name": "test_initial_hypothesis_bank_integrity",
+      "path": "si_agent/tests/test_hypotheses.py",
+      "summary": "Checks the initial bank's integrity: at least four entries, unique ids, six-value feature vectors inside the inclusive unit interval, non-empty subsystem strings, and the graph-validation limitation of the first improvement cycle present."
+    },
+    {
+      "id": "CS-401",
+      "name": "test_initial_hypothesis_bank_is_deterministic",
+      "path": "si_agent/tests/test_hypotheses.py",
+      "summary": "Verifies the bank's determinism: two builds produce the same ids in the same order with the same feature values."
+    },
+    {
+      "id": "CS-402",
+      "name": "test_init_params_is_deterministic_with_declared_tensors",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies initialization determinism: two initializations under the fixed seed produce bitwise-identical parameters with the declared shapes and dtypes, a different seed differs, and boolean or fractional seeds raise ValueError."
+    },
+    {
+      "id": "CS-403",
+      "name": "test_score_rejects_malformed_features",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the malformed-feature guard: wrong lengths, boolean, non-numeric, and non-finite entries, and a non-sequence argument all raise ValueError from the score guard."
+    },
+    {
+      "id": "CS-404",
+      "name": "test_ranking_orders_dominating_spec_first",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies ranking invariance on a model trained to a monotone target: the spec with the strictly dominating feature vector scores strictly higher and ranks first under the declared descending-score total order."
+    },
+    {
+      "id": "CS-405",
+      "name": "test_ranking_breaks_exact_ties_by_id_ascending",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the tie-break rule: two specs with identical feature vectors tie exactly and the ranking breaks the tie by hypothesis_id ascending, never by input order."
+    },
+    {
+      "id": "CS-406",
+      "name": "test_ranking_guards_empty_and_malformed_inputs",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the ranking surface's guards: an empty list ranks empty while a non-list argument, a non-HypothesisSpec entry, and a short-featured spec all raise ValueError."
+    },
+    {
+      "id": "CS-407",
+      "name": "test_params_json_round_trip_is_exact",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the serialization round trip: params_to_json emits sorted-key JSON with the float32 dtype marker, params_from_json restores the parameters bitwise exactly and re-serializes to identical text, and malformed documents raise ValueError."
+    },
+    {
+      "id": "CS-408",
+      "name": "test_fit_and_train_are_deterministic",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies training determinism: two runs of the scan trainer over the same seed-built batch and initial parameters produce bitwise-identical final parameters and identical loss histories, the public train equals the scan's final state, and malformed epoch counts raise ValueError."
+    },
+    {
+      "id": "CS-409",
+      "name": "test_loss_history_decreases_and_stays_finite",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the loss-history contract: the per-epoch post-update history has the declared epoch count, stays finite, and decreases from the first to the last entry."
+    },
+    {
+      "id": "CS-410",
+      "name": "test_loss_guards_empty_and_malformed_batches",
+      "path": "si_agent/tests/test_hypothesis_model.py",
+      "summary": "Verifies the batch guards: an empty batch, a wrong-width batch, misaligned labels, and matrix labels all raise ValueError, and a valid batch yields a finite scalar loss."
+    },
+    {
+      "id": "CS-411",
+      "name": "test_corpus_is_deterministic",
+      "path": "si_agent/tests/test_training.py",
+      "summary": "Verifies corpus determinism: two builds under the fixed seed produce identical rows, labels, and provenance, every row has six in-range features and a label of exactly 1.0 or 0.0 with both classes occurring, and a boolean seed raises ValueError."
+    },
+    {
+      "id": "CS-412",
+      "name": "test_corpus_records_label_provenance",
+      "path": "si_agent/tests/test_training.py",
+      "summary": "Verifies the recorded provenance: the corpus records the generator kind synthetic-seeded, the seed, the row count, the label rule that names decide, and the prn_core.si functions consumed."
+    },
+    {
+      "id": "CS-413",
+      "name": "test_labels_are_acceptance_derived",
+      "path": "si_agent/tests/test_training.py",
+      "summary": "Verifies the label origin end to end: for the first corpus rows, the stored label equals the recomputed decision of the authoritative acceptance predicate on the gate inputs the documented mapping derives from the same features."
+    },
+    {
+      "id": "CS-414",
+      "name": "test_train_model_is_deterministic",
+      "path": "si_agent/tests/test_training.py",
+      "summary": "Verifies train_model determinism: two default calls produce bitwise-identical parameters and identical per-epoch loss histories of the declared epoch count, with the history decreasing and staying finite."
+    },
+    {
+      "id": "CS-415",
+      "name": "validate_adjacency",
+      "path": "prn_core/mathematics/discrete/graph_properties.py",
+      "summary": "Validates that a list of lists is the adjacency matrix of a simple undirected graph with one row-shape pass and one upper-triangle traversal with the row hoisted to a local and the entry and mirror type-and-range checks inlined, preserving the four documented defect rejections; promoted by the first PRN-SI self-improvement cycle after the differential battery and the acceptance decision, replacing the four-pass traversal recorded in the candidate artifact's baseline snapshot."
+    },
+    {
+      "id": "CS-416",
+      "name": "candidate_validate_adjacency",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "The candidate implementation of the first improvement cycle: one row-shape pass plus a single upper-triangle traversal with the entry and mirror type-and-range checks inlined, the diagonal check at the traversal's diagonal cells, and the mirror comparison, preserving every error message format of the baseline."
+    },
+    {
+      "id": "CS-417",
+      "name": "_enumerate_valid_matrices",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "Enumerates every valid simple-graph adjacency matrix of the given size by its upper triangle, deterministically in binary counting order, so the exhaustive battery compares the implementations over the complete valid-input space to the declared size."
+    },
+    {
+      "id": "CS-418",
+      "name": "_inject_defect",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "Injects exactly one defect of the given kind into a valid matrix at deterministic positions, covering the four documented defect classes plus the type-gate and shape-gate rejections; an unknown defect kind raises rather than injecting nothing."
+    },
+    {
+      "id": "CS-419",
+      "name": "_outcome",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "Runs one implementation on one input and returns the outcome record: acceptance, the ValueError message, or the raised exception type name for any other exception, so the differential battery compares outcomes structurally instead of crashing on a defect."
+    },
+    {
+      "id": "CS-420",
+      "name": "differential_battery",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "The differential battery of the first cycle: exhaustive comparison of the baseline and candidate over every valid matrix to the declared maximum size with every single-defect injection, plus the seeded random battery over larger matrices, asserting identical verdicts and identical single-defect ValueError messages, and returning the case and mismatch counts."
+    },
+    {
+      "id": "CS-421",
+      "name": "timing_comparison",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "The deterministic timing comparison: for each declared size it builds one seeded random valid matrix and times both implementations over the declared repetitions, returning the per-size medians in milliseconds and the baseline-to-candidate ratio."
+    },
+    {
+      "id": "CS-422",
+      "name": "already_applied",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "Reports whether the authoritative module already carries the promoted candidate block by its marker ID, so promotion is idempotent and post-promotion runs verify instead of re-applying."
+    },
+    {
+      "id": "CS-423",
+      "name": "apply_promotion",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "Applies the promotion to the authoritative module by replacing the pre-cycle validate_adjacency comment-and-function block between the declared anchors with the candidate block, raising ValueError when an anchor is missing, duplicated, or inverted so a drifted file fails loudly instead of being silently mispatched."
+    },
+    {
+      "id": "CS-424",
+      "name": "baseline_validate_adjacency",
+      "path": "si_agent/candidates/graph_validation_candidate.py",
+      "summary": "The pre-cycle authoritative implementation preserved verbatim as the baseline snapshot: the four-pass validator with a row-shape pass, a full entry pass, a diagonal pass, and an upper-triangle symmetry pass, the differential battery's comparison reference."
+    },
+    {
+      "id": "CS-425",
+      "name": "analyze_limitation",
+      "path": "si_agent/runner.py",
+      "summary": "The analyze stage of the cycle: constructs the limitation report of the identified multi-pass traversal with the cell-visit work model of the two implementations (baseline one and a half n squared plus two n visits, candidate half n squared plus two n)."
+    },
+    {
+      "id": "CS-426",
+      "name": "select_hypothesis",
+      "path": "si_agent/runner.py",
+      "summary": "The select stage of the cycle: trains the hypothesis model on the acceptance-derived corpus, ranks the bank, and returns the top-ranked hypothesis that has a developed candidate; raises ValueError when no bank hypothesis has a candidate."
+    },
+    {
+      "id": "CS-427",
+      "name": "prove_obligations",
+      "path": "si_agent/runner.py",
+      "summary": "The prove stage of the cycle: the obligation records of the candidate, with the constraint-set identity and the bounded exhaustive equivalence as proven and the full-domain equivalence as conditional under the recorded single-traversal argument."
+    },
+    {
+      "id": "CS-428",
+      "name": "evaluate_candidate",
+      "path": "si_agent/runner.py",
+      "summary": "The evaluate stage of the cycle: runs the full differential battery, the timing comparison, and the authoritative regression suite as a subprocess, returning the evidence bundle with a nonzero regression exit recorded as a failed battery."
+    },
+    {
+      "id": "CS-429",
+      "name": "build_cycle_gate_inputs",
+      "path": "si_agent/runner.py",
+      "summary": "The compare stage of the cycle: assembles the SiGateInputs record from the limitation report, the obligation records, and the evidence bundle, with the performance vectors from the largest timing size, the work model, the differential mismatch rate as the error contract, and the not-applicable justifications for the Lean and numerical checks."
+    },
+    {
+      "id": "CS-430",
+      "name": "decide_candidate",
+      "path": "si_agent/runner.py",
+      "summary": "The decide stage of the cycle: submits the gate-input record to the trusted acceptance controller with the recorded not-applicable justifications for the Lean and numerical checks, returning the SiDecision."
+    },
+    {
+      "id": "CS-431",
+      "name": "integrate_candidate",
+      "path": "si_agent/runner.py",
+      "summary": "The integrate stage of the cycle: applies the anchored promotion to the authoritative module when allowed and not yet applied, re-runs the regression suite after a real application, and returns the promotion status (applied, already_authoritative, or not_promoted)."
+    },
+    {
+      "id": "CS-432",
+      "name": "record_cycle",
+      "path": "si_agent/runner.py",
+      "summary": "The record stage of the cycle: assembles the SiCycleRecord with the environment (Lean toolchain, Python version, repository revision, seeds, timing parameters) and the measurements, appends it to the ledger, and returns the record."
+    },
+    {
+      "id": "CS-433",
+      "name": "run_cycle",
+      "path": "si_agent/runner.py",
+      "summary": "The full eleven-stage cycle: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate (when allowed), and record, returning the cycle record; a battery or decision failure is a recorded rejected cycle with the promotion not reached, not a mutation of the authoritative tree."
+    },
+    {
+      "id": "CS-434",
+      "name": "run_experiment",
+      "path": "experiments/exp03_self_improvement.py",
+      "summary": "The first-cycle experiment body and CI gate: runs the improvement cycle, verifies the acceptance evidence (zero battery mismatches, regression pass, accepted decision, strict time improvement at the largest size, and a recorded authoritative promotion state), prints the evidence summary, and returns the exit code."
     }
   ]
 }

@@ -34,6 +34,16 @@ The repository holds the same mathematics twice:
   passing, mean-field, and the benchmark suite with an independent NumPy
   reference.
 
+## The self-improvement subsystem (PRN-SI)
+
+The v0.7 wave adds the PRN-SI self-improvement subsystem (design.md Part XX). Its architecture is a trust boundary. The `prn_core/si` package is the authoritative acceptance controller (sections 80 and 84.1): it evaluates candidates and nothing else. The `si_agent/` directory is the isolated agent workspace that holds the learned hypothesis model, the candidates, and the cycle runner (section 81.1), and the dependency is one-way: `si_agent` imports `prn_core.si` and the evaluation interfaces it needs, while `prn_core` never imports `si_agent`.
+
+Acceptance is the conjunction of six decidable checks that mirror the Lean gates of `formal/PrnCore/SI/` (section 80.1): mathematical correctness, the Lean gate, implementation refinement, the numerical contract, the empirical battery, and demonstrated improvement. A check that does not apply is recorded as not applicable with a justification. No performance score can compensate a failed check (section 80.3), and a rejected candidate never modifies the authoritative tree.
+
+The cycle runner in `si_agent/runner.py` executes the eleven stages of section 84.4: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, and record. Every cycle's full record, including the acceptance decision and the measurements, is appended to the improvement ledger at `experiments/si_ledger.json` (sections 84.1 and 84.4).
+
+The first accepted improvement is the promoted graph-validation validator: the single-traversal `validate_adjacency` of `prn_core/mathematics/discrete/graph_properties.py`, accepted with the computational improvement kind after a differential battery of 602 exhaustive and 992 seeded random cases with zero mismatches (section 84.5; the experiment is `experiments/exp03_self_improvement.py`).
+
 ## The rules of the repository
 
 `standard.md` (CEP&CC 0.4) is the binding coding standard. Its mechanically
@@ -70,7 +80,11 @@ language, and revision history sections.
   Inference, Bayesian, plus Basic and Foundations (the frozen shared core) and
   Regression (the anchor theorems).
 - `prn_core/` - the JAX package by concern: graph, distributions, energies,
-  inference, bayesian, training, evaluation, models.
+  inference, bayesian, training, evaluation, models, and `si` (the
+  authoritative acceptance controller of design.md Part XX).
+- `si_agent/` - the isolated self-improvement agent directory of design.md
+  Part XX (the hypothesis model, the candidates, and the cycle runner), with
+  its own test suite; `prn_core` never imports it.
 - `tests/` - the pytest suite, one module per kernel family.
 - `benchmarks/` and `experiments/` - the evaluation harness and the recorded
   milestone experiment.
@@ -83,3 +97,4 @@ language, and revision history sections.
 | Version | Description |
 | --- | --- |
 | 1.0 | Initial onboarding guide for the v0.1 wave. |
+| 1.1 | v0.7 wave: the PRN-SI self-improvement subsystem section and the `si_agent/` and `prn_core/si` layout entries. |

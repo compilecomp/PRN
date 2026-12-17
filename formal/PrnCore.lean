@@ -1,5 +1,5 @@
 /- CEP:FILE: formal/PrnCore.lean
-CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core (foundation, probability, factor graphs, energy, inference, and Bayesian theorems), the mathematical core (the typed expression AST, verified rewrite rules, domain conditions, interval arithmetic soundness, and the numerical-methods soundness certificates), and the Part XVIII capability extensions (predictive-check and SBC calibration theorems, Bayesian model averaging and prior-sensitivity bounds, structural causal models with truncated factorization and identification, expected utility and value of information, the ABC posterior soundness theorems, and the type-level approximation-certificate classification with total-variation and composition bounds).
+CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core (foundation, probability, factor graphs, energy, inference, and Bayesian theorems), the mathematical core (the typed expression AST, verified rewrite rules, domain conditions, interval arithmetic soundness, and the numerical-methods soundness certificates), the Part XVIII capability extensions (predictive-check and SBC calibration theorems, Bayesian model averaging and prior-sensitivity bounds, structural causal models with truncated factorization and identification, expected utility and value of information, the ABC posterior soundness theorems, and the type-level approximation-certificate classification with total-variation and composition bounds), and the Part XX self-improvement theorem base (the obligation-status correctness vocabulary, the acceptance decomposition with the no-compensation theorem and rejection witness, the Pareto dominance and valid-improvement classification, the generation dynamics with rejection preservation, bypass-freedom, and capability-domain monotonicity, and the trusted-base provenance irrelevance with refinement and numerical-contract composition).
 CEP:WHY: Lake builds the package through this root module; importing every module here is the single build entry point that CI uses to enforce complete, kernel-checked proofs with zero unproven obligations.
 CEP:CLASS: FV-0
 CEP:STATUS: complete
@@ -41,3 +41,9 @@ import PrnCore.Decision.ExpectedUtility
 import PrnCore.Decision.ValueOfInformation
 import PrnCore.SBI.AbcPosterior
 import PrnCore.Certificates.ApproximationCertificate
+import PrnCore.SI.Basic
+import PrnCore.SI.Obligation
+import PrnCore.SI.Acceptance
+import PrnCore.SI.Improvement
+import PrnCore.SI.Generation
+import PrnCore.SI.TrustedBase

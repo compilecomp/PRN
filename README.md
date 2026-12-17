@@ -29,6 +29,12 @@ PYTHONPATH=. python3 benchmarks/run_generalization_suite.py
 PYTHONPATH=. python3 experiments/exp01_regression_chain.py
 PYTHONPATH=. python3 experiments/exp02_math_core.py
 
+# The self-improvement agent suite and the first-cycle experiment (design.md
+# Part XX section 84.5; the experiment's verification mode never mutates the
+# repository)
+PYTHONPATH=. python3 -m pytest si_agent/tests -q
+PYTHONPATH=. python3 experiments/exp03_self_improvement.py --ledger /tmp/si_ledger_check.json
+
 # The external-baseline gate (design.md section 47; requires the baselines
 # extra: pip install -e ".[baselines]" — absent dependencies are reported as
 # UNSUPPORTED rows, never a silent skip)
@@ -79,3 +85,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | 0.4.0 | Benchmark suite completion wave: the Part XII prediction and calibration metrics, the Gaussian information-form kernels, and the six remaining section 45 probabilistic suites (Continuous, Structured, Temporal, Bayesian, Energy, Generalization) with independent references, wired into CI. |
 | 0.5.0 | External-baseline wave: the design.md section 47 comparison gate (NumPyro NUTS/SVI, pgmpy VE and sampling, independent loopy BP and mean field, SymPy, mpmath), the pinned baselines dependency group, the dedicated CI job, the 13-test baseline-suite file, the recorded gate and baseline JSON records, and results_v0.5.md (benchmark documentation and SOTA positioning). |
 | 0.6.0 | Closed-loop capability wave: design.md v0.5 Parts XVIII and XIX (Diagnostics, Robustness, Causal, Decision, SBI, Certificates, and the AG2-targeted Part XIX upgrade), the ten new Lean modules behind them, the six new JAX/NumPy packages with 63 new tests.
+| 0.7.0 | Self-improvement wave: design.md v0.6 Part XX (PRN-SI per self improvement idea.md), the six Lean SI modules (93 theorems), the trusted acceptance controller of prn_core/si, the isolated si_agent directory with the JAX hypothesis model and the eleven-stage runner, and the first accepted and promoted improvement cycle (the single-traversal adjacency validator, 3.26 to 3.55 times faster on the recorded medians, verified by 1594 differential cases). |
