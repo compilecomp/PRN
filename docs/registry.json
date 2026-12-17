@@ -1729,7 +1729,7 @@
       "id": "CS-298",
       "name": "run_correction_loop",
       "path": "prn_core/diagnostics/correction.py",
-      "summary": "The closed loop of design.md 65.4: detect the dependency discrepancy, identify affected variables, propose declared candidates, evaluate by p-value and log predictive score, compare, and report whether the correction helped."
+      "summary": "THE closed correction loop of design.md 65.4 with the incremental cell reuse of the third PRN-SI goal-directed cycle: the assignment enumeration and the per-factor value columns are derived once, and each candidate's corrected cells are reconstructed from one fresh gather of the changed or appended factor, bitwise identical to the pre-cycle loop's reports."
     },
     {
       "id": "CS-299",
@@ -2780,6 +2780,210 @@
       "name": "test_run_goal_cycle_stage_failure_appends_failed_record",
       "path": "si_agent/tests/test_goal_runner.py",
       "summary": "The stage-failure path test: a monkeypatched evaluate stage that raises makes run_goal_cycle append exactly one failed record (the cycle id, the not-promoted status, the absent decision) and re-raise the exception, while the authoritative module stays byte-identical."
+    },
+    {
+      "id": "CS-484",
+      "name": "_factor_value_column",
+      "path": "prn_core/diagnostics/correction.py",
+      "summary": "The cached factor value column of one factor over the assignment enumeration: the gathered potential values of the factor's table, one entry per joint assignment, exactly the values assignment_weights multiplies into its product chain; the one per-factor cost the reuse caches."
+    },
+    {
+      "id": "CS-485",
+      "name": "_changed_factor_position",
+      "path": "prn_core/diagnostics/correction.py",
+      "summary": "The position of the one factor a candidate changes: the appended position for an added_factor candidate, the first unary position on the candidate's variable for an alternative_distribution candidate (the appended position when the base list carries no unary factor on it), and the no-change marker for an unknown kind."
+    },
+    {
+      "id": "CS-486",
+      "name": "baseline_run_correction_loop",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "The pre-cycle authoritative correction loop preserved verbatim under its snapshot name: the full per-candidate re-enumeration semantics recorded as the differential battery's comparison reference."
+    },
+    {
+      "id": "CS-487",
+      "name": "candidate_run_correction_loop",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "The candidate implementation: the correction loop with the incremental cell reuse, each candidate's corrected cells reconstructed from the cached columns with exactly one fresh gather, bitwise identical to the baseline's reports."
+    },
+    {
+      "id": "CS-488",
+      "name": "_exhaustive_case",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "One exhaustive battery case as exact-rational eighths fixtures: the domains, the factor list, the concentrated or spread counts, the candidate list with both kinds, and the cycling detection threshold."
+    },
+    {
+      "id": "CS-489",
+      "name": "differential_battery",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "The differential battery of the third cycle: the exhaustive and moderate sets, each case running the baseline snapshot and the candidate on identical inputs and comparing the complete reports for exact equality, returning the case counts, the mismatch counter, the maximum report-field difference, and the structural enumeration and gather counts."
+    },
+    {
+      "id": "CS-490",
+      "name": "timing_comparison",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "The deterministic timing comparison: the declared graph shapes with forced-detection counts, warm-ups, and medians over the declared repetitions of the baseline and candidate loop computations."
+    },
+    {
+      "id": "CS-491",
+      "name": "already_applied",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "Reports whether the authoritative diagnostics module already carries the promoted candidate: the gather helper definition and the exp05 gate reference must both be present."
+    },
+    {
+      "id": "CS-492",
+      "name": "apply_promotion",
+      "path": "si_agent/candidates/correction_reuse_candidate.py",
+      "summary": "Applies the promotion to the authoritative diagnostics module through the declared anchored replacements, raising ValueError on a missing or duplicated anchor, idempotent through already_applied."
+    },
+    {
+      "id": "CS-493",
+      "name": "analyze_limitation",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The analyze stage: the limitation report of the speed component from the differential battery's structural enumeration counts and the declared work-model constants."
+    },
+    {
+      "id": "CS-494",
+      "name": "select_hypothesis",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The select stage: trains the hypothesis model on the goal-mode corpus, ranks the bank, and returns the top-ranked entry whose hypothesis id is the developed candidate's, recording the full ranking."
+    },
+    {
+      "id": "CS-495",
+      "name": "prove_obligations",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The prove stage: the five obligation records of the correction-reuse candidate (the two Lean reuse identities as proven, the two bounded report equivalences as proven, and the conditional full-domain bitwise claim)."
+    },
+    {
+      "id": "CS-496",
+      "name": "evaluate_candidate",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The evaluate stage: the candidate's differential battery, its timing comparison, and the authoritative regression suite as a subprocess."
+    },
+    {
+      "id": "CS-497",
+      "name": "build_cycle_gate_inputs",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The compare stage: the SiGateInputs record from the obligation records and the evidence bundle, with the two-component performance vectors, the exact-zero numerical contract, and the unchanged capability-domain declaration."
+    },
+    {
+      "id": "CS-498",
+      "name": "decide_candidate",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The decide stage: the gate-input record submitted to the trusted acceptance controller in goal mode with no excluded check."
+    },
+    {
+      "id": "CS-499",
+      "name": "integrate_candidate",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The integrate stage: the anchored promotion to the authoritative module when allowed, the post-application regression re-run, and the promotion status."
+    },
+    {
+      "id": "CS-500",
+      "name": "record_cycle",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The record stage: the SiCycleRecord with the environment, the measurements, and the promotion status, appended to the ledger."
+    },
+    {
+      "id": "CS-501",
+      "name": "run_reuse_cycle",
+      "path": "si_agent/reuse_runner.py",
+      "summary": "The full goal-directed third cycle: evaluate, analyze, select, prove, compare, decide, integrate, and record, with the stage-failure path recording the failed cycle without touching the authoritative tree."
+    },
+    {
+      "id": "CS-502",
+      "name": "parse_arguments",
+      "path": "experiments/exp05_self_improvement_reuse.py",
+      "summary": "Parses the experiment's command line: the ledger path and the allow-promotion switch, defaulting off."
+    },
+    {
+      "id": "CS-503",
+      "name": "run_experiment",
+      "path": "experiments/exp05_self_improvement_reuse.py",
+      "summary": "The experiment body: runs the goal-directed reuse cycle, verifies the goal evidence with the exact-equality and two-component checks, prints the summary, and returns the exit code."
+    },
+    {
+      "id": "CS-504",
+      "name": "main",
+      "path": "experiments/exp05_self_improvement_reuse.py",
+      "summary": "The entry point: parses the arguments, prepares the ledger directory, runs the experiment, and exits with its code."
+    },
+    {
+      "id": "CS-507",
+      "name": "test_run_reuse_cycle_refuses_forbidden_ledger_paths",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The ledger-path guard test: run_reuse_cycle refuses every forbidden tree and specification-file path, the repository-root escape, and the absolute forbidden path."
+    },
+    {
+      "id": "CS-508",
+      "name": "test_prove_obligations_are_proven_or_conditional",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The prove stage's obligation records use only the proven and conditional statuses, with exactly five records."
+    },
+    {
+      "id": "CS-509",
+      "name": "test_analyze_limitation_reports_the_enumeration_model",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The analyze stage reports the structural enumeration limitation with the declared work-model constants."
+    },
+    {
+      "id": "CS-510",
+      "name": "test_select_hypothesis_picks_the_reuse_candidate",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The select stage trains the goal-mode corpus and ranks the bank with the top-ranked developed entry SI-H-0003."
+    },
+    {
+      "id": "CS-511",
+      "name": "test_gate_inputs_assembly_and_goal_mode_acceptance",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The gate-input assembly over the reduced evidence and the goal-mode decision: accepted, advanced, the computational kind, the exact-zero error components, and the improving work model."
+    },
+    {
+      "id": "CS-512",
+      "name": "test_goal_mode_rejects_when_neither_component_improves",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The goal-mode rejection when neither objective component improves: equal times and errors make the decision rejected and the goal non-advancing."
+    },
+    {
+      "id": "CS-513",
+      "name": "test_full_reuse_cycle_with_reduced_battery_promotion_off",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The full reduced cycle with promotion off: the record carries the cycle id and the accepted goal-mode decision, the ledger holds one cycle record, and the authoritative module is byte-identical."
+    },
+    {
+      "id": "CS-514",
+      "name": "test_differential_battery_reports_exact_equality",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The real differential battery's exact-equality report on a reduced case set: zero report mismatches and the exact zero report-field difference."
+    },
+    {
+      "id": "CS-515",
+      "name": "test_promoted_loop_is_bitwise_identical_to_baseline_snapshot",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The promoted authoritative run_correction_loop is bitwise identical to the candidate artifact's baseline snapshot on a real exhaustive case."
+    },
+    {
+      "id": "CS-516",
+      "name": "test_anchored_promotion_on_temporary_module_copy",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The promotion mechanics on a reconstructed pre-cycle copy: the anchored application, the idempotent detection, the byte-for-byte round-trip identity with the committed promoted module, and the integrate stage's already_authoritative verdict without writing."
+    },
+    {
+      "id": "CS-517",
+      "name": "test_run_reuse_cycle_stage_failure_appends_failed_record",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The stage-failure path: a monkeypatched evaluate stage that raises makes run_reuse_cycle append one failed record and re-raise, and the authoritative module is byte-identical."
+    },
+    {
+      "id": "CS-518",
+      "name": "test_exp05_verification_mode_passes_on_the_committed_state",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The experiment's verification mode over the reduced evidence with the candidate marked already applied: every assertion passes, the exit code is zero, and the authoritative module stays byte-identical."
+    },
+    {
+      "id": "CS-519",
+      "name": "test_changed_factor_position_resolves_the_three_kinds",
+      "path": "si_agent/tests/test_reuse_runner.py",
+      "summary": "The changed-position resolver of the promoted module: an added_factor candidate resolves to the appended position, an alternative_distribution candidate on a unary-bearing variable resolves to that unary's position, and an unknown kind resolves to the no-change marker."
     }
   ]
 }

@@ -1,13 +1,15 @@
 # PRN: Full Technical Design Specification
 
 **Probabilistic Reasoning Network**  
-**Version 0.7 · Integrated Research Architecture**
+**Version 0.8 · Integrated Research Architecture**
 
 **Core technologies:** Python, JAX, Lean 4, Mathlib  
 **Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
 **Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
 
 ## Revision history
+
+**0.8 (2026-12-18).** Third goal-directed cycle revision. Adds section 84.8 (the third goal-directed improvement cycle under the declared campaign goal: the incremental cell reuse of the closed correction loop, the exact-equality numerical contract, and the goal advance through the time component), the append and replace weight identities of `formal/PrnCore/Diagnostics/CorrectionReuse.lean` into section 83's Lean theorem targets, and the third cycle's experiment `experiments/exp05_self_improvement_reuse.py`. No existing section's normative content is weakened; the reuse is exact, not approximate.
 
 **0.7 (2026-12-18).** Goal-directed revision. Adds the declared campaign goal of Part XX (PRN-SI-GOAL-002, maximum speed and thinking accuracy) with the goal-advance predicate, the goal mode of the acceptance controller's improvement gate, the goal-directed hypothesis schema, the second improvement cycle, and the Lean goal theorem base (`formal/PrnCore/SI/Goal.lean`). No existing section's normative content is weakened; the goal mode only strengthens the improvement check.
 
@@ -3291,6 +3293,7 @@ The Lean 4 formalization must cover, over the finite rational model of the accep
 - Pareto dominance: strict dominance on the rational performance vector is irreflexive and transitive.
 - Valid-improvement classification: capability expansion with preserved correctness is a valid capability improvement, and strict Pareto improvement with preserved correctness is a valid computational improvement.
 - The campaign goal: the goal-advance predicate over the two rational objective components (execution time and thinking-accuracy error) is decidable, irreflexive, and transitive on the two-component order under the declared no-regression campaign (both declared limits one, the declared record's values; larger limits compose multiplicatively); goal advance decomposes into a strict improvement in one component with the other within the declared regression limit; goal-mode acceptance implies acceptance (the goal strengthens the improvement gate and never weakens a correctness check); the no-compensation rule survives the goal (a goal-advancing candidate with a failed correctness check is rejected regardless of any weighted score of the two components); and the campaign objective strictly improves across accepted goal-advancing generations without either component regressing beyond the limits.
+- The incremental cell-reuse identities of the correction loop: over the multiplicative factor-list weight (the product of the factor potentials over an assignment, defined locally over the same frozen factor structures because the frozen jointWeight aggregates by summation), the appended-factor identity (the weight of a list with one factor appended equals the cached list product times the appended factor's weight) and the replaced-factor identity (the product of a list with one factor replaced times the replaced factor's weight equals the original product times the replacement's weight) hold for every finite factor list and assignment, and the product of non-negative factors is non-negative; these are the machine-checked statements that the third goal-directed cycle's cell reuse reconstructs the direct product of the corrected factor list exactly.
 
 The modeling assumptions (finite obligation lists, rational performance components, evaluation as explicit records) are the same style as Parts I through XVIII: the formalization states its finite-domain assumptions in every module header.
 
@@ -3319,7 +3322,7 @@ The modeling assumptions (finite obligation lists, rational performance componen
 
 ### 84.4 The improvement cycle
 
-The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. A stage failure returns the cycle to recording without touching the authoritative tree. Every cycle's full record is appended to the ledger. (The goal-directed second cycle's runner executes the evaluate stage before the analyze stage so the limitation report consumes the battery's own NaN-count measurement; the deviation is disclosed in the runner's module header and its record remains the complete cycle.)
+The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify, develop, prove, evaluate, compare, decide, integrate, record. A stage failure returns the cycle to recording without touching the authoritative tree. Every cycle's full record is appended to the ledger. (The goal-directed runners of the second and third cycles execute the evaluate stage before the analyze stage so each limitation report consumes the battery's own measurements — the second cycle's NaN count, the third cycle's structural enumeration counts; the deviation is disclosed in each runner's module header and each record remains the complete cycle.)
 
 ### 84.5 First-cycle experiment
 
@@ -3327,8 +3330,12 @@ The runner executes the PRN-SI-001 stages: analyze, select, hypothesize, specify
 
 ### 84.6 Documentation
 
-The Lean-to-JAX correspondence table gains the PRN-SI rows and the goal rows. The onboarding architecture document gains the agent boundary. Registry entries cover the new Python functions.
+The Lean-to-JAX correspondence table gains the PRN-SI rows, the goal rows, and the correction-loop reuse rows. The onboarding architecture document gains the agent boundary and the goal-directed cycle paragraphs. Registry entries cover the new Python functions.
 
 ### 84.7 The goal-directed second cycle experiment
 
 `experiments/exp04_self_improvement_goal.py` must run one complete goal-directed improvement cycle against the live repository under the declared campaign goal of section 79.5: an agent-identified limitation of the goal's two objective components (a thinking-accuracy failure and a speed cost in the same kernel), a candidate developed in the agent directory, independent evaluation through the acceptance controller in goal mode, the recorded decision with the goal-advance verdict, and, when the candidate is accepted, the measured two-component improvement against the baseline. The experiment is a CI gate and its artifacts are the evidence rows for the campaign goal's first accepted generation: the goal is set, and the first goal-directed cycle under it is run, recorded, and re-verified idempotently in CI.
+
+### 84.8 The goal-directed third cycle experiment
+
+`experiments/exp05_self_improvement_reuse.py` must run one complete goal-directed improvement cycle against the live repository under the declared campaign goal of section 79.5: an agent-identified speed limitation (the per-candidate full Gibbs re-enumeration of the closed correction loop, a candidate that changes one factor re-deriving the whole enumeration), a candidate developed in the agent directory (the incremental cell reuse: the assignment enumeration and the per-factor value columns derived once, each candidate's corrected cells reconstructed from one fresh gather of the changed or appended factor, exact by the append and replace weight identities the Lean formalization states), independent evaluation through the acceptance controller in goal mode with the exact-equality numerical contract (the battery must report the exact zero report-field difference), the recorded decision with the goal-advance verdict (the goal advances through the time component; the thinking-accuracy component is unchanged), and, when the candidate is accepted, the measured improvement against the baseline. The experiment is a CI gate and its artifacts are the evidence rows for the campaign goal's second accepted generation.

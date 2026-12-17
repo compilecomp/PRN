@@ -109,10 +109,10 @@ def extract_features(report: LimitationReport) -> tuple[float, ...]:
 
 # CEP:ID: CS-385
 # CEP:WHAT: The seeded initial hypothesis bank for the first improvement cycles: six hand-declared limitations of the live repository, each with a hand-set feature vector whose every value carries its rationale in a comment (declared data, not learned data).
-# CEP:WHY: design.md section 79.2 requires the agent to identify improvement opportunities and section 82.2 requires feature values to be declared data, so the first cycles rank a fixed, documented bank instead of an empty set; the first entry is the graph-validation limitation the first improvement cycle of design.md section 84.5 targets, the next four are declared but undeveloped limitations across prn_core subsystems (inference, diagnostics, certificates, training), and the sixth is the long-chain message-passing limitation that the second, goal-directed cycle of design.md section 84.7 targets under the declared campaign goal, declaring both goal-directed gains of the seven-feature schema (the expected speed gain and the expected thinking-accuracy gain).
+# CEP:WHY: design.md section 79.2 requires the agent to identify improvement opportunities and section 82.2 requires feature values to be declared data, so the first cycles rank a fixed, documented bank instead of an empty set; the first entry is the graph-validation limitation the first improvement cycle of design.md section 84.5 targets, the second, fourth, and fifth entries are declared but undeveloped limitations across prn_core subsystems (inference, certificates, training), the third is the per-candidate enumeration limitation of the correction loop that the third, goal-directed cycle of design.md section 84.8 targets and promotes (the entry's description preserves the pre-cycle state its candidate artifact's baseline snapshot records), and the sixth is the long-chain message-passing limitation that the second, goal-directed cycle of design.md section 84.7 targets under the declared campaign goal, declaring both goal-directed gains of the seven-feature schema (the expected speed gain and the expected thinking-accuracy gain).
 # CEP:STATUS: complete
 # CEP:FAILURE: fixed data with no failure path; the integrity test asserts the ids are unique, the feature lengths are seven, and every value is inside the inclusive unit interval.
-# CEP:ASSUMES: the descriptions state real, inspectable limitations of the referenced modules as identified at declaration time; the promoted cycles' entries (SI-H-0001 and SI-H-0006) preserve their limitations verbatim in their candidate artifacts' baseline snapshots, so their texts describe the pre-cycle states the cycles targeted (the ledger records each promotion and the regression suites re-verify the promoted modules), while the undeveloped entries describe the live modules (the enumeration cost of prn_core/inference/exact.py, the per-candidate enumeration of prn_core/diagnostics/correction.py, the pairwise-only bound composition of prn_core/certificates/bounds.py, and the fixed-schedule trainer of prn_core/training/objectives.py).
+# CEP:ASSUMES: the descriptions state real, inspectable limitations of the referenced modules as identified at declaration time; the promoted cycles' entries (SI-H-0001, SI-H-0006, and SI-H-0003) preserve their limitations verbatim in their candidate artifacts' baseline snapshots, so their texts describe the pre-cycle states the cycles targeted (the ledger records each promotion and the regression suites re-verify the promoted modules), while the undeveloped entries describe the live modules (the enumeration cost of prn_core/inference/exact.py, the pairwise-only bound composition of prn_core/certificates/bounds.py, and the fixed-schedule trainer of prn_core/training/objectives.py).
 # CEP:COST: constant data; no computation.
 # CEP:EVIDENCE: si_agent/tests/test_hypotheses.py (bank integrity, the SI-H-0006 goal-directed gains, and determinism).
 # CEP:SECURITY: no untrusted input.
@@ -207,20 +207,25 @@ def build_initial_hypothesis_bank() -> list[HypothesisSpec]:
                 0.5,
             ),
         ),
-        # Declared, undeveloped: per-candidate enumeration in the
+        # Declared, undeveloped at declaration time, then developed and
+        # promoted by si-cycle-003: the per-candidate re-enumeration of the
         # correction loop.
         HypothesisSpec(
             hypothesis_id="SI-H-0003",
             subsystem="prn_core.diagnostics",
             description=(
-                "run_correction_loop in prn_core/diagnostics/correction.py"
-                " re-derives the Gibbs cell probabilities by full joint"
-                " enumeration for every candidate evaluation"
-                " (graph_cell_probabilities per corrected graph), so a"
-                " candidate that changes only a few factors still pays the"
-                " full enumeration; incremental reuse of the unchanged cells"
-                " across the loop's evaluations is declared but not"
-                " developed"
+                "identified at declaration time and preserved verbatim in"
+                " the third cycle's candidate artifact, then promoted by"
+                " si-cycle-003: the pre-cycle run_correction_loop of"
+                " prn_core/diagnostics/correction.py re-derived the Gibbs"
+                " cell probabilities by full joint enumeration for every"
+                " candidate evaluation (graph_cell_probabilities per corrected"
+                " graph re-derived the assignment enumeration and re-gathered"
+                " every factor's values), so a candidate that changed only a"
+                " few factors still paid the full enumeration where the"
+                " unchanged cells were reusable exactly; this limitation was"
+                " the target of the third, goal-directed improvement cycle of"
+                " design.md section 84.8"
             ),
             features=(
                 # severity 0.4: the repeated cost is real but the declared

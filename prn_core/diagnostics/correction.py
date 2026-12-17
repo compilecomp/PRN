@@ -1,12 +1,12 @@
 # CEP:FILE: prn_core/diagnostics/correction.py
-# CEP:WHAT: The closed-loop model correction of design.md section 65.4 on finite discrete factor graphs: the Gibbs cell probabilities of a graph (its prior predictive over joint assignments), the exact match-probability dependency statistic of an observed count vector, the exact two-sided binomial tail p-value of that statistic, the closed correction loop (detect the dependency discrepancy, identify the affected variables, propose the declared candidates that touch them, evaluate every candidate by its worst-case corrected p-value over every affected pair and log predictive score, compare, and report whether each helped), and the structured report records the loop returns.
+# CEP:WHAT: The closed-loop model correction of design.md section 65.4 on finite discrete factor graphs: the Gibbs cell probabilities of a graph (its prior predictive over joint assignments), the exact match-probability dependency statistic of an observed count vector, the exact two-sided binomial tail p-value of that statistic, the closed correction loop (detect the dependency discrepancy, identify the affected variables, propose the declared candidates that touch them, evaluate every candidate by its worst-case corrected p-value over every affected pair and log predictive score, compare, and report whether each helped) with the incremental cell reuse of the third PRN-SI goal-directed cycle (the assignment enumeration and the per-factor value columns are derived once and each candidate's corrected cells are reconstructed from one fresh gather of the changed or appended factor), and the structured report records the loop returns.
 # CEP:WHY: design.md section 65.4 requires a closed loop from detected discrepancy to evaluated correction with the failures of corrections reported with the same prominence as successes and no silent adoption; every step is a deterministic grid or binomial computation (the binomial tail is the exact law of the match statistic under the model's cell probabilities), aggregating the corrected p-value as the minimum over every affected pair makes a candidate count as helped only when it resolves every flagged discrepancy, and the returned CorrectionReport is pure data: the caller, not this module, decides whether to adopt the recommendation.
 # CEP:CLASS: CEP-2
 # CEP:STATUS: complete
 # CEP:FAILURE: a candidate whose corrected model assigns zero mass to an observed cell carries an infinite negative log score (a loud failure, reported in the evaluation); the loop never mutates the declared base factors or candidates; with no helped candidate the recommendation is the empty string and the report states it.
 # CEP:ASSUMES: the graph is validated (the validation airlock of prn_core.graph.validation) with positive partition function; the count vector is aligned with enumerate_assignments of the graph's domains; the dependency detection covers variable pairs of equal domain sizes (the match statistic's precondition); candidate kinds are the two declared strings added_factor and alternative_distribution.
-# CEP:COST: each candidate evaluation is one full Gibbs enumeration of the corrected graph plus one binomial tail per affected pair over the count total; linear in candidates.
-# CEP:EVIDENCE: tests/test_diagnostics.py::test_correction_loop_missing_dependency_helped.
+# CEP:COST: one cached enumeration and one cached value column per factor for the base graph; each candidate evaluation is one fresh gather of the changed or appended factor plus the multiply chain over the cached columns and one binomial tail per affected pair over the count total; linear in candidates.
+# CEP:EVIDENCE: tests/test_diagnostics.py::test_correction_loop_missing_dependency_helped; the exp05 goal-directed self-improvement gate (experiments/exp05_self_improvement_reuse.py) whose accepted candidate promoted the incremental cell reuse.
 # CEP:SECURITY: no untrusted input.
 
 """Closed-loop model correction (design.md 65.4)."""
@@ -187,19 +187,86 @@ def candidate_variables(candidate):
     return []
 
 
+# CEP:WHAT: The no-change marker of an unknown candidate kind: the corrected factor list equals the base list, so no position is changed.
+# CEP:WHY: The reuse needs a marker distinct from every list position, and the negative sentinel is outside the position range by construction.
+# CEP:STATUS: complete
+# CEP:FAILURE: none; a named sentinel.
+# CEP:ASSUMES: list positions are nonnegative.
+# CEP:COST: constant.
+# CEP:EVIDENCE: the exp05 goal-directed self-improvement gate.
+# CEP:SECURITY: no untrusted input.
+K_NO_CHANGED_POSITION: int = -1
+
+
+# CEP:WHAT: The flatten-all remainder of the table reshape in the factor value column gather (the exact.py K_SINGLETON precedent).
+# CEP:WHY: The gather reshapes each factor's table into its flat value list, and the reshape length is the named constant rather than a bare literal, exactly as prn_core/inference/exact.py names its own.
+# CEP:STATUS: complete
+# CEP:FAILURE: none; a named constant.
+# CEP:ASSUMES: the reshape flattens the whole table.
+# CEP:COST: constant.
+# CEP:EVIDENCE: the exp05 goal-directed self-improvement gate.
+# CEP:SECURITY: no untrusted input.
+K_FLATTEN: int = 1
+
+
+# CEP:ID: CS-484
+# CEP:WHAT: The cached factor value column of one factor over the assignment enumeration: the gathered potential values of the factor's table, one entry per joint assignment in the enumeration's row-major order, exactly the values assignment_weights multiplies into its product chain for that factor.
+# CEP:WHY: The incremental cell reuse of the third PRN-SI goal-directed cycle (si-cycle-003) derives the base graph's assignment enumeration and every factor's value column once and reconstructs each candidate's corrected weights from the cached columns, so the column gather is the one per-factor cost the reuse caches; the gather is the identical ravel_multi_index and take pair the enumeration kernel performs, so the cached column holds the exact values the direct enumeration would re-derive for every unchanged factor.
+# CEP:STATUS: complete
+# CEP:FAILURE: out-of-range scope entries raise IndexError; the validation airlock prevents this.
+# CEP:ASSUMES: the graph is validated and the assignments columns align with the variables.
+# CEP:COST: one gather per factor, once per loop.
+# CEP:EVIDENCE: the exp05 goal-directed self-improvement gate; the exact-equality battery of si_agent/candidates/correction_reuse_candidate.py.
+# CEP:SECURITY: no untrusted input.
+def _factor_value_column(factor, assignments):
+    scope = [int(v) for v in factor.scope]
+    gather_columns = assignments[:, scope]
+    flat_indices = jnp.ravel_multi_index(
+        tuple(gather_columns[:, k] for k in range(len(scope))),
+        dims=tuple(int(d) for d in factor.table.shape),
+    )
+    return jnp.take(factor.table.reshape(-K_FLATTEN), flat_indices)
+
+
+# CEP:ID: CS-485
+# CEP:WHAT: The position of the one factor a candidate changes: the appended position (the base factor count) for an added_factor candidate, the position of the base list's first unary factor on the candidate's variable for an alternative_distribution candidate (the base factor count when the base list carries none, the appended position the replacement constructor then uses), and the no-change marker of an unknown kind (the corrected list equals the base list).
+# CEP:WHY: The reuse needs to know exactly which factor column to re-gather for each candidate: the corrected factor list of apply_candidate is the base list with one factor appended or one unary factor replaced in place, so the one changed position is determined by the candidate's kind and variable exactly as apply_candidate's own search determines it, and every other position's cached column is the corrected list's own factor value column.
+# CEP:STATUS: complete
+# CEP:FAILURE: an unknown candidate kind changes nothing, so the marker is returned and every cached column is reused (the corrected cells equal the base cells, the exact behavior of the baseline's unchanged corrected graph).
+# CEP:ASSUMES: the candidate is one of the two declared kinds or an unknown kind; the base factors are the list the loop was called with, position-aligned with the base graph's factors.
+# CEP:COST: linear in the base factor count for the unary search.
+# CEP:EVIDENCE: the exp05 goal-directed self-improvement gate; the exact-equality battery of si_agent/candidates/correction_reuse_candidate.py.
+# CEP:SECURITY: no untrusted input.
+def _changed_factor_position(base_factors, candidate):
+    if candidate.kind == K_KIND_ADDED_FACTOR:
+        return len(base_factors)
+    if candidate.kind == K_KIND_ALTERNATIVE_DISTRIBUTION:
+        for position, (scope, _) in enumerate(base_factors):
+            if list(scope) == [candidate.variable]:
+                return position
+        return len(base_factors)
+    return K_NO_CHANGED_POSITION
+
+
 # CEP:ID: CS-298
-# CEP:WHAT: THE closed correction loop of design.md section 65.4: detects the dependency discrepancy of the observed counts against the base model (the exact two-sided binomial p-value of each equal-domain pair's match statistic), identifies the affected variables from the flagged pairs, proposes the declared candidates that touch the affected variables, evaluates every proposed candidate's corrected model by its worst-case dependency p-value over every affected pair (the minimum across pairs) and log predictive score, compares the results, and returns the structured report; the base dependency p-value is the minimum over every evaluated equal-domain pair (the actual worst pair p-value, one only when no pair exists to evaluate); a candidate helped exactly when its corrected model resolves every flagged pair's dependency discrepancy (the worst-case p-value at or above the detection threshold) and its predictive score beats the base score, and the recommendation is the helped candidate with the highest score.
-# CEP:WHY: design.md section 65.4 requires the six-step loop with failures reported with the same prominence as successes and adoption never happening silently; every intermediate number lands in the returned CorrectionReport (pure data, no mutation of the declared inputs), so the caller can audit detection, identification, each candidate's evidence, and the verdict before deciding anything; aggregating the corrected p-value as the minimum over every affected pair keeps a candidate that resolves one flagged pair but not another from counting as helped, and tracking the base value as the minimum over every evaluated pair keeps the reported worst pair honest even when nothing is flagged.
+# CEP:WHAT: THE closed correction loop of design.md section 65.4 with the incremental cell reuse of the third PRN-SI goal-directed cycle: derives the base graph's assignment enumeration and every factor's value column once, computes the base cell probabilities as the normalized product chain (bitwise the enumeration kernel's own computation), detects the dependency discrepancy of the observed counts against the base model (the exact two-sided binomial p-value of each equal-domain pair's match statistic), identifies the affected variables from the flagged pairs, proposes the declared candidates that touch the affected variables, evaluates every proposed candidate by reconstructing its corrected cell probabilities from the cached columns with exactly one fresh gather of the changed or appended factor (the appended-factor and replaced-factor weight identities the Lean prodWeightAppend and prodReplaceAt theorems of formal/PrnCore/Diagnostics/CorrectionReuse.lean state: the reconstructed chain is the direct product of the corrected factor list), by its worst-case dependency p-value over every affected pair (the minimum across pairs) and log predictive score, compares the results, and returns the structured report; the base dependency p-value is the minimum over every evaluated equal-domain pair (the actual worst pair p-value, one only when no pair exists to evaluate); a candidate helped exactly when its corrected model resolves every flagged pair's dependency discrepancy (the worst-case p-value at or above the detection threshold) and its predictive score beats the base score, and the recommendation is the helped candidate with the highest score.
+# CEP:WHY: design.md section 65.4 requires the six-step loop with failures reported with the same prominence as successes and adoption never happening silently, and the pre-cycle loop re-derived the Gibbs cell probabilities by full joint enumeration for every candidate evaluation (a candidate that changes one factor still paid the whole enumeration), so the promoted loop pays one enumeration and one value column per factor once and one gather per candidate instead; every intermediate number lands in the returned CorrectionReport (pure data, no mutation of the declared inputs), so the caller can audit detection, identification, each candidate's evidence, and the verdict before deciding anything; aggregating the corrected p-value as the minimum over every affected pair keeps a candidate that resolves one flagged pair but not another from counting as helped, and tracking the base value as the minimum over every evaluated pair keeps the reported worst pair honest even when nothing is flagged; the reuse is exact, not approximate: the corrected chain reproduces the direct enumeration's multiplication order factor by factor over identical values, so every reported field of the reused loop is bitwise identical to the pre-cycle loop's (the exact-equality battery of the promoting cycle).
 # CEP:STATUS: complete
 # CEP:FAILURE: a candidate whose corrected model gives an observed cell zero mass carries an infinite negative score and cannot help; a candidate that resolves one affected pair but leaves another unresolved carries the unresolved pair's p-value as its reported worst case and cannot help; with no helped candidate the recommendation is the empty string and helped is false; the loop itself raises no error for ill-formed candidates (they surface as evaluations that did not help).
 # CEP:ASSUMES: a validated base graph with positive partition function; counts aligned with the assignment enumeration; equal-domain pairs for the match statistic; declared candidate kinds.
-# CEP:COST: one base enumeration and one enumeration plus one binomial tail per affected pair per proposed candidate.
-# CEP:EVIDENCE: tests/test_diagnostics.py::test_correction_loop_missing_dependency_helped.
+# CEP:COST: one cached enumeration and one cached value column per factor; each candidate evaluation is one fresh gather of the changed or appended factor plus the multiply chain over the cached columns and one binomial tail per affected pair; linear in candidates.
+# CEP:EVIDENCE: tests/test_diagnostics.py::test_correction_loop_missing_dependency_helped; the exp05 goal-directed self-improvement gate (experiments/exp05_self_improvement_reuse.py) whose accepted candidate promoted this reuse.
 # CEP:SECURITY: no untrusted input.
 def run_correction_loop(domains, base_factors, counts, candidates, detection_threshold):
     graph = make_graph(domains, base_factors)
     assignments = enumerate_assignments(graph.domains)
-    cell_probabilities = graph_cell_probabilities(graph)
+    columns = [
+        _factor_value_column(factor, assignments) for factor in graph.factors
+    ]
+    weights = jnp.ones(assignments.shape[0], dtype=jnp.float32)
+    for column in columns:
+        weights = weights * column
+    cell_probabilities = weights / jnp.sum(weights)
     observed_counts = jnp.asarray(counts, dtype=jnp.float32)
     total_count = int(jnp.sum(observed_counts))
     affected_pairs = []
@@ -236,7 +303,19 @@ def run_correction_loop(domains, base_factors, counts, candidates, detection_thr
             continue
         corrected_factors = apply_candidate(base_factors, candidate)
         corrected_graph = make_graph(domains, corrected_factors)
-        corrected_cells = graph_cell_probabilities(corrected_graph)
+        changed_position = _changed_factor_position(base_factors, candidate)
+        corrected_columns = []
+        for position, factor in enumerate(corrected_graph.factors):
+            if position == changed_position:
+                corrected_columns.append(
+                    _factor_value_column(factor, assignments)
+                )
+            else:
+                corrected_columns.append(columns[position])
+        corrected_weights = jnp.ones(assignments.shape[0], dtype=jnp.float32)
+        for column in corrected_columns:
+            corrected_weights = corrected_weights * column
+        corrected_cells = corrected_weights / jnp.sum(corrected_weights)
         pair_p_values = []
         for pair_first, pair_second in affected_pairs:
             corrected_match = pair_match_probability(
