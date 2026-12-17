@@ -1658,6 +1658,486 @@
       "name": "test_mean_field_beliefs_normalized",
       "path": "tests/test_baseline_suite.py",
       "summary": "Checks that the mean-field beliefs are a valid distribution (rows sum to one and stay in [0, 1]) on the Ising fixture."
+    },
+    {
+      "id": "CS-287",
+      "name": "prior_predictive_check",
+      "path": "prn_core/diagnostics/prior_predictive.py",
+      "summary": "Prior predictive well-formedness: value is the deviation of the total mass from one plus any negative-mass magnitude; pass within tolerance."
+    },
+    {
+      "id": "CS-288",
+      "name": "prior_predictive_plausibility",
+      "path": "prn_core/diagnostics/prior_predictive.py",
+      "summary": "Prior predictive plausibility: one-sided tail mass of statistics at least as large as the observed one; pass when the tail reaches the threshold."
+    },
+    {
+      "id": "CS-289",
+      "name": "ppc_p_value",
+      "path": "prn_core/diagnostics/posterior_predictive.py",
+      "summary": "Posterior predictive p-value: predictive mass of replicates at least as extreme as the observed statistic; pass when both tails reach the threshold."
+    },
+    {
+      "id": "CS-290",
+      "name": "posterior_discrepancy_check",
+      "path": "prn_core/diagnostics/posterior_predictive.py",
+      "summary": "PPC discrepancy diagnostic: absolute deviation of the observed statistic from its posterior expectation, gated against a declared tolerance."
+    },
+    {
+      "id": "CS-291",
+      "name": "pearson_residuals",
+      "path": "prn_core/diagnostics/posterior_predictive.py",
+      "summary": "Largest absolute Pearson residual of observed counts against posterior expected counts; UNSUPPORTED for a non-positive count total."
+    },
+    {
+      "id": "CS-292",
+      "name": "sbc_rank_masses",
+      "path": "prn_core/diagnostics/sbc.py",
+      "summary": "Single-draw SBC rank masses of a declared posterior by full grid enumeration, ties split by the fair-coin half (the Lean sbcRankUniform definitions)."
+    },
+    {
+      "id": "CS-293",
+      "name": "sbc_uniformity",
+      "path": "prn_core/diagnostics/sbc.py",
+      "summary": "SBC rank uniformity: largest deviation of the two rank masses from the fair half; UNSUPPORTED for negative posterior rows."
+    },
+    {
+      "id": "CS-294",
+      "name": "central_credible_interval",
+      "path": "prn_core/diagnostics/coverage.py",
+      "summary": "Central credible interval by cumulative-mass inversion: bounds are the smallest support values reaching the (1\u2213level)/2 mass targets."
+    },
+    {
+      "id": "CS-295",
+      "name": "coverage_diagnostic",
+      "path": "prn_core/diagnostics/coverage.py",
+      "summary": "Empirical coverage of per-dataset central credible intervals against the nominal level and tolerance; UNSUPPORTED for an empty dataset list."
+    },
+    {
+      "id": "CS-296",
+      "name": "prior_data_conflict",
+      "path": "prn_core/diagnostics/conflict.py",
+      "summary": "Prior-data conflict: two-sided extremeness tail of the observed statistic from the predictive's own expectation; fail when the tail is below the threshold."
+    },
+    {
+      "id": "CS-297",
+      "name": "ood_detection",
+      "path": "prn_core/diagnostics/conflict.py",
+      "summary": "OOD detection by predictive density threshold: the smallest point mass over observed values; fail when the minimum is below the threshold."
+    },
+    {
+      "id": "CS-298",
+      "name": "run_correction_loop",
+      "path": "prn_core/diagnostics/correction.py",
+      "summary": "The closed loop of design.md 65.4: detect the dependency discrepancy, identify affected variables, propose declared candidates, evaluate by p-value and log predictive score, compare, and report whether the correction helped."
+    },
+    {
+      "id": "CS-299",
+      "name": "bayesian_model_averaging",
+      "path": "prn_core/robustness/bma.py",
+      "summary": "The full BMA report over the declared model list: model posterior, mixture on the shared grid, per-component TV distances, and the pass or violated status of the bound that each distance stays at or below the total weight of the other components."
+    },
+    {
+      "id": "CS-300",
+      "name": "model_posterior",
+      "path": "prn_core/robustness/bma.py",
+      "summary": "The model posterior over the finite declared model list: evidence times prior model weight, normalized by the summed numerators."
+    },
+    {
+      "id": "CS-301",
+      "name": "prior_sensitivity",
+      "path": "prn_core/robustness/sensitivity.py",
+      "summary": "The prior sensitivity analysis over the declared perturbation set: base posterior, each posterior under a perturbed prior, per-perturbation cell delta, the Lean bound, observed distances, and the pass or violated status of the bound."
+    },
+    {
+      "id": "CS-302",
+      "name": "likelihood_sensitivity",
+      "path": "prn_core/robustness/sensitivity.py",
+      "summary": "The likelihood sensitivity analysis over the declared perturbation set of likelihoods: base posterior, posteriors under perturbed likelihoods, observed distances, and the insensitive or sensitive status against the declared spread tolerance."
+    },
+    {
+      "id": "CS-303",
+      "name": "structural_sensitivity",
+      "path": "prn_core/robustness/sensitivity.py",
+      "summary": "The structural sensitivity analysis over the declared candidate set of alternative graph structures: base structure posterior, alternative posteriors on the shared grid, observed distances, and the insensitive or sensitive status."
+    },
+    {
+      "id": "CS-304",
+      "name": "identifiability_diagnostic",
+      "path": "prn_core/robustness/identifiability.py",
+      "summary": "The grid identifiability diagnostic: the distance between the posterior and the prior, the peak posterior mass with its mode, and the unidentified status exactly when the distance stays within the declared tolerance."
+    },
+    {
+      "id": "CS-305",
+      "name": "perturbation_mover",
+      "path": "prn_core/robustness/stability.py",
+      "summary": "The perturbation mover: the index and name of the perturbation with the largest deviation of the conclusion, together with that deviation, selected over the declared perturbation set."
+    },
+    {
+      "id": "CS-306",
+      "name": "conclusion_stability",
+      "path": "prn_core/robustness/stability.py",
+      "summary": "The conclusion stability analyzer of design.md 66.4: evaluates the declared conclusion functional over the full declared perturbation set, measures every deviation from the baseline, names the mover, and classifies the verdict stable, sensitive, or unstable."
+    },
+    {
+      "id": "CS-307",
+      "name": "compare_models",
+      "path": "prn_core/robustness/selection.py",
+      "summary": "The model comparison over the finite declared model list: the model posterior from evidences and prior weights, the point winner with its mass, and the decisive or ambiguous status, with the full model posterior always carried in the result."
+    },
+    {
+      "id": "CS-308",
+      "name": "averaging_required",
+      "path": "prn_core/robustness/selection.py",
+      "summary": "The averaging requirement of design.md 66.6 over the model posterior: the count of models whose mass exceeds the declared negligible threshold, and the averaging-required status exactly when that count exceeds one."
+    },
+    {
+      "id": "CS-309",
+      "name": "validate_scm",
+      "path": "prn_core/causal/scm.py",
+      "summary": "Validation airlock of a structural causal model: unique names, positive domains, parents strictly earlier (causal order), well formed noise laws, equations inside domains; returns violation strings, never raises."
+    },
+    {
+      "id": "CS-310",
+      "name": "joint_distribution",
+      "path": "prn_core/causal/scm.py",
+      "summary": "The induced joint of the structural causal model: every assignment in row major order with the product of the mechanism masses along the causal order, over exact fractions."
+    },
+    {
+      "id": "CS-311",
+      "name": "intervention_query",
+      "path": "prn_core/causal/intervention.py",
+      "summary": "The level 1 versus level 2 report: P(Y|X) by exact conditioning, P(Y|do(X)) by graph surgery, and their per value differences in one record."
+    },
+    {
+      "id": "CS-312",
+      "name": "abduce_posterior",
+      "path": "prn_core/causal/counterfactual.py",
+      "summary": "The abduction step: the exact posterior over exogenous noise assignments given endogenous evidence, by restricting the noise joint to simulations that reproduce the evidence and renormalizing."
+    },
+    {
+      "id": "CS-313",
+      "name": "counterfactual_query",
+      "path": "prn_core/causal/counterfactual.py",
+      "summary": "The counterfactual P(Y_x | X=x', Y=y') as a three step trace: abduction, action (graph surgery), prediction (simulation mixture)."
+    },
+    {
+      "id": "CS-314",
+      "name": "backdoor_adjustment",
+      "path": "prn_core/causal/identification.py",
+      "summary": "The backdoor adjustment transformation with stated conditions checked and reported (order, coverage, positivity); the estimate is returned exactly when every condition holds, None otherwise."
+    },
+    {
+      "id": "CS-315",
+      "name": "identify_effect",
+      "path": "prn_core/causal/identification.py",
+      "summary": "The identification entry point over three statuses: identified (certified point estimate), bounded (Manski interval with sound endpoints), UNSUPPORTED (refusal naming the failed conditions)."
+    },
+    {
+      "id": "CS-316",
+      "name": "manski_bounds",
+      "path": "prn_core/causal/bounds.py",
+      "summary": "The Manski style partial identification interval over the adjustment grid (identified strata exact, unidentified clamped to zero and full weight) with the containment self audit against the true interventional effect."
+    },
+    {
+      "id": "CS-317",
+      "name": "conditional_independence",
+      "path": "prn_core/causal/discovery.py",
+      "summary": "The exact conditional independence test on the enumerated joint: factorization per positive stratum over the full domains; a coupling decides dependence outright, a zero mass stratum returns undecidable."
+    },
+    {
+      "id": "CS-318",
+      "name": "greedy_discovery",
+      "path": "prn_core/causal/discovery.py",
+      "summary": "Greedy causal discovery over the declared candidate set: pruning loop removes edges exactly when independent given other accepted parents, final verification re-tests every orderable candidate; returns the discovered DAG or the insufficient status."
+    },
+    {
+      "id": "CS-319",
+      "name": "exponential_utility_value",
+      "path": "prn_core/decision/utility.py",
+      "summary": "Exponential risk-sensitive utility (1 - exp(-lam*o))/lam via the stable minus-expm1 form, with the exact-zero parameter branch returning the risk-neutral identity."
+    },
+    {
+      "id": "CS-320",
+      "name": "expected_utilities",
+      "path": "prn_core/decision/expected_utility.py",
+      "summary": "One EU per action: conditional outcome probabilities weighted by utilities and summed over the outcome axis (the design.md section 68.3 worked example of 0.70/0.20/0.10 with 100/30/-100 evaluates to 66)."
+    },
+    {
+      "id": "CS-321",
+      "name": "constrained_optimal_action",
+      "path": "prn_core/decision/expected_utility.py",
+      "summary": "Optimum over a declared feasible action set via minus-infinity masking, with the empty feasible set returning the explicit empty status."
+    },
+    {
+      "id": "CS-322",
+      "name": "risk_sensitive_choice",
+      "path": "prn_core/decision/risk.py",
+      "summary": "The optimal action under the exponential utility family at one risk parameter, with ties reported."
+    },
+    {
+      "id": "CS-323",
+      "name": "lambda_sensitivity_report",
+      "path": "prn_core/decision/risk.py",
+      "summary": "Per risk parameter the chosen action, value, and ties, plus distinct chosen actions and a flip flag; design.md 68.3 requires the chosen action's sensitivity to the parameter to be reported."
+    },
+    {
+      "id": "CS-324",
+      "name": "backward_induction",
+      "path": "prn_core/decision/sequential.py",
+      "summary": "Exact dynamic programming over state grids: per-stage Q-values are reward plus transition-weighted continuation; returns the policy tree and the start-state value."
+    },
+    {
+      "id": "CS-325",
+      "name": "optimal_strategy",
+      "path": "prn_core/decision/influence.py",
+      "summary": "Best strategy of a single-decision influence diagram: per information value the argmax of conditional EU, with value and per-observation ties."
+    },
+    {
+      "id": "CS-326",
+      "name": "expected_value_of_information",
+      "path": "prn_core/decision/acquisition.py",
+      "summary": "EVI of an observation model: posterior per observation, posterior EU matrix, and the kernel VOI(F) = E_f[max_a E[U|f,a]] - max_a E[U|a]."
+    },
+    {
+      "id": "CS-327",
+      "name": "expected_value_of_sample_information",
+      "path": "prn_core/decision/acquisition.py",
+      "summary": "Two-level chain (state to observation to noisy sample) folding per-observation EUs into per-sample values, kernel over the sample marginal."
+    },
+    {
+      "id": "CS-328",
+      "name": "evaluate_information_sources",
+      "path": "prn_core/decision/acquisition.py",
+      "summary": "Dual-objective acquisition report: per source EVI and mutual information, each objective's choice, agreement flag, and the recorded driver."
+    },
+    {
+      "id": "CS-329",
+      "name": "rejection_abc",
+      "path": "prn_core/sbi/abc.py",
+      "summary": "Seeded rejection ABC sampler: draws parameters from the prior, forward-simulates through the declared grid simulator, accepts when the summarized simulated observation lies in the tolerance ball, and returns the empirical posterior plus the empirical acceptance rate."
+    },
+    {
+      "id": "CS-330",
+      "name": "abc_posterior",
+      "path": "prn_core/sbi/abc.py",
+      "summary": "The exact grid ABC posterior under the uniform kernel: prior masses reweighted by the simulator tolerance-ball probabilities and normalized, with the exact acceptance probability and an assurance record that is a Lean-backed certified TV bound when a reference posterior is declared."
+    },
+    {
+      "id": "CS-331",
+      "name": "abc_acceptance_probability",
+      "path": "prn_core/sbi/abc.py",
+      "summary": "The ABC acceptance probability: the prior-weighted sum of the simulator tolerance-ball probabilities, which is the prior predictive probability of the tolerance ball and the normalizer of the ABC posterior."
+    },
+    {
+      "id": "CS-332",
+      "name": "abc_ball_probabilities",
+      "path": "prn_core/sbi/abc.py",
+      "summary": "The per-parameter simulator tolerance-ball probabilities under the declared summary statistic: the kernel-weighted simulator sum the ABC posterior numerator multiplies the prior by."
+    },
+    {
+      "id": "CS-333",
+      "name": "simulate_pairs",
+      "path": "prn_core/sbi/neural.py",
+      "summary": "Forward-simulates (theta, x) pairs from the declared simulator: parameter indices drawn from the prior masses, observation indices from the simulator table rows."
+    },
+    {
+      "id": "CS-334",
+      "name": "train_neural_sbi",
+      "path": "prn_core/sbi/neural.py",
+      "summary": "The shared fixed-seed training loop: fan-in-scaled init from the declared key, jitted manual Adam inside jax.lax.scan for the declared step count, returning final parameters and the per-step loss history."
+    },
+    {
+      "id": "CS-335",
+      "name": "neural_posterior_estimation",
+      "path": "prn_core/sbi/neural.py",
+      "summary": "NPE: trains a conditional density estimator over the discretized parameter grid (softmax head conditioned on the one-hot encoded observation) on forward-simulated pairs with the cross-entropy objective, returning the estimated posterior at the observed value."
+    },
+    {
+      "id": "CS-336",
+      "name": "neural_likelihood_estimation",
+      "path": "prn_core/sbi/neural.py",
+      "summary": "NLE: trains the likelihood estimator over the observation grid (softmax head conditioned on the one-hot encoded parameter) on forward-simulated pairs with the cross-entropy objective, returning the estimated likelihood at the declared parameter."
+    },
+    {
+      "id": "CS-337",
+      "name": "neural_ratio_estimation",
+      "path": "prn_core/sbi/neural.py",
+      "summary": "NRE: trains a binary classifier over (theta, x) pairs on matched pairs (labeled one) and unmatched pairs (labeled zero) with binary cross-entropy, returning the prior reweighted by the classifier likelihood and normalized."
+    },
+    {
+      "id": "CS-338",
+      "name": "sequential_sbi",
+      "path": "prn_core/sbi/sequential.py",
+      "summary": "The sequential SBI run under one declared simulation budget and round count: round one proposes from the prior, each round refits NPE on the accumulated pairs, later rounds propose in the uncertainty region with entropy-driven shares, and the last round takes the remainder so the rounds exhaust the budget exactly."
+    },
+    {
+      "id": "CS-339",
+      "name": "claimed_bound",
+      "path": "prn_core/certificates/records.py",
+      "summary": "The refusal surface of the assurance vocabulary: the claimed bound of a certificate status, answered with the bound value only for the certified kind and none for the measured and unguaranteed kinds."
+    },
+    {
+      "id": "CS-340",
+      "name": "status_from_record",
+      "path": "prn_core/certificates/records.py",
+      "summary": "Wraps any of the three bare records (CertifiedBound, MeasuredEstimate, Unguaranteed) into its certificate status by dispatching on the record type."
+    },
+    {
+      "id": "CS-341",
+      "name": "certified_tv_bound",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The certified total-variation bound between two grid distributions: TV is at most half the L1 cell error sum under equal normalization, with the Lean totalVariationLeHalfL1 theorem referenced in the formal status."
+    },
+    {
+      "id": "CS-342",
+      "name": "certified_linf_tv_bound",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The certified Linf-instantiated cell-error bound: the total variation is at most half the cell count times the Linf cell error, with the Lean totalVariationBoundCellError theorem referenced."
+    },
+    {
+      "id": "CS-343",
+      "name": "certified_kl_bound",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The certified KL bound: if every approximation cell is at most one plus delta times the reference cell, the KL divergence is at most the natural logarithm of one plus delta; the formal status honestly records the unsupported vocabulary because no Lean theorem backs it."
+    },
+    {
+      "id": "CS-344",
+      "name": "compose_certified",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The composition of two certified total-variation bounds into the certified sum bound, with the Lean certifiedCompositionSum theorem referenced and the middle-agreement and support-agreement conditions recorded."
+    },
+    {
+      "id": "CS-345",
+      "name": "measured_estimate",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The measured estimate from repeated evaluations: the mean of the declared values as the estimate and their population variance as the variance, with the repetition count recorded in the conditions."
+    },
+    {
+      "id": "CS-346",
+      "name": "measured_tv_estimate",
+      "path": "prn_core/certificates/bounds.py",
+      "summary": "The measured total-variation estimate between approximation rows and a reference: one TV distance per row, aggregated into a measured estimate with its variance."
+    },
+    {
+      "id": "CS-347",
+      "name": "test_prior_predictive_check_pass_and_fail",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the prior predictive well-formedness on the conjugate grid: the pass on the normalized fixture and the hand deviation values on a prior that does not total one and on a likelihood row with a negative entry."
+    },
+    {
+      "id": "CS-348",
+      "name": "test_prior_predictive_plausibility_extreme_statistic",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the prior predictive plausibility tails: the hand 0.78 tail at the in-support statistic and the exact zero tail at a statistic above every support value."
+    },
+    {
+      "id": "CS-349",
+      "name": "test_ppc_discrepancy_and_p_value",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the posterior predictive masses, expectation, discrepancy, and p-value hand values of the conjugate grid's posterior, with the concentrated predictive failing the p-value check."
+    },
+    {
+      "id": "CS-350",
+      "name": "test_pearson_residuals_hand_value",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the Pearson residual hand maximum 7 over sqrt(15), the pass and fail tolerances, and the unsupported status for a zero-total count vector."
+    },
+    {
+      "id": "CS-351",
+      "name": "test_sbc_uniformity_exact_posterior",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the exact posterior rows' hand Bayes values, the single-draw SBC rank masses at the fair half (the uniformity pass), the miscalibrated 0.35 deviation, and the unsupported status on negative rows."
+    },
+    {
+      "id": "CS-352",
+      "name": "test_coverage_of_exact_interval",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the central credible interval hand bounds on the symmetric and peaked fixtures, the hand 5/6 empirical coverage of the six aligned exact-posterior datasets, and the unsupported status of the empty dataset list."
+    },
+    {
+      "id": "CS-353",
+      "name": "test_conflict_flags_extreme_observation",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the prior-data conflict extremeness tails: 0.77 at the observation 2, 0.22 at the extreme-low observation 0, the exact zero outside the support, and the unsupported status on a negative predictive."
+    },
+    {
+      "id": "CS-354",
+      "name": "test_ood_flags_low_density_observation",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the OOD minimum-density values: 0.23 on two in-support values, the exact zero of an out-of-support value, 0.55 on a single low-density value, and the unsupported status on a negative predictive."
+    },
+    {
+      "id": "CS-355",
+      "name": "test_dependency_p_value_hand_value",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the exact two-sided binomial tail hand values: 2/16 for all four matches of a fair statistic, one for the centered case, and 422/1048576 for 18 matches in 20 fair draws."
+    },
+    {
+      "id": "CS-356",
+      "name": "test_correction_loop_missing_dependency_helped",
+      "path": "tests/test_diagnostics.py",
+      "summary": "Checks the closed correction loop on the missing-dependency fixture (detection at 422/1048576, both candidate evaluations at their hand p-values and scores, the corrective recommendation, and the no-detection case), its triple-variable extension pinning the worst-case aggregation over every flagged pair, and the near-fair counts pinning the base value to the actual worst pair p-value."
+    },
+    {
+      "id": "CS-357",
+      "name": "apply_candidate",
+      "path": "prn_core/diagnostics/correction.py",
+      "summary": "Builds the corrected factor list of a candidate: an added_factor candidate appends its factor, an alternative_distribution candidate replaces the unary factor of its variable (or appends one when the base has none), and an unknown kind returns the base factors unchanged."
+    },
+    {
+      "id": "CS-358",
+      "name": "validate_noise_law",
+      "path": "prn_core/causal/scm.py",
+      "summary": "Noise law well-formedness check of one variable: distinct states, nonnegative masses, and exact normalization to one; one violation string per failed invariant, never raising."
+    },
+    {
+      "id": "CS-359",
+      "name": "validate_equation_range",
+      "path": "prn_core/causal/scm.py",
+      "summary": "Equation range check of one variable: the structural equation's outputs stay inside the declared domain for every parent combination and noise state; out-of-range outputs reported per offense."
+    },
+    {
+      "id": "CS-360",
+      "name": "graph_surgery",
+      "path": "prn_core/causal/intervention.py",
+      "summary": "Graph surgery on one variable: the equation replaced by the constant fixed value and the noise law by the point law, returning a first-class surgery model; out-of-domain fixed values raise ValueError."
+    },
+    {
+      "id": "CS-361",
+      "name": "observational_conditional",
+      "path": "prn_core/causal/intervention.py",
+      "summary": "The observational conditional P(Y|X=x): the induced joint restricted to the observed value and renormalized over exact fractions; zero-probability observations raise ValueError."
+    },
+    {
+      "id": "CS-362",
+      "name": "adjustment_conditions",
+      "path": "prn_core/causal/bounds.py",
+      "summary": "The order and coverage conditions of a declared adjustment set against the causal order, each returned as a ConditionCheck naming the offending variables."
+    },
+    {
+      "id": "CS-363",
+      "name": "stratum_masses",
+      "path": "prn_core/causal/bounds.py",
+      "summary": "The observational stratum masses over the full adjustment grid: per stratum its prior mass, its mass with the treatment value, and its mass with treatment and outcome, read off the induced joint."
+    },
+    {
+      "id": "CS-364",
+      "name": "decision_sensitivity_report",
+      "path": "prn_core/decision/sensitivity.py",
+      "summary": "The one-way decision sensitivity report over declared one-at-a-time perturbations (probability cells and utility values with declared deltas): the base optimal action with ties, per perturbation a house-style entry (status flips or stable, the exact switchover threshold as value, the declared delta as tolerance, an interpretation naming the verdict), and the report-level summary (sensitive or insensitive, smallest threshold, widest delta, flip flag)."
+    },
+    {
+      "id": "CS-365",
+      "name": "switchover_threshold",
+      "path": "prn_core/decision/sensitivity.py",
+      "summary": "The exact switchover threshold of a one-way perturbation, returned with the competitor attaining it: the smallest perturbation magnitude at which the argmax changes, solved exactly as the root of the per-competitor linear crossing inequality over the finite action grid; parallel slopes yield the no-crossing answer instead of a division by zero."
+    },
+    {
+      "id": "CS-366",
+      "name": "perturbation_slopes",
+      "path": "prn_core/decision/sensitivity.py",
+      "summary": "The per-action expected-utility slopes of one declared perturbation (probability cell: the utility of that outcome on that action, zero elsewhere; utility value: the probability of that outcome on every action) with the declared indices validated against the grids before any gather."
     }
   ]
 }

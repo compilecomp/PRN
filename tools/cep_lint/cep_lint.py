@@ -166,25 +166,42 @@ def iter_source_files(root, globs):
 # CEP:STATUS: complete
 # CEP:FAILURE: none.
 # CEP:ASSUMES: paths use '/' separators.
-# CEP:COST: linear in pattern length.
-# CEP:EVIDENCE: the file enumeration of every run.
+# CEP:COST: linear in pattern length times path length.
+# CEP:EVIDENCE: the file enumeration of every run, including the directory-target form whose '**/*' pattern previously crashed the matcher.
 # CEP:SECURITY: none.
 def _glob_match(pattern, path):
-    regex = "^"
-    for character in pattern:
+    pattern_parts = pattern.split("/")
+    path_parts = path.split("/")
+    return _glob_match_parts(pattern_parts, path_parts)
+
+
+# CEP:WHAT: Segment-wise matcher of the glob parts against the path parts, where a '**' segment matches zero or more whole path segments and '*' inside a segment matches any run of non-separator characters.
+# CEP:WHY: The previous substring-split matcher crashed on the directory-target pattern '**/*' (no '/**/' substring to split on) and the enumeration of a directory argument is the documented interface of standard.md 50.1.
+# CEP:STATUS: complete
+# CEP:FAILURE: none.
+# CEP:ASSUMES: parts use '/' segmentation.
+# CEP:COST: exponential only in consecutive '**' segments (none are configured); linear otherwise.
+# CEP:EVIDENCE: tools/cep_lint/tests/manifest.json self-test plus the directory-target invocation this fix exists for.
+# CEP:SECURITY: none.
+def _glob_match_parts(pattern_parts, path_parts):
+    if not pattern_parts:
+        return not path_parts
+    if pattern_parts[0] == "**":
+        for skip in range(len(path_parts) + 1):
+            if _glob_match_parts(pattern_parts[1:], path_parts[skip:]):
+                return True
+        return False
+    if not path_parts:
+        return False
+    segment = ""
+    for character in pattern_parts[0]:
         if character == "*":
-            regex += "[^/]*"
+            segment += "[^/]*"
         else:
-            regex += re.escape(character)
-    regex += "$"
-    if "**/" in pattern:
-        prefix = pattern.split("/**/", 1)[0]
-        suffix = pattern.split("/**/", 1)[1]
-        regex = "^" + re.escape(prefix) + "/(.*/)?" + re.escape(suffix).replace(
-            re.escape("*"), "[^/]*"
-        ) + "$"
-        return re.match(regex.replace("\\*", "[^/]*"), path) is not None
-    return re.match(regex.replace("\\*", "[^/]*"), path) is not None
+            segment += re.escape(character)
+    if re.fullmatch(segment, path_parts[0]) is None:
+        return False
+    return _glob_match_parts(pattern_parts[1:], path_parts[1:])
 
 
 COMMENT_PREFIXES = {
@@ -1154,7 +1171,9 @@ def run(argv):
         for target in targets:
             if os.path.isdir(target):
                 for path in sorted(iter_source_files(target, ["**/*"])):
-                    paths.append(path)
+                    paths.append(
+                        os.path.join(target, path).replace(os.sep, "/")
+                    )
             else:
                 paths.append(target)
     else:

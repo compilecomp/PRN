@@ -1,11 +1,19 @@
 # PRN: Full Technical Design Specification
 
 **Probabilistic Reasoning Network**  
-**Version 0.3 · Integrated Research Architecture**
+**Version 0.5 · Integrated Research Architecture**
 
 **Core technologies:** Python, JAX, Lean 4, Mathlib  
 **Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
 **Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
+
+## Revision history
+
+**0.5 (2026-12-17).** Architecture-upgrade revision. Adds Part XIX: the AlphaGeometry2 competitive positioning and the seven new mathematical subsystems (GEO, ACS, ICR, MIU, CPS, SMF, and the six-engine specialization layer). No existing section's normative content changed; section 61's decision table gains the corresponding rows.
+
+**0.4 (2026-12-17).** Extension revision. Adds Part XVIII: the six closed-loop capability subsystems (Diagnostics, Robustness, Causal, Decision, SBI, Certificates). No existing section's normative content changed; section 61's decision table gains six rows.
+
+**0.3.** Integrated research architecture as implemented through v0.5 of the reference implementation.
 
 ---
 
@@ -2319,6 +2327,19 @@ A numerical result should be compared against an exact result or a validated ref
 | Mathematical discovery | Conjectures, invariants, and counterexamples |
 | Verification boundary | Kernel-accepted formal proofs |
 | Computation control | Adaptive, initially rule-based |
+| Model criticism | Dedicated diagnostics subsystem (section 65) |
+| Model uncertainty | Bayesian model averaging and sensitivity analysis (section 66) |
+| Causal reasoning | Separate structural-causal-model subsystem (section 67) |
+| Decision making | Decision-theoretic subsystem with value of information (section 68) |
+| Likelihood-free inference | Simulation-based inference pathway (section 69) |
+| Approximation assurance | Certificate framework with a three-way guarantee classification (section 70) |
+| Geometric reasoning | Multi-engine geometric subsystem with exact degeneracy semantics (section 72) |
+| Auxiliary construction | Learned construction search under a progress-cost score (section 73) |
+| Inequality reasoning | Semialgebraic and constraint engine with certified refutations (section 74) |
+| Input understanding | Multimodal mathematical input pipeline with a fact taxonomy (section 75) |
+| Proof search | Collaborative multi-agent search over a shared proof-state graph (section 76) |
+| Synthetic data | Curriculum difficulty factory with independently validated ground truth (section 77) |
+| Mathematical specializations | Sibling engines for number theory, combinatorics, topology, analysis, algebra, and mathematical physics (section 78) |
 | Implementation | Python and JAX |
 | Formal specification | Lean 4 and Mathlib |
 | Initial probabilistic domain | Finite discrete models |
@@ -2413,3 +2434,659 @@ The first meaningful milestone should be:
 Only after that foundation is established should learned inference and more advanced mathematical reasoning be introduced.
 
 This creates a research architecture with a trustworthy mathematical foundation, rather than a large collection of neural components whose correctness is difficult to establish.
+
+---
+
+# Part XVIII. Closed-loop capability subsystems
+
+The v0.4 extension adds six subsystems that close the reasoning loop: criticism of the model itself (Diagnostics), uncertainty about the model (Robustness), reasoning about interventions (Causal), reasoning about actions (Decision), inference without an evaluable likelihood (SBI), and explicit guarantees on approximations (Certificates).
+
+Each subsystem follows the Part I separation principle: learned components propose, mathematical components calculate, probabilistic components estimate uncertainty, and formal components verify claims. Each subsystem owns its module tree and must not silently modify the semantics of existing subsystems.
+
+A factor graph remains what Part II defines it as: a factorization of a joint distribution. It is not automatically a causal graph, and it is not automatically a decision problem. The new subsystems therefore extend the architecture through explicit additional representations rather than by overloading the existing ones.
+
+## 65. PRN-Diagnostics: model criticism and self-validation
+
+### 65.1 Purpose
+
+PRN can calculate probability distributions, estimate parameters, and evaluate uncertainty. The diagnostics subsystem answers a different question: whether the model itself is describing the data adequately, and whether the inference algorithm is trustworthy.
+
+### 65.2 Required capabilities
+
+- Prior predictive checking: whether the model's assumptions are capable of producing plausible observations.
+- Posterior predictive checking: whether the fitted model can reproduce important properties of the observed data.
+- Simulation-based calibration: whether the inference algorithm recovers correctly calibrated posteriors on simulated problems with known ground truth.
+- Residual and discrepancy analysis.
+- Posterior coverage diagnostics.
+- Out-of-distribution detection.
+- Prior-data conflict detection.
+- Automatic identification of poorly modeled relationships.
+
+### 65.3 The SBC and PPC distinction
+
+SBC checks the correctness of the inference procedure under its simulated model. Posterior predictive checks investigate whether the model adequately represents observed data. Passing one does not imply passing the other, and the subsystem must never collapse the two checks into a single verdict.
+
+Concretely:
+
+- SBC failure with PPC success: the inference algorithm is miscalibrated even though the model class is adequate.
+- SBC success with PPC failure: the inference is calibrated but the model class is misspecified for the observed data.
+
+### 65.4 Closed-loop model correction
+
+When diagnostics reveal a problem, PRN must be able to propose and evaluate model corrections:
+
+1. Detect an unexplained dependency or discrepancy.
+2. Identify the affected variables and factors.
+3. Propose candidate additional factors or alternative distributions.
+4. Evaluate the candidates.
+5. Compare their predictive performance.
+6. Report whether the correction actually helped.
+
+This creates a closed-loop model improvement system. A correction is adopted only when the reported comparison supports it; the subsystem must report failures of corrections with the same prominence as successes.
+
+### 65.5 Formal targets
+
+The Lean 4 formalization must cover, on finite discrete models:
+
+- The prior predictive distribution is normalized.
+- An exact posterior credible region has coverage at least its nominal level under the prior predictive joint distribution.
+- The SBC rank statistic of an exact posterior is uniformly distributed over its support.
+- The discrepancy functional used by posterior predictive checks is non-negative and zero when the observed statistic equals its posterior expected value.
+
+### 65.6 Implementation requirements
+
+- The subsystem reports UNSUPPORTED (Part II, section 19 status vocabulary) when a required diagnostic cannot be computed on the current representation.
+- Every diagnostic returns a status, a measured value, a declared tolerance or reference, and an interpretation string.
+- Diagnostics results are first-class outputs, not log lines.
+
+## 66. PRN-Robustness: model uncertainty and sensitivity analysis
+
+### 66.1 Purpose
+
+Bayesian parameter uncertainty is not the only uncertainty. The robustness subsystem handles uncertainty about the model itself.
+
+The subsystem distinguishes:
+
+| Uncertainty | Example |
+|---|---|
+| Parameter | Is the mean 5.2 or 5.8? |
+| Structural | Is A connected to B or C? |
+| Model family | Gaussian or heavy-tailed? |
+| Prior | How sensitive is the result to prior selection? |
+| Observation | Are measurements noisy or incomplete? |
+| Misspecification | Is the underlying model missing an important relationship? |
+
+### 66.2 Required capabilities
+
+- Bayesian model averaging.
+- Model posterior distributions.
+- Prior sensitivity analysis.
+- Likelihood sensitivity analysis.
+- Structural sensitivity analysis.
+- Identifiability analysis.
+- Model comparison and selection.
+- Robust Bayesian inference.
+- Alternative-model exploration.
+
+### 66.3 Bayesian model averaging
+
+The system must be able to calculate:
+
+\[
+p(\theta\mid D)
+=
+\sum_m p(\theta\mid D,M_m)\,p(M_m\mid D)
+\]
+
+where \(M_m\) ranges over the candidate models and the model posterior is
+
+\[
+p(M_m\mid D)
+=
+\frac{p(D\mid M_m)\,p(M_m)}
+{\sum_{m'} p(D\mid M_{m'})\,p(M_{m'})}.
+\]
+
+This preserves uncertainty about which model is appropriate instead of silently committing to one. Bayesian inference under a misspecified model can produce unreliable conclusions; averaging is the principled mitigation.
+
+### 66.4 Conclusion stability analyzer
+
+A conclusion stability analyzer must report whether a conclusion survives reasonable changes to assumptions, priors, and model structures.
+
+A result that disappears after a minor modeling change must not be presented with the same confidence as one that remains stable. The analyzer output is a stability verdict over a declared perturbation set: stable, sensitive, or unstable, together with the perturbation that moves the conclusion when one exists.
+
+### 66.5 Formal targets
+
+The Lean 4 formalization must cover, on finite discrete models:
+
+- The BMA mixture of normalized posteriors with weights summing to one is normalized.
+- The model posterior over a finite model set is normalized.
+- The total variation distance from the BMA mixture to any component posterior is at most the total weight of the other components.
+- A posterior over a finite support with positive likelihoods is continuous in the prior, and in particular a prior perturbation bound: perturbing the prior within a declared neighborhood moves the posterior by at most a computable bound.
+
+### 66.6 Implementation requirements
+
+- Sensitivity analyses operate over declared perturbation sets; the perturbation set is part of the reported result.
+- Model comparison must report the model posterior, not only a point winner.
+- No selection may hide averaging: when more than one model has non-negligible posterior mass, the BMA result must be available.
+
+## 67. PRN-Causal: causal reasoning
+
+### 67.1 Purpose
+
+A factor graph is not automatically a causal graph. Causal reasoning gets its own subsystem with its own representation, rather than overloading the existing graph.
+
+The subsystem distinguishes the three levels of causation:
+
+Level 1, Association:
+
+\[
+P(Y\mid X)
+\]
+
+What does observing X tell us about Y?
+
+Level 2, Intervention:
+
+\[
+P(Y\mid do(X))
+\]
+
+What happens when X is deliberately changed?
+
+Level 3, Counterfactual:
+
+\[
+P(Y_x\mid X=x',Y=y')
+\]
+
+What would have happened if something had been different?
+
+These levels require different assumptions and information. Observational correlations alone do not establish intervention or counterfactual conclusions, and the subsystem must never report a Level 2 or Level 3 quantity as if it were a Level 1 quantity.
+
+### 67.2 Required capabilities
+
+- Structural causal models.
+- Causal directed acyclic graphs.
+- Structural equations.
+- Confounding analysis.
+- Intervention operators.
+- Counterfactual reasoning.
+- Causal identification.
+- Causal effect estimation.
+- Hidden-variable causal models.
+- Causal discovery.
+- Identification bounds when a precise causal effect cannot be identified: the subsystem must return bounds rather than invent a point estimate.
+
+### 67.3 Representation
+
+A structural causal model over finite variables is a list of variables, each with an exogenous-noise variable and a structural equation mapping the noise and the variable's parents to its value. The induced joint distribution factorizes over the causal directed acyclic graph.
+
+### 67.4 Identification
+
+- The truncated factorization theorem for interventions: removing the incoming edges of the intervened variables and renormalizing yields the interventional distribution.
+- The backdoor adjustment formula as an identification transformation with its stated conditions.
+- Lean must verify selected causal identification transformations and their assumptions; a transformation applied outside its stated conditions is a failure, not a shortcut.
+- When an effect is not identified, the subsystem returns an identification interval with sound endpoints, or reports UNSUPPORTED when even bounds cannot be established.
+
+### 67.5 Formal targets
+
+The Lean 4 formalization must cover, on finite discrete structural causal models:
+
+- The interventional distribution produced by graph surgery is normalized.
+- The truncated factorization equals the backdoor adjustment formula when the backdoor conditions hold.
+- The counterfactual distribution obtained by abduction, action, and prediction is a normalized distribution.
+- The returned identification interval contains the true effect whenever the bound construction's assumptions hold.
+
+## 68. PRN-Decision: decision theory and value of information
+
+### 68.1 Purpose
+
+The computation controller decides where computational resources go. The decision subsystem answers a different question: what the system should actually do with the information it has calculated.
+
+### 68.2 Required capabilities
+
+- Utility functions.
+- Loss functions.
+- Expected utility maximization.
+- Risk-sensitive decision-making.
+- Constrained decision optimization.
+- Sequential decision-making.
+- Influence diagrams.
+- Expected value of information.
+- Expected value of sample information.
+- Decision sensitivity analysis.
+
+### 68.3 Expected utility
+
+For outcomes \(o_i\) with probabilities \(P(o_i\mid a)\) and utilities \(U(o_i)\):
+
+\[
+EU(a)=\sum_i P(o_i\mid a)\,U(o_i)
+\]
+
+The worked example of this section. Suppose PRN estimates three possible outcomes:
+
+| Outcome | Probability | Utility |
+|---|---|---|
+| A | 0.70 | 100 |
+| B | 0.20 | 30 |
+| C | 0.10 | -100 |
+
+Then the expected utility of the action is \(EU(a)=0.70\cdot100+0.20\cdot30+0.10\cdot(-100)=66\). This value is the regression anchor for the implementation's expected-utility kernel.
+
+The subsystem selects the action maximizing expected utility over the declared action set, and reports ties.
+
+Risk-sensitive decision-making parameterizes utility curvature, for example with exponential utility \(U_\lambda(o)=\frac{1-e^{-\lambda o}}{\lambda}\), and must report the sensitivity of the chosen action to \(\lambda\).
+
+### 68.4 Value of information
+
+The expected value of information is
+
+\[
+\mathrm{VOI}(F)
+=
+\mathbb E_{f}
+\left[
+\max_a \mathbb E[ U\mid f, a]
+\right]
+-
+\max_a \mathbb E[U\mid a],
+\]
+
+for an information source \(F\) with observations \(f\). The subsystem must also determine whether acquiring additional information is worth its cost, which connects to Bayesian experimental design and influence diagrams.
+
+### 68.5 Active information acquisition
+
+The subsystem must be able to determine:
+
+- Which measurement would be most informative.
+- Which experiment would best distinguish competing hypotheses.
+- Which additional observation would reduce uncertainty.
+- Which experiment is worth its computational or financial cost.
+- When to stop gathering information.
+
+Maximizing information gain and maximizing decision utility are not always the same objective. The subsystem must support both: an information-gain objective (for example mutual information) and a decision-utility objective (expected value of information), and must report which objective drove a recommendation.
+
+This gives PRN the ability to reason not only about what it knows, but about what it should investigate next.
+
+### 68.6 Formal targets
+
+The Lean 4 formalization must cover, on finite action, outcome, and observation sets:
+
+- Expected utility is linear in the outcome distribution.
+- An optimal action exists over a finite action set.
+- The expected value of information is non-negative.
+- Backward induction over a finite-horizon sequential decision problem yields an optimal policy.
+- The stopping rule that halts when the expected value of the next observation is at most its cost never accepts a negative-value observation.
+
+## 69. PRN-SBI: simulation-based inference
+
+### 69.1 Purpose
+
+The architecture includes energy models, variational inference, Monte Carlo, and learned inference. It lacks an inference pathway for situations where the likelihood function cannot be evaluated.
+
+Suppose a scientific simulator generates observations:
+
+\[
+x\sim S(\theta)
+\]
+
+but evaluating
+
+\[
+p(x\mid\theta)
+\]
+
+is impossible or prohibitively expensive. Simulation-based inference estimates the posterior using simulator-generated data instead.
+
+### 69.2 Required capabilities
+
+- Approximate Bayesian Computation.
+- Neural Posterior Estimation.
+- Neural Likelihood Estimation.
+- Neural Ratio Estimation.
+- Sequential simulation-based inference.
+- Adaptive simulation allocation.
+- Simulation-budget optimization.
+
+These methods give PRN access to complex scientific models that conventional likelihood-based methods cannot conveniently handle.
+
+### 69.3 Integration contract
+
+- SBI integrates through the existing inference interface (section 8) rather than replacing the existing inference algorithms.
+- SBI methods are approximate by construction; every SBI result must carry the approximation information required by section 39 result types.
+- The diagnostics subsystem (section 65) must be able to test SBI approximations for calibration and for sensitivity to simulation mismatch.
+
+### 69.4 Formal targets
+
+The Lean 4 formalization must cover, on finite parameter and observation spaces:
+
+- The ABC posterior with a uniform kernel of tolerance \(\varepsilon\) is a normalized distribution for every positive \(\varepsilon\).
+- The ABC posterior converges pointwise to the true posterior as the tolerance tends to zero on a finite observation space.
+- The ABC acceptance probability equals the prior predictive probability of the tolerance ball, making rejection sampling's acceptance rate computable.
+
+## 70. PRN-Certificates: approximation assurance
+
+### 70.1 Purpose
+
+The specification requires explicit numerical errors, approximation information, and proof status. This section extends that requirement into a dedicated approximation-assurance framework, and is a primary differentiator of PRN among approximate systems.
+
+### 70.2 Required record
+
+Every approximate result must attempt to provide:
+
+- A bound on approximation error.
+- Bias information.
+- Variance information.
+- Convergence diagnostics.
+- The conditions required for the guarantee.
+- The confidence level, where applicable.
+- A formal certificate when one can be established.
+
+For example, for an approximate posterior \(q\) and a target posterior \(p\):
+
+\[
+d(q,p)\leq\epsilon
+\]
+
+with the distance, the bound, and the conditions under which the bound holds all recorded.
+
+### 70.3 The three situations
+
+The system must distinguish three situations and never present one as another:
+
+1. **Certified**: a formal bound is established under stated conditions, verified by the Lean kernel where a Lean proof exists.
+2. **Measured**: an error estimate is reported from measurements, with its variance and the measurement conditions; it is not a guarantee.
+3. **None**: no bound or estimate is available; the result must be marked as unguaranteed, and downstream consumers must be able to refuse unguaranteed results.
+
+### 70.4 Formal targets
+
+The Lean 4 formalization must cover, on finite discrete distributions:
+
+- The three-way classification as a type-level distinction: a certified record can only be constructed with a proof term.
+- If every cell error is at most \(\epsilon\) in the appropriate norm, the induced distance between the distributions is at most the corresponding function of \(\epsilon\); specifically, total variation is at most half the \(L^1\) cell error sum.
+- Composing certified bounds preserves certification: the distance from a doubly-approximated quantity is at most the sum of the bounds.
+
+### 70.5 Implementation requirements
+
+- Approximation assurance composes with the existing result and diagnostic types (section 39); a result that carries a certificate reports its status as certified without overloading the proof status of any theorem.
+- The certificate subsystem is the single authority for the certified, measured, and unguaranteed vocabulary; other subsystems consume it rather than inventing parallel vocabularies.
+
+---
+
+# Part XIX. Geometric and specialized mathematical reasoning
+
+The v0.5 architecture upgrade targets the strongest published systems in machine mathematical reasoning. The reference competitor is AlphaGeometry2 (AG2), whose published 2025 results report an 84% solution rate over IMO geometry problems from 2000 through 2024 and 88% coverage by its formal problem language.
+
+Part XIX adds seven components to the architecture: the general geometric reasoning subsystem (PRN-GEO), the auxiliary construction search (PRN-ACS), the inequality and constraint reasoning engine (PRN-ICR), the mathematical input understanding system (PRN-MIU), the collaborative proof search architecture (PRN-CPS), the synthetic mathematics factory (PRN-SMF), and the mathematical specialization layer (PRN-NT, PRN-COM, PRN-TOP, PRN-ANA, PRN-ALG, PRN-MPH).
+
+Every component follows the Part I separation principle and the Part XII measurement discipline. None of them replaces an existing subsystem; each is a specialist engine beneath the existing mathematical reasoning system.
+
+## 71. The competitive target class
+
+### 71.1 What the target achieves
+
+AG2 combines:
+
+- A learned model that proposes useful geometric constructions.
+- A symbolic deduction engine.
+- Multiple search trees that share useful discoveries.
+- Large-scale synthetic mathematical training data.
+- Specialized algebraic reasoning.
+
+The published improvements were architectural rather than the product of a larger network alone. PRN must meet that architectural bar and exceed it under Part XII measurement discipline.
+
+### 71.2 Published limitations and the corresponding PRN requirements
+
+| AG2 limitation (as published) | PRN requirement |
+|---|---|
+| 3D geometry | Full spatial geometry (section 72.3) |
+| Geometric inequalities | Dedicated inequality reasoning (section 74) |
+| Nonlinear equations | Nonlinear symbolic solvers (sections 72.2 and 74) |
+| Arbitrary numbers of points | Variable-cardinality geometry (section 72.1) |
+| Limited projective geometry | Projective reasoning (section 72.2) |
+| Missing inversion machinery | Native inversion reasoning (section 72.2) |
+| Limited radical-axis machinery | Advanced circle geometry (section 72.2) |
+
+### 71.3 Measurement contract
+
+- The benchmark target is the IMO geometry corpus from 2000 through 2024 under identical problem definitions.
+- Every comparison row states its problem definition and its independent reference under the section 46.2 discipline; no self-graded evaluation.
+- Surpassing the published numbers is the stated aim; removing the listed restrictions is the stated requirement.
+
+## 72. PRN-GEO: general geometric reasoning subsystem
+
+PRN-GEO is a collection of specialist engines, not a replacement for PRN's existing mathematical engine.
+
+### 72.1 Geometric semantic representation
+
+The subsystem has a native mathematical representation of geometric objects.
+
+| Objects | Capabilities |
+|---|---|
+| Points | Position, incidence, identity |
+| Lines | Direction, intersection, parallelism |
+| Circles | Radius, center, tangency |
+| Conics | Ellipses, parabolas, hyperbolas |
+| Planes | Intersections, orientation |
+| Spheres | Spatial relationships |
+| Polygons | Angles, areas, boundaries |
+| Curves | Parametric and implicit representations |
+| Surfaces | Spatial geometry |
+| Transformations | Rotation, reflection, inversion, projection |
+
+The representation must also carry geometric relationships:
+
+- Collinearity.
+- Concurrency.
+- Perpendicularity.
+- Parallelism.
+- Similarity.
+- Congruence.
+- Tangency.
+- Cyclicity.
+- Geometric ratios.
+- Directed angles.
+- Loci.
+- Incidence.
+- Symmetry.
+- Orientation.
+
+These relationships need exact mathematical semantics, including degeneracy conditions. A line intersecting another line at infinity, a zero-length segment, and three coincident points must not be treated as ordinary geometric cases; degeneracy is an explicit, checked part of every object and every relation.
+
+The representation must support an arbitrary number of points (variable cardinality), removing the AG2 point-count restriction.
+
+### 72.2 The four reasoning engines
+
+**Synthetic geometry engine.** Reasoning through geometric relationships and theorem-based deductions. Methods: the full-angle method, the area method, Ceva's theorem, Menelaus' theorem, power of a point, similar triangles, circle theorems, and geometric transformations.
+
+**Analytic geometry engine.** Converting geometric problems into algebraic representations. Methods: Cartesian coordinates, complex numbers, barycentric coordinates, trilinear coordinates, vector geometry, homogeneous coordinates, and matrix transformations.
+
+**Algebraic geometry solver.** Handling difficult geometric constraints. Methods: Groebner bases, Wu's method, polynomial elimination, resultants, exact polynomial solving, and algebraic equivalence checking.
+
+**Projective and transformational geometry engine.** Methods: projective transformations, inversion, duality, cross-ratios, radical axes, polarity, and advanced conic geometry.
+
+The engines must be independently developed and must be able to solve the same problem using different mathematical representations. They must exchange results, partial deductions, and proof candidates through the shared proof-state graph (section 76). This gives PRN several independent approaches to a difficult theorem.
+
+The formal boundary follows Part V unchanged: selected geometric theorems and construction lemmas are proved in Lean with their degeneracy conditions in the hypotheses, and a geometric claim is never reported PROVEN without kernel acceptance.
+
+### 72.3 Spatial geometry
+
+The subsystem covers full spatial geometry: planes and spheres as first-class objects, three-dimensional incidence, and the spatial analogues of the section 72.1 relationships. This removes the AG2 3D-geometry restriction.
+
+## 73. PRN-ACS: auxiliary construction search
+
+A major difficulty in olympiad geometry is determining which additional geometric object should be introduced. PRN-ACS is the engine that proposes those constructions.
+
+It automatically proposes constructions such as:
+
+- Additional points.
+- Intersections.
+- Midpoints.
+- Perpendicular lines.
+- Parallel lines.
+- Circles.
+- Tangents.
+- Cevians.
+- Altitudes.
+- Medians.
+- Angle bisectors.
+- Inversion centers.
+- Projective transformations.
+
+The search engine evaluates constructions according to their expected usefulness:
+
+\[
+S(c)= w_1 G(c)+w_2 R(c)+w_3 D(c)-w_4 C(c)
+\]
+
+Where:
+
+- \(G(c)\): expected progress toward the goal.
+- \(R(c)\): useful relationships generated.
+- \(D(c)\): potential for new deductions.
+- \(C(c)\): computational cost.
+
+The scoring model is learned and empirically evaluated under Part XII discipline.
+
+The engine must also support nonconstructive problems, moving constructions, and geometric loci.
+
+## 74. PRN-ICR: inequality and constraint reasoning
+
+PRN-ICR is much broader than simple algebraic inequality manipulation.
+
+Required capabilities:
+
+- Polynomial inequalities.
+- Rational inequalities.
+- Multivariable inequalities.
+- Geometric inequalities.
+- Optimization under constraints.
+- Nonlinear equation systems.
+- Quantifier elimination.
+- Semialgebraic reasoning.
+- Exact feasibility checking.
+- Counterexample generation.
+
+Mathematical methods:
+
+- Cylindrical algebraic decomposition.
+- Sum-of-squares methods.
+- Positivstellensatz certificates.
+- Interval-based rigorous bounds.
+- Polynomial optimization.
+
+For a difficult inequality, PRN may generate a candidate proof using one method, find a counterexample using another, and formally verify the final result. A certified refutation (a valid counterexample) is as strong a result as a certified proof, and must be reported with equal prominence.
+
+This directly addresses the geometric-inequality limitation published for AG2.
+
+## 75. PRN-MIU: mathematical input understanding
+
+PRN-MIU translates raw mathematical input into the existing structured mathematical representation of section 12.
+
+Accepted input:
+
+- Natural-language mathematical problems.
+- Geometric diagrams.
+- Handwritten equations.
+- Printed mathematical notation.
+- Tables.
+- Graphs.
+- Mathematical figures.
+- Combinations of text and diagrams.
+
+A diagram is not automatically mathematically accurate. The subsystem must distinguish:
+
+| Level | Content |
+|---|---|
+| 1 | Facts explicitly stated in the problem |
+| 2 | Relationships extracted from diagram labels |
+| 3 | Visual estimates |
+| 4 | Mathematically inferred relationships |
+| 5 | Unverified hypotheses |
+
+This prevents a drawing that merely looks like a right triangle from becoming an assumed right triangle. Only level 1 content may enter a proof without further verification; level 2 through level 5 content must be marked with its level and must be either verified or refused before it can support a claim.
+
+## 76. PRN-CPS: collaborative proof search
+
+PRN-CPS coordinates multiple independent search agents:
+
+| Agent | Responsibility |
+|---|---|
+| Synthetic agent | Geometric proof discovery |
+| Algebraic agent | Algebraic transformations |
+| Coordinate agent | Coordinate-based solutions |
+| Construction agent | Auxiliary construction search |
+| Inequality agent | Inequality proofs |
+| Formal agent | Lean proof synthesis |
+| Counterexample agent | Finding invalid conjectures |
+| General reasoning agent | Problem decomposition |
+
+The agents share a common proof-state graph. The graph stores:
+
+- Proven intermediate statements.
+- Candidate lemmas.
+- Useful constructions.
+- Failed strategies.
+- Counterexamples.
+- Subgoal dependencies.
+- Search history.
+- Proof certificates.
+
+Cross-problem knowledge transfer is a first-class capability. When PRN discovers that a particular construction repeatedly helps with a family of geometric problems, it must recognize the pattern, formulate a general lemma or strategy, verify it, and make it available to future searches. An unverified transferred lemma stays a candidate; the verification boundary of Part V applies to knowledge transfer unchanged.
+
+The existing computation controller (Part IX) allocates resources across these agents without replacing its current responsibilities.
+
+## 77. PRN-SMF: synthetic mathematics factory
+
+PRN-SMF is the generalized mathematical data-generation infrastructure.
+
+It generates:
+
+- Random mathematical structures.
+- Valid geometric configurations.
+- Theorem statements.
+- Proof candidates.
+- Intermediate lemmas.
+- Counterexamples.
+- Difficult boundary cases.
+- Equivalent mathematical problems.
+- Problems with multiple valid proof methods.
+
+The factory has a difficulty curriculum:
+
+\[
+D_1 < D_2 < D_3 < \cdots < D_n
+\]
+
+Difficulty depends on:
+
+- Number of variables.
+- Number of dependencies.
+- Construction depth.
+- Proof length.
+- Number of required deductions.
+- Search branching factor.
+- Mathematical abstraction.
+- Number of interacting constraints.
+
+Every generated training target has independently validated ground truth wherever possible. A generator whose own candidate answer is the only reference teaches the system its own mistakes; such targets must be marked unvalidated and excluded from training claims.
+
+## 78. The mathematical specialization layer
+
+The MathBench categories of section 46 are benchmark categories; this layer gives them matching specialist engines as siblings beneath the existing mathematical reasoning system.
+
+**PRN-NT: number theory.** Diophantine equations, modular arithmetic, prime distribution, congruences, p-adic methods, and integer optimization.
+
+**PRN-COM: combinatorics.** Extremal combinatorics, graph theory, counting, Ramsey theory, combinatorial optimization, and generating functions.
+
+**PRN-TOP: topology and geometry.** Point-set topology, algebraic topology, differential geometry, manifolds, homology, and homotopy.
+
+**PRN-ANA: advanced analysis.** Measure theory, functional analysis, complex analysis, real analysis, operator theory, and distribution theory.
+
+**PRN-ALG: abstract algebra.** Groups, rings, fields, modules, representation theory, category theory, and algebraic structures.
+
+**PRN-MPH: mathematical physics.** Differential geometry, tensor analysis, variational principles, mathematical mechanics, and field equations.
+
+Each engine uses the shared expression representation (section 13), the shared verification boundary (Part V), and the shared proof-state graph (section 76). Identifying a benchmark category is not the same as having a powerful engine for it; the specialization layer exists so that every MathBench category points at a real engine.

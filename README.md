@@ -195,6 +195,68 @@ standard is `doc standard.md`.
 - **docs/registry.json and docs/functions/CS/**: 27 new function entries
   (CS-260 through CS-286) with dual-tier documentation.
 
+## What the v0.6 wave adds (design.md v0.5 Parts XVIII and XIX)
+
+- **design.md**: upgraded to v0.5. Part XVIII (sections 65 through 70) adds
+  the six closed-loop capability subsystems; Part XIX (sections 71 through 78)
+  adds the AlphaGeometry2 competitive positioning and the seven mathematical
+  upgrades (GEO, ACS, ICR, MIU, CPS, SMF, and the specialization layer).
+- **formal/PrnCore/** (Lean 4, zero dependencies, zero
+  sorry/axiom/native_decide, ten new modules): the Part XVIII theorem base —
+  predictive-check and SBC rank-uniformity theorems
+  (`Diagnostics/PredictiveChecks.lean`, `Diagnostics/SBC.lean`), BMA
+  normalization with the mixture-to-component TV bound and the prior
+  perturbation continuity corollary (`Robustness/ModelAveraging.lean`,
+  `Robustness/Sensitivity.lean`), structural causal models with truncated
+  factorization, surgery normalization, and identification
+  (`Causal/SCM.lean`, `Causal/Identification.lean`), expected utility,
+  finite-horizon backward induction, EVI nonnegativity, and the stopping
+  rule (`Decision/ExpectedUtility.lean`, `Decision/ValueOfInformation.lean`),
+  ABC posterior soundness (`SBI/AbcPosterior.lean`), and the type-level
+  certified/measured/unguaranteed classification with TV and composition
+  bounds (`Certificates/ApproximationCertificate.lean`).
+- **prn_core/diagnostics/** (JAX/NumPy): prior and posterior predictive
+  checking, SBC rank masses and uniformity, credible-interval coverage,
+  prior-data conflict and OOD detection, and the closed-loop model-correction
+  engine of design.md 65.4 (detect, identify, propose, evaluate, compare,
+  report) — the single most valuable subsystem of the extension.
+- **prn_core/robustness/**: Bayesian model averaging with the model
+  posterior and the Lean-verified mixture-to-component bound, prior /
+  likelihood / structural sensitivity over declared perturbation sets,
+  identifiability diagnostics, model comparison that never hides averaging,
+  and the conclusion stability analyzer (stable / sensitive / unstable with
+  the named mover).
+- **prn_core/causal/**: structural causal models with exact-fraction joints,
+  the do-operator by graph surgery (Level 1 versus Level 2 reported side by
+  side), abduction-action-prediction counterfactual traces, backdoor
+  adjustment with checked conditions, Manski bounds with containment audit,
+  and greedy discovery over declared candidate sets.
+- **prn_core/decision/**: utility records with the exponential family and
+  its zero-parameter limit, expected utilities and constrained optima,
+  risk-sensitive choice with the reported flip analysis, exact backward
+  induction, single-decision influence diagrams, EVI/EVSI, the dual
+  information-gain objective, the stopping rule, and one-way decision
+  sensitivity analysis with exact switchover thresholds.
+- **prn_core/sbi/**: rejection ABC with the exact grid posterior and
+  acceptance rate, NPE/NLE/NRE under one fixed-seed JAX trainer, and
+  sequential SBI that exhausts a declared simulation budget exactly.
+- **prn_core/certificates/**: the single authority for the
+  certified / measured / unguaranteed vocabulary, Lean-referenced TV and
+  Linf bounds, honest KL bounds, certified composition, and measured
+  estimates with variance.
+- **tests/**: 6 new test files (63 new tests; the suite is 361 passed +
+  11 skipped with the recorded environment).
+- **docs/registry.json and docs/functions/CS/**: 80 new function entries
+  (CS-287 through CS-366) with dual-tier documentation.
+- **Review round**: five review agents read the standards and reviewed the
+  six subsystems file by file; every finding (major, minor, and the
+  pre-existing directory-target crash in the lint engine's glob matcher)
+  was fixed and re-verified. Two scope decisions are recorded as waivers:
+  `docs/waivers/sbc_rank_uniformity_scope.md` (the SBC uniformity theorem's
+  single-draw scope) and `docs/waivers/causal_hidden_variables.md`
+  (v0.6 implements fully observed SCMs; latent-variable marginal joints are
+  deferred with the design target intact).
+
 ## Roadmap status against design.md v0.3 Part XIV
 
 | Phase | Status |
@@ -286,3 +348,4 @@ Lean theorems are in `formal/PrnCore/Regression.lean`.
 | 0.3.0 | Roadmap completion wave: Lean Numerical certificates (Phase 4), the learned strategy controller with its deterministic-baseline evaluation (Phase 6), the exact linear algebra and discrete mathematics subsystems, the mathematics-to-probability bridge, and the Linear, Discrete, and Applied PRN-MathBench categories. |
 | 0.4.0 | Benchmark suite completion wave: the Part XII prediction and calibration metrics, the Gaussian information-form kernels, and the six remaining section 45 probabilistic suites (Continuous, Structured, Temporal, Bayesian, Energy, Generalization) with independent references, wired into CI. |
 | 0.5.0 | External-baseline wave: the design.md section 47 comparison gate (NumPyro NUTS/SVI, pgmpy VE and sampling, independent loopy BP and mean field, SymPy, mpmath), the pinned baselines dependency group, the dedicated CI job, the 13-test baseline-suite file, the recorded gate and baseline JSON records, and results_v0.5.md (benchmark documentation and SOTA positioning). |
+| 0.6.0 | Closed-loop capability wave: design.md v0.5 Parts XVIII and XIX (Diagnostics, Robustness, Causal, Decision, SBI, Certificates, and the AG2-targeted Part XIX upgrade), the ten new Lean modules behind them, the six new JAX/NumPy packages with 63 new tests and the five-agent review round with every finding fixed, and 80 registry entries (CS-287 through CS-366). |

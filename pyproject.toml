@@ -11,8 +11,8 @@
 
 [project]
 name = "prn-core"
-version = "0.5.0"
-description = "PRN: Probabilistic Reasoning Network, JAX implementation of the finite discrete core with the mathematical core (exact algebra, linear, discrete, probability bridge), the learned strategy controller, a Lean 4 formalization with numerical certificates, the complete Part XII benchmark program (eight MathBench categories and the seven PRN-Suite probabilistic members as gates), and the design.md section 47 external-baseline gate (NumPyro, pgmpy, loopy BP, mean field, SymPy, mpmath) with the recorded results and SOTA positioning."
+version = "0.6.0"
+description = "PRN: Probabilistic Reasoning Network, JAX implementation of the finite discrete core with the mathematical core (exact algebra, linear, discrete, probability bridge), the learned strategy controller, a Lean 4 formalization with numerical certificates, the complete Part XII benchmark program (eight MathBench categories and the seven PRN-Suite probabilistic members as gates), the design.md section 47 external-baseline gate (NumPyro, pgmpy, loopy BP, mean field, SymPy, mpmath) with the recorded results and SOTA positioning, and the design.md Part XVIII closed-loop capability subsystems (Diagnostics, Robustness, Causal, Decision, SBI, Certificates) with their Lean theorem bases."
 requires-python = ">=3.11"
 dependencies = [
     "jax==0.12.1",

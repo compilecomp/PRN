@@ -1,5 +1,5 @@
 /- CEP:FILE: formal/PrnCore.lean
-CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core (foundation, probability, factor graphs, energy, inference, and Bayesian theorems) and the mathematical core (the typed expression AST, verified rewrite rules, domain conditions, interval arithmetic soundness, and the numerical-methods soundness certificates (bisection bracket preservation, halving width decay, nested containment, and monotone quadrature ordering)).
+CEP:WHAT: Root module of the PRN Lean formalization, importing the complete discrete probabilistic core (foundation, probability, factor graphs, energy, inference, and Bayesian theorems), the mathematical core (the typed expression AST, verified rewrite rules, domain conditions, interval arithmetic soundness, and the numerical-methods soundness certificates), and the Part XVIII capability extensions (predictive-check and SBC calibration theorems, Bayesian model averaging and prior-sensitivity bounds, structural causal models with truncated factorization and identification, expected utility and value of information, the ABC posterior soundness theorems, and the type-level approximation-certificate classification with total-variation and composition bounds).
 CEP:WHY: Lake builds the package through this root module; importing every module here is the single build entry point that CI uses to enforce complete, kernel-checked proofs with zero unproven obligations.
 CEP:CLASS: FV-0
 CEP:STATUS: complete
@@ -31,3 +31,13 @@ import PrnCore.Mathematics.Rewrite
 import PrnCore.Mathematics.Domain
 import PrnCore.Mathematics.Interval
 import PrnCore.Mathematics.Numerical
+import PrnCore.Diagnostics.PredictiveChecks
+import PrnCore.Diagnostics.SBC
+import PrnCore.Robustness.ModelAveraging
+import PrnCore.Robustness.Sensitivity
+import PrnCore.Causal.SCM
+import PrnCore.Causal.Identification
+import PrnCore.Decision.ExpectedUtility
+import PrnCore.Decision.ValueOfInformation
+import PrnCore.SBI.AbcPosterior
+import PrnCore.Certificates.ApproximationCertificate

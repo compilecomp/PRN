@@ -8,7 +8,7 @@
           "problem": "gaussian_chain_nuts_mean_error",
           "metric": 0.01276964583958995,
           "tolerance": 0.05,
-          "detail": "nuts 2x1000 draws, min ESS 1319, wall 5.9s; PRN exact mean error 5.61e-08 wall 0.177s (reference: dense NumPy precision inverse)",
+          "detail": "nuts 2x1000 draws, min ESS 1319, wall 5.9s; PRN exact mean error 5.61e-08 wall 0.196s (reference: dense NumPy precision inverse)",
           "passed": true
         },
         {
@@ -22,7 +22,7 @@
           "problem": "gaussian_chain_mf_svi_mean_error",
           "metric": 0.06968038920391462,
           "tolerance": 0.2,
-          "detail": "AutoNormal 3000 steps, wall 1.8s; mean-field locs shift when correlations are ignored",
+          "detail": "AutoNormal 3000 steps, wall 1.7s; mean-field locs shift when correlations are ignored",
           "passed": true
         },
         {
@@ -36,14 +36,14 @@
           "problem": "gaussian_chain_structured_svi_std_error",
           "metric": 0.04481673806523123,
           "tolerance": 0.15,
-          "detail": "AutoMultivariateNormal 3000 steps wall 2.8s; mean err 0.0481",
+          "detail": "AutoMultivariateNormal 3000 steps wall 2.5s; mean err 0.0481",
           "passed": true
         },
         {
           "problem": "latent_tanh_nuts_mean_error",
           "metric": 0.009526044130325317,
           "tolerance": 0.05,
-          "detail": "nuts mean err vs continuous quadrature exact 0.4576, min ESS 303, wall 3.9s (reference: scipy quad)",
+          "detail": "nuts mean err vs continuous quadrature exact 0.4576, min ESS 303, wall 3.8s (reference: scipy quad)",
           "passed": true
         },
         {
@@ -69,7 +69,7 @@
           "problem": "beta_bernoulli_nuts_mean_error",
           "metric": 0.0022253990173339844,
           "tolerance": 0.02,
-          "detail": "nuts mean 0.6451 exact 0.6429 (Beta(27,15)), min ESS 786, wall 5.5s",
+          "detail": "nuts mean 0.6451 exact 0.6429 (Beta(27,15)), min ESS 786, wall 5.2s",
           "passed": true
         },
         {
@@ -90,7 +90,7 @@
           "problem": "beta_bernoulli_mf_svi_mean_error",
           "metric": 0.004720083304813882,
           "tolerance": 0.05,
-          "detail": "AutoNormal 3000 steps wall 0.9s; a Gaussian mean-field guide cannot represent the skewed Beta posterior exactly",
+          "detail": "AutoNormal 3000 steps wall 0.8s; a Gaussian mean-field guide cannot represent the skewed Beta posterior exactly",
           "passed": true
         }
       ]
@@ -102,28 +102,28 @@
           "problem": "pgmpy_ve_n5_seed2021",
           "metric": 2.220446049250313e-16,
           "tolerance": 1e-07,
-          "detail": "pgmpy variable elimination wall 0.002s (all 5 marginals); PRN exact error 6.73e-08 wall 0.127s (reference: gate enumeration)",
+          "detail": "pgmpy variable elimination wall 0.002s (all 5 marginals); PRN exact error 6.73e-08 wall 0.146s (reference: gate enumeration)",
           "passed": true
         },
         {
           "problem": "pgmpy_sampling_n5_seed2021",
           "metric": 0.0036852108493365954,
           "tolerance": 0.05,
-          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.49s (reference: gate enumeration)",
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.51s (reference: gate enumeration)",
           "passed": true
         },
         {
           "problem": "pgmpy_ve_n5_seed2022",
           "metric": 5.551115123125783e-17,
           "tolerance": 1e-07,
-          "detail": "pgmpy variable elimination wall 0.001s (all 5 marginals); PRN exact error 1.68e-07 wall 0.035s (reference: gate enumeration)",
+          "detail": "pgmpy variable elimination wall 0.001s (all 5 marginals); PRN exact error 1.68e-07 wall 0.042s (reference: gate enumeration)",
           "passed": true
         },
         {
           "problem": "pgmpy_sampling_n5_seed2022",
           "metric": 0.0033974631630394603,
           "tolerance": 0.05,
-          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.07s (reference: gate enumeration)",
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.08s (reference: gate enumeration)",
           "passed": true
         },
         {
@@ -144,14 +144,14 @@
           "problem": "pgmpy_ve_n6_seed2021",
           "metric": 1.6653345369377348e-16,
           "tolerance": 1e-07,
-          "detail": "pgmpy variable elimination wall 0.002s (all 6 marginals); PRN exact error 1.56e-07 wall 0.039s (reference: gate enumeration)",
+          "detail": "pgmpy variable elimination wall 0.002s (all 6 marginals); PRN exact error 1.56e-07 wall 0.041s (reference: gate enumeration)",
           "passed": true
         },
         {
           "problem": "pgmpy_sampling_n6_seed2021",
           "metric": 0.003685210849336429,
           "tolerance": 0.05,
-          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.16s (reference: gate enumeration)",
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.18s (reference: gate enumeration)",
           "passed": true
         },
         {
@@ -165,7 +165,7 @@
           "problem": "pgmpy_sampling_n6_seed2022",
           "metric": 0.0033974631630394603,
           "tolerance": 0.05,
-          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.11s (reference: gate enumeration)",
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.12s (reference: gate enumeration)",
           "passed": true
         },
         {
@@ -186,14 +186,14 @@
           "problem": "pgmpy_ve_n7_seed2021",
           "metric": 2.220446049250313e-16,
           "tolerance": 1e-07,
-          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.71e-07 wall 0.045s (reference: gate enumeration)",
+          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.71e-07 wall 0.047s (reference: gate enumeration)",
           "passed": true
         },
         {
           "problem": "pgmpy_sampling_n7_seed2021",
           "metric": 0.0036852108493367064,
           "tolerance": 0.05,
-          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.22s (reference: gate enumeration)",
+          "detail": "pgmpy ApproxInference 10000 draws per variable, wall 0.23s (reference: gate enumeration)",
           "passed": true
         },
         {
@@ -214,7 +214,7 @@
           "problem": "pgmpy_ve_n7_seed2023",
           "metric": 2.220446049250313e-16,
           "tolerance": 1e-07,
-          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.36e-07 wall 0.001s (reference: gate enumeration)",
+          "detail": "pgmpy variable elimination wall 0.002s (all 7 marginals); PRN exact error 1.36e-07 wall 0.002s (reference: gate enumeration)",
           "passed": true
         },
         {
@@ -233,14 +233,14 @@
           "problem": "prn_exact_control",
           "metric": 9.12097306571269e-08,
           "tolerance": 1e-05,
-          "detail": "PRN exact enumeration kernels wall 0.371s (control row: both exact systems on the identical fixture; reference: this file's independent enumeration)",
+          "detail": "PRN exact enumeration kernels wall 0.405s (control row: both exact systems on the identical fixture; reference: this file's independent enumeration)",
           "passed": true
         },
         {
           "problem": "loopy_bp_marginal_error",
           "metric": 0.04136507474599713,
           "tolerance": 0.15,
-          "detail": "independent damped loopy BP, 300 iterations damping 0.5, wall 0.039s; loops exist on the grid so BP is approximate by method",
+          "detail": "independent damped loopy BP, 300 iterations damping 0.5, wall 0.038s; loops exist on the grid so BP is approximate by method",
           "passed": true
         },
         {
@@ -308,7 +308,7 @@
           "problem": "cas_root_value",
           "metric": 0.0,
           "tolerance": 1e-25,
-          "detail": "sympy solve(x^2-2) = [-sqrt(2), sqrt(2)]; PRN certified bisection 1.414213562373 wall 0.0048s (bracket and residual checked by the solver)",
+          "detail": "sympy solve(x^2-2) = [-sqrt(2), sqrt(2)]; PRN certified bisection 1.414213562373 wall 0.0049s (bracket and residual checked by the solver)",
           "passed": true
         },
         {
