@@ -1,13 +1,15 @@
 # PRN: Full Technical Design Specification
 
 **Probabilistic Reasoning Network**  
-**Version 0.8 · Integrated Research Architecture**
+**Version 0.9 · Integrated Research Architecture**
 
 **Core technologies:** Python, JAX, Lean 4, Mathlib  
 **Architecture:** Hybrid probabilistic reasoning with symbolic, numerical, and formally verified mathematical reasoning  
 **Primary objective:** Build a general-purpose reasoning system that produces accurate probabilistic and mathematical results while explicitly representing uncertainty, computational cost, and the strength of its guarantees.
 
 ## Revision history
+
+**0.9 (2026-12-18).** P versus NP campaign revision. Adds Part XXI: the campaign subsystem of the P versus NP research campaign. The additions are fourfold: the research goal of GOAL-001 in the campaign repository (distinct from the Part XX capability goal); the campaign record and ledger of docs/campaign.md; the wave discipline; and the Complexity tree of the formal project (the foundation and complexity layers of plan.md sections 7.1 and 7.2, the syntax and semantics half of the SAT layer of section 7.5, and the pair encoding of sections 3.3 and 7.3, with the P subset NP inclusion). No existing section's normative content is weakened; the campaign adds the formal tree and the record, it changes no Part I through XX module.
 
 **0.8 (2026-12-18).** Third goal-directed cycle revision. Adds section 84.8 (the third goal-directed improvement cycle under the declared campaign goal: the incremental cell reuse of the closed correction loop, the exact-equality numerical contract, and the goal advance through the time component), the append and replace weight identities of `formal/PrnCore/Diagnostics/CorrectionReuse.lean` into section 83's Lean theorem targets, and the third cycle's experiment `experiments/exp05_self_improvement_reuse.py`. No existing section's normative content is weakened; the reuse is exact, not approximate.
 
@@ -3339,3 +3341,39 @@ The Lean-to-JAX correspondence table gains the PRN-SI rows, the goal rows, and t
 ### 84.8 The goal-directed third cycle experiment
 
 `experiments/exp05_self_improvement_reuse.py` must run one complete goal-directed improvement cycle against the live repository under the declared campaign goal of section 79.5: an agent-identified speed limitation (the per-candidate full Gibbs re-enumeration of the closed correction loop, a candidate that changes one factor re-deriving the whole enumeration), a candidate developed in the agent directory (the incremental cell reuse: the assignment enumeration and the per-factor value columns derived once, each candidate's corrected cells reconstructed from one fresh gather of the changed or appended factor, exact by the append and replace weight identities the Lean formalization states), independent evaluation through the acceptance controller in goal mode with the exact-equality numerical contract (the battery must report the exact zero report-field difference), the recorded decision with the goal-advance verdict (the goal advances through the time component; the thinking-accuracy component is unchanged), and, when the candidate is accepted, the measured improvement against the baseline. The experiment is a CI gate and its artifacts are the evidence rows for the campaign goal's second accepted generation.
+
+# Part XXI. The P versus NP research campaign
+
+## 85. The campaign subsystem
+
+The P versus NP research campaign directs the existing PRN system at the classical computational complexity question. The campaign is specified by its governing plan (`plan.md`, the repository root mirror of the campaign repository's plan), its goal declaration (GOAL-001 of the campaign repository), and its record (`docs/campaign.md`, the campaign record of plan.md section 8's Phase 0 and the research hypothesis and result ledger of plan.md section 15). This part states the requirements on the PRN side; the plan remains the governing document for every research rule.
+
+### 85.1 The research goal
+
+- The research goal is the campaign's: resolve P versus NP per plan.md section 1 (the two terminal outcomes and the nonterminal outcomes), impartially, with SAT as the canonical problem target of plan.md section 4.
+- The research goal is distinct from the declared capability goal of Part XX section 79.5 (PRN-SI-GOAL-002): the capability goal governs self-improvement acceptance, the research goal governs mathematical truth, and neither may be substituted for the other.
+- Formal acceptance of a campaign claim follows plan.md section 7.9 (kernel acceptance, zero unproven obligations, axiom audit, semantic correspondence review) and section 12 (statement, proof, semantic, and algorithm correctness as applicable). The Lean kernel is the only arbiter of formal truth.
+
+### 85.2 The wave discipline
+
+- Campaign work arrives in waves. Every wave must read the governing standards first, write Lean first with zero unproven obligations, test, review with independent agents against the standards, fix every finding, run every gate, and push the complete work at the end of the wave.
+- The campaign formalization must live in the existing formal project under `formal/PrnCore/Complexity/`, registered in the root module and built by the same CI gates as the rest of the tree. No second formal project and no second build entry point may exist.
+- The campaign record and the hypothesis and result ledger of `docs/campaign.md` must follow the record format of plan.md section 10 with its controlled statuses; failed approaches must remain recorded per plan.md section 10.3.
+
+### 85.3 Lean theorem targets (campaign)
+
+The campaign's Lean coverage follows plan.md section 7's layer roadmap. Wave 1 (the foundation and complexity layers, the syntax and semantics half of the SAT layer, and the pair encoding) is complete:
+
+- The binary word layer: words, the length laws, and the enumeration of all words of every input length with soundness and completeness (plan.md sections 3.1 and 7.1).
+- The polynomial bound layer: the c times (n plus one) to the k convention with the domination, addition, multiplication, successor, and maximum closure laws (plan.md section 7.2).
+- The machine layer: multi-tape deterministic and nondeterministic machines with explicit transition functions, configurations, the accept and reject halting states, the total step functions, the initial configurations, and the deterministic to nondeterministic conversion (plan.md sections 3.1, 3.2, 7.1).
+- The execution semantics: the fueled deterministic verdict and the fueled existential nondeterministic acceptance, the accept and reject stability laws, the fuel monotonicity law, the step determinism, and the tape boundary laws (plan.md sections 7.1 and 7.2; a bounded run is never silently read as an unbounded one).
+- The class layer: DTIME and NTIME over the canonical models with the halting and acceptance conjuncts, P and NP as the unions over the explicit polynomial bounds of the c times (n plus one) to the k form, the P equals NP problem statement, the bound domination law, and the P subset NP inclusion (plan.md sections 3.1, 3.2, and 14 steps 6 and 7).
+- The SAT layer: Boolean formula syntax, assignments, evaluation, satisfiability and unsatisfiability, the constructor evaluation laws, the literal, clause, and CNF layer with the standard clause semantics and its any and all iff laws, the 3-CNF width predicate, and a concrete satisfiability witness decided by the kernel (plan.md section 7.5's syntax and semantics half; the language level encoding arrives with the Cook-Levin milestone).
+- The encoding layer: the unambiguous pair encoding (bit doubling, the true separator), the block invariant, the decoder, the injectivity theorem, the length law, and the polynomial bound of the worst case encoded length (plan.md sections 3.3 and 7.3's pairing convention).
+
+### 85.4 Implementation requirements (campaign)
+
+- Every Complexity module must carry the full CEP discipline (chapters 10 and 35), the FV fields of chapter 54 (including CEP:FV-REFINEMENT, absent from the pre-campaign house headers and added to the campaign tree by the wave 1 review round), and zero unproven obligations; the root module `formal/PrnCore.lean` imports them all so the single CI build gate covers the campaign.
+- The open obligations of the campaign (the verifier layer, the reductions layer, SAT in NP, Cook-Levin and the P equals NP iff SAT in P equivalence, and the classical results reproduction suite) must be recorded in `docs/campaign.md` and must not be claimed anywhere until proven; plan.md section 14 forbids the main theorem attempt before the foundations pass their formal and semantic reviews.
+- The campaign adds no Python module in this wave; the training objective wiring is unchanged (`si_agent/training.py` trains on decisions of the acceptance controller), and the trained parameters are persisted under `docs/weights/` with their provenance so training continues across runs and waves.
