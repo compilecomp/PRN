@@ -90,11 +90,16 @@ nondeterministic acceptance bridge, and the P subset NP inclusion. By the
 campaign owner's wave 2 relocation directive (plan.md revision 1.1), the tree
 moved byte-identical to the campaign Lean repository, which also carries the
 wave 2 requirement module (`Requirement.lean`, the equality branch solution
-requirement of GOAL-001 revision 1.1) and whose CI runs the same lake build
-and the same three zero-unproven-obligation gates. The campaign's research
+requirement of GOAL-001 revision 1.1, with the wave 4 explicit twin
+`cmpEqualityESolutionRequirement` the binding deliverable form from plan
+revision 1.2 on), the wave 3 brute force model module (`BruteForce.lean`), and
+the wave 4 explicit-control machine and verifier semantics modules
+(`Explicit.lean` with the live classes and campaign questions, and
+`Verifier.lean`), and whose CI runs the same lake build and the same three
+zero-unproven-obligation gates. The campaign's research
 goal, record, and ledger live in `docs/campaign.md` and the campaign
 repository's `goal.md`; the governing plan is mirrored at the repository root
-as `plan.md` (revision 1.1). The campaign changes no Part I through XX module:
+as `plan.md` (revision 1.2). The campaign changes no Part I through XX module:
 each repository has exactly one build entry point, and neither tree imports the
 other's modules.
 
@@ -129,4 +134,5 @@ other's modules.
 | 1.2 | v0.8 wave: the declared campaign goal paragraph (the goal record of `prn_core/si/goal.py`, the goal mode of the improvement gate, and the goal-directed cycle runner with its experiment). |
 | 1.3 | v0.9 wave: the third goal-directed cycle paragraph (the incremental cell reuse of the correction loop, its Lean identity base, the reuse runner, and the exp05 experiment). |
 | 1.4 | v0.10 wave: the P versus NP campaign paragraph (the Complexity tree, the campaign record, and the governing plan mirror). |
+| 1.5 | v0.12 wave: the campaign paragraph updated to the fourteen module tree (the wave 3 brute force model module and the wave 4 explicit-control machine and verifier semantics modules added, the requirement module's explicit twin recorded, and the governing plan at revision 1.2). |
 | 1.5 | Wave 2 (the owner directives): the relocation paragraph (the Complexity tree lives in the campaign Lean repository byte-identical, with the requirement module and the same CI gate shape there) and the corrected directory listing (the `Complexity` subtree is no longer in this repository's formal tree). |
