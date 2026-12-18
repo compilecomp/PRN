@@ -1,0 +1,589 @@
+{
+  "best_case_family": [
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 4,
+      "span": 1,
+      "v": 1
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 7,
+      "span": 2,
+      "v": 2
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 10,
+      "span": 3,
+      "v": 3
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 13,
+      "span": 4,
+      "v": 4
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 16,
+      "span": 5,
+      "v": 5
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 19,
+      "span": 6,
+      "v": 6
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 22,
+      "span": 7,
+      "v": 7
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 25,
+      "span": 8,
+      "v": 8
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 28,
+      "span": 9,
+      "v": 9
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 31,
+      "span": 10,
+      "v": 10
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 34,
+      "span": 11,
+      "v": 11
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 37,
+      "span": 12,
+      "v": 12
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 40,
+      "span": 13,
+      "v": 13
+    },
+    {
+      "count": 1,
+      "predicted_count": 1,
+      "prediction_met": true,
+      "sat": true,
+      "size": 43,
+      "span": 14,
+      "v": 14
+    }
+  ],
+  "held_out_random_corpus": [
+    {
+      "clause_count": 12,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 8,
+      "median_count": 3,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 4
+    },
+    {
+      "clause_count": 16,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 14,
+      "median_count": 5,
+      "ratio": 4.0,
+      "sat_fraction": 1.0,
+      "v": 4
+    },
+    {
+      "clause_count": 20,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 16,
+      "median_count": 7,
+      "ratio": 5.0,
+      "sat_fraction": 0.8333333333333334,
+      "v": 4
+    },
+    {
+      "clause_count": 18,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 41,
+      "median_count": 17,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 6
+    },
+    {
+      "clause_count": 24,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 57,
+      "median_count": 19,
+      "ratio": 4.0,
+      "sat_fraction": 1.0,
+      "v": 6
+    },
+    {
+      "clause_count": 30,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 64,
+      "median_count": 64,
+      "ratio": 5.0,
+      "sat_fraction": 0.5,
+      "v": 6
+    },
+    {
+      "clause_count": 24,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 102,
+      "median_count": 42,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 8
+    },
+    {
+      "clause_count": 32,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 256,
+      "median_count": 151,
+      "ratio": 4.0,
+      "sat_fraction": 0.75,
+      "v": 8
+    },
+    {
+      "clause_count": 40,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 256,
+      "median_count": 229,
+      "ratio": 5.0,
+      "sat_fraction": 0.5833333333333334,
+      "v": 8
+    },
+    {
+      "clause_count": 30,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 1024,
+      "median_count": 178,
+      "ratio": 3.0,
+      "sat_fraction": 0.9166666666666666,
+      "v": 10
+    },
+    {
+      "clause_count": 40,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 1024,
+      "median_count": 343,
+      "ratio": 4.0,
+      "sat_fraction": 0.9166666666666666,
+      "v": 10
+    },
+    {
+      "clause_count": 50,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 1024,
+      "median_count": 1024,
+      "ratio": 5.0,
+      "sat_fraction": 0.4166666666666667,
+      "v": 10
+    },
+    {
+      "clause_count": 36,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 2143,
+      "median_count": 324,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 12
+    },
+    {
+      "clause_count": 48,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 4096,
+      "median_count": 2501,
+      "ratio": 4.0,
+      "sat_fraction": 0.8333333333333334,
+      "v": 12
+    },
+    {
+      "clause_count": 60,
+      "held_out": true,
+      "instances": 12,
+      "max_count": 4096,
+      "median_count": 4096,
+      "ratio": 5.0,
+      "sat_fraction": 0.4166666666666667,
+      "v": 12
+    }
+  ],
+  "provenance": {
+    "artifact_version": "1.0",
+    "environment": {
+      "platform": "Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+      "python": "3.12.16"
+    },
+    "family_parameters": {
+      "best_case_max_v": 14,
+      "unsat_max_v": 14
+    },
+    "generator": "pure-python-mirror-of-BruteForce.lean",
+    "held_out_seed": 20261226,
+    "honesty_notes": "the family rows are exact prediction checks against the mirrored Lean theorems, not observations; the random corpus rows are seeded empirical measurements that never establish an asymptotic claim (plan.md section 9: experiments do not establish general worst case complexity bounds); the requirement verdict fields cite the kernel checked Lean theorems and never the empirical rows as their ground",
+    "median_convention": "the upper middle element of the ordered per cell counts (the integer median; the even instance count makes the averaged median a non count value)",
+    "mirror_relation": "the engine mirrors the Lean module's decider, evaluation count, span, size, families, and enumeration order (the head extension first pair recursion); the mirror is validated by the exact family predictions (one evaluation on the best case family, two to the v on the unsat family, which catch evaluator and family construction defects) and by the CI battery's full order pin (which catches traversal defects the family predictions cannot)",
+    "mirrored_module": "formal/PrnCore/Complexity/BruteForce.lean of the campaign Lean repository (https://github.com/compilecomp/P-VS-NP), the brute force model wave 3 module",
+    "random_corpus_parameters": {
+      "clause_ratios": [
+        3.0,
+        4.0,
+        5.0
+      ],
+      "instances_per_cell": 12,
+      "var_counts": [
+        4,
+        6,
+        8,
+        10,
+        12
+      ]
+    },
+    "random_seed": 20261225,
+    "resource_budget": "the declared corpus parameters bound the run (the parameters recorded in this provenance); every row completed; no timeouts; the whole run is well under a minute on one CPU core per the engine's CEP:COST",
+    "runtime_disclosure": "wall clock runtime and memory are not recorded; the declared work measure of this artifact is the evaluation count, which is machine independent and recorded per row (the campaign's measured artifacts follow the training artifact's convention of recording the environment versions rather than timings)",
+    "trained_parameters": "none; the brute force model is an exhaustive search with no learned parameters, and the trained hypothesis model's weights artifacts of docs/weights/ are untouched by this run (GOAL-001 requirement 7)"
+  },
+  "random_corpus": [
+    {
+      "clause_count": 12,
+      "instances": 12,
+      "max_count": 12,
+      "median_count": 3,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 4
+    },
+    {
+      "clause_count": 16,
+      "instances": 12,
+      "max_count": 16,
+      "median_count": 7,
+      "ratio": 4.0,
+      "sat_fraction": 0.9166666666666666,
+      "v": 4
+    },
+    {
+      "clause_count": 20,
+      "instances": 12,
+      "max_count": 16,
+      "median_count": 10,
+      "ratio": 5.0,
+      "sat_fraction": 0.75,
+      "v": 4
+    },
+    {
+      "clause_count": 18,
+      "instances": 12,
+      "max_count": 57,
+      "median_count": 8,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 6
+    },
+    {
+      "clause_count": 24,
+      "instances": 12,
+      "max_count": 64,
+      "median_count": 32,
+      "ratio": 4.0,
+      "sat_fraction": 0.8333333333333334,
+      "v": 6
+    },
+    {
+      "clause_count": 30,
+      "instances": 12,
+      "max_count": 64,
+      "median_count": 52,
+      "ratio": 5.0,
+      "sat_fraction": 0.75,
+      "v": 6
+    },
+    {
+      "clause_count": 24,
+      "instances": 12,
+      "max_count": 114,
+      "median_count": 8,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 8
+    },
+    {
+      "clause_count": 32,
+      "instances": 12,
+      "max_count": 256,
+      "median_count": 142,
+      "ratio": 4.0,
+      "sat_fraction": 0.6666666666666666,
+      "v": 8
+    },
+    {
+      "clause_count": 40,
+      "instances": 12,
+      "max_count": 256,
+      "median_count": 256,
+      "ratio": 5.0,
+      "sat_fraction": 0.4166666666666667,
+      "v": 8
+    },
+    {
+      "clause_count": 30,
+      "instances": 12,
+      "max_count": 534,
+      "median_count": 44,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 10
+    },
+    {
+      "clause_count": 40,
+      "instances": 12,
+      "max_count": 1024,
+      "median_count": 362,
+      "ratio": 4.0,
+      "sat_fraction": 0.9166666666666666,
+      "v": 10
+    },
+    {
+      "clause_count": 50,
+      "instances": 12,
+      "max_count": 1024,
+      "median_count": 932,
+      "ratio": 5.0,
+      "sat_fraction": 0.5833333333333334,
+      "v": 10
+    },
+    {
+      "clause_count": 36,
+      "instances": 12,
+      "max_count": 3184,
+      "median_count": 767,
+      "ratio": 3.0,
+      "sat_fraction": 1.0,
+      "v": 12
+    },
+    {
+      "clause_count": 48,
+      "instances": 12,
+      "max_count": 4096,
+      "median_count": 1360,
+      "ratio": 4.0,
+      "sat_fraction": 0.8333333333333334,
+      "v": 12
+    },
+    {
+      "clause_count": 60,
+      "instances": 12,
+      "max_count": 4096,
+      "median_count": 4096,
+      "ratio": 5.0,
+      "sat_fraction": 0.25,
+      "v": 12
+    }
+  ],
+  "requirement_verdict": {
+    "best_case_shape": "met: the model decides a satisfiable member of every variable count in exactly one evaluation (cmpBruteForceEvalCountNegConjFamily of the mirrored module; the artifact's best case family rows are the exact prediction checks)",
+    "measure_scope": "the declared work measure is the evaluation count of the mirrored module (plan.md section 3.6's work component), never a machine level DTIME claim; the machine level translation of the enumeration remains future work with the encoding and Cook-Levin waves",
+    "worst_case_bound": "failed: the model's exact worst case is the full enumeration two to the variable count on the unsat family (cmpBruteForceEvalCountUnsatFamily), which exceeds every constant times (n plus one) squared (cmpBruteForceWorstCaseExceedsEveryQuadratic and the size scoped twin cmpBruteForceWorstCaseExceedsEveryQuadraticBySize), so the model fails the owner's O(N^2) worst case requirement in the declared evaluation count work measure"
+  },
+  "unsat_family": [
+    {
+      "count": 2,
+      "predicted_count": 2,
+      "prediction_met": true,
+      "sat": false,
+      "size": 6,
+      "span": 1,
+      "v": 1
+    },
+    {
+      "count": 4,
+      "predicted_count": 4,
+      "prediction_met": true,
+      "sat": false,
+      "size": 8,
+      "span": 2,
+      "v": 2
+    },
+    {
+      "count": 8,
+      "predicted_count": 8,
+      "prediction_met": true,
+      "sat": false,
+      "size": 10,
+      "span": 3,
+      "v": 3
+    },
+    {
+      "count": 16,
+      "predicted_count": 16,
+      "prediction_met": true,
+      "sat": false,
+      "size": 12,
+      "span": 4,
+      "v": 4
+    },
+    {
+      "count": 32,
+      "predicted_count": 32,
+      "prediction_met": true,
+      "sat": false,
+      "size": 14,
+      "span": 5,
+      "v": 5
+    },
+    {
+      "count": 64,
+      "predicted_count": 64,
+      "prediction_met": true,
+      "sat": false,
+      "size": 16,
+      "span": 6,
+      "v": 6
+    },
+    {
+      "count": 128,
+      "predicted_count": 128,
+      "prediction_met": true,
+      "sat": false,
+      "size": 18,
+      "span": 7,
+      "v": 7
+    },
+    {
+      "count": 256,
+      "predicted_count": 256,
+      "prediction_met": true,
+      "sat": false,
+      "size": 20,
+      "span": 8,
+      "v": 8
+    },
+    {
+      "count": 512,
+      "predicted_count": 512,
+      "prediction_met": true,
+      "sat": false,
+      "size": 22,
+      "span": 9,
+      "v": 9
+    },
+    {
+      "count": 1024,
+      "predicted_count": 1024,
+      "prediction_met": true,
+      "sat": false,
+      "size": 24,
+      "span": 10,
+      "v": 10
+    },
+    {
+      "count": 2048,
+      "predicted_count": 2048,
+      "prediction_met": true,
+      "sat": false,
+      "size": 26,
+      "span": 11,
+      "v": 11
+    },
+    {
+      "count": 4096,
+      "predicted_count": 4096,
+      "prediction_met": true,
+      "sat": false,
+      "size": 28,
+      "span": 12,
+      "v": 12
+    },
+    {
+      "count": 8192,
+      "predicted_count": 8192,
+      "prediction_met": true,
+      "sat": false,
+      "size": 30,
+      "span": 13,
+      "v": 13
+    },
+    {
+      "count": 16384,
+      "predicted_count": 16384,
+      "prediction_met": true,
+      "sat": false,
+      "size": 32,
+      "span": 14,
+      "v": 14
+    }
+  ],
+  "version": "1.0"
+}

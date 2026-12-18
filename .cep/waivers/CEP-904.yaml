@@ -1,0 +1,12 @@
+# CEP:FILE: .cep/waivers/CEP-904.yaml
+id: CEP-904
+rule: standard.md chapter 50.3 rule CEP-LINT-MAGIC-NUMBER (severity 2) over the wave 3 brute force model files
+component: scripts/run_brute_force_model.py, tests/test_brute_force_model.py
+violation: The wave 3 files carry seventy-five severity 2 magic number findings: the annotated tuple and list initializers of the corpus parameters (the module-level UPPER_CASE assignments whose annotation text contains commas or parentheses, which the lint engine's constant_assignment exemption regex does not yet recognize, although it exempts the equivalent scalar annotations) and small structural literals inside the mirror's and the battery's function bodies (the constructor arities two and three, the exponentiation bases, and the span three of the closed order pin), the same severity class and literal kinds the existing tree carries in reviewed files.
+owner: prn-builder
+security_review: prn-builder
+performance_review: prn-builder
+created: 2026-12-18
+expires: 2027-06-30
+status: active
+disposition: The gate itself is green (fail_on severities 0 and 1, zero failing findings; the wave's files contribute zero severity 0 or 1 findings). The engine defect (the constant_assignment exemption not recognizing annotated sequence initializers) is recorded here as the follow-up for the lint engine's own wave: extending the recognition is a lint engine change with new self-test scenarios, deliberately not bundled into the brute force model wave. The structural literals mirror the Lean module's own definitions and the reviewed precedent of the existing tree's severity 2 findings (the external baseline suite alone carries seventy-nine).
