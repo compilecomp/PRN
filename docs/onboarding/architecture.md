@@ -80,26 +80,33 @@ language, and revision history sections.
 
 ## The P versus NP campaign tree
 
-The design.md Part XXI campaign adds `formal/PrnCore/Complexity/` to the formal
-project: the binary word layer, the polynomial bound convention, the multi tape
-deterministic and nondeterministic machine model, the fueled verdict semantics,
-the deterministic execution micro laws, the DTIME/NTIME/P/NP classes with the
-P equals NP problem statement, the Boolean formula and CNF layer, the pair
-encoding, the nondeterministic acceptance bridge, and the P subset NP
-inclusion. The campaign's research goal, record, and ledger live in
-`docs/campaign.md` and the campaign repository's `goal.md`; the governing plan
-is mirrored at the repository root as `plan.md`. The campaign changes no Part I
-through XX module and adds no second build entry point: the root module
-imports the Complexity tree and the same CI gates cover it.
+The design.md Part XXI campaign built
+`formal/PrnCore/Complexity/` in this repository's wave 1: the binary word
+layer, the polynomial bound convention, the multi tape deterministic and
+nondeterministic machine model, the fueled verdict semantics, the deterministic
+execution micro laws, the DTIME/NTIME/P/NP classes with the P equals NP
+problem statement, the Boolean formula and CNF layer, the pair encoding, the
+nondeterministic acceptance bridge, and the P subset NP inclusion. By the
+campaign owner's wave 2 relocation directive (plan.md revision 1.1), the tree
+moved byte-identical to the campaign Lean repository, which also carries the
+wave 2 requirement module (`Requirement.lean`, the equality branch solution
+requirement of GOAL-001 revision 1.1) and whose CI runs the same lake build
+and the same three zero-unproven-obligation gates. The campaign's research
+goal, record, and ledger live in `docs/campaign.md` and the campaign
+repository's `goal.md`; the governing plan is mirrored at the repository root
+as `plan.md` (revision 1.1). The campaign changes no Part I through XX module:
+each repository has exactly one build entry point, and neither tree imports the
+other's modules.
 
 ## Where things live
 
 - `formal/PrnCore/` - Lean modules by concern: Probability, Graph, Energy,
   Inference, Bayesian, Mathematics, Diagnostics, Robustness, Causal, Decision,
   SBI, Certificates, plus Basic and Foundations (the frozen shared core),
-  Regression (the anchor theorems), `SI` (the self-improvement theorem
-  base of design.md Part XX), and `Complexity` (the P versus NP campaign
-  theorem base of design.md Part XXI).
+  Regression (the anchor theorems), and `SI` (the self-improvement theorem
+  base of design.md Part XX); the P versus NP campaign tree of design.md
+  Part XXI lives in the campaign Lean repository after the wave 2 relocation
+  (this directory's own `Complexity/` subtree moved there byte-identical).
 - `prn_core/` - the JAX package by concern: graph, distributions, energies,
   inference, bayesian, training, evaluation, models, and `si` (the
   authoritative acceptance controller of design.md Part XX).
@@ -122,3 +129,4 @@ imports the Complexity tree and the same CI gates cover it.
 | 1.2 | v0.8 wave: the declared campaign goal paragraph (the goal record of `prn_core/si/goal.py`, the goal mode of the improvement gate, and the goal-directed cycle runner with its experiment). |
 | 1.3 | v0.9 wave: the third goal-directed cycle paragraph (the incremental cell reuse of the correction loop, its Lean identity base, the reuse runner, and the exp05 experiment). |
 | 1.4 | v0.10 wave: the P versus NP campaign paragraph (the Complexity tree, the campaign record, and the governing plan mirror). |
+| 1.5 | Wave 2 (the owner directives): the relocation paragraph (the Complexity tree lives in the campaign Lean repository byte-identical, with the requirement module and the same CI gate shape there) and the corrected directory listing (the `Complexity` subtree is no longer in this repository's formal tree). |

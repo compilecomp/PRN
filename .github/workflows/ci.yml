@@ -37,8 +37,8 @@ jobs:
         run: |
           cd formal
           ! grep -rn "sorry" PrnCore PrnCore.lean --include="*.lean" | grep -vE ":[0-9]+:(--|/-|#|CEP:)" || exit 1
-          ! grep -rn "native_decide" PrnCore --include="*.lean" | grep -vE ":[0-9]+:(--|/-|#|CEP:)" | grep -v "Basic.lean" | grep -v "Regression.lean" || exit 1
-          ! grep -rn "^axiom " PrnCore --include="*.lean" || exit 1
+          ! grep -rn "native_decide" PrnCore PrnCore.lean --include="*.lean" | grep -vE ":[0-9]+:(--|/-|#|CEP:)" | grep -v "Basic.lean" | grep -v "Regression.lean" || exit 1
+          ! grep -rn "^axiom " PrnCore PrnCore.lean --include="*.lean" || exit 1
       - name: Lean-interface pytest gate (toolchain present)
         run: |
           pip install pytest==9.0.2

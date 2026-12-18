@@ -5,6 +5,7 @@
   },
   "file_globs": [
     "prn_core/**/*.py",
+    "scripts/**/*.py",
     "tests/**/*.py",
     "si_agent/**/*.py",
     "benchmarks/**/*.py",

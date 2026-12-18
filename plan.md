@@ -25,6 +25,8 @@ The campaign has two possible terminal mathematical outcomes:
 
 The campaign also has valuable nonterminal outcomes: new unconditional lower bounds, new algorithms, new proof techniques, new reductions, new structural theorems, and rigorously verified intermediate results.
 
+**Campaign owner's wave 2 directive (2026-12-18), recorded as plan revision 1.1:** the deliverable for outcome 1 is held to the owner's solution requirement: the produced algorithm must achieve a best case of O(1) and a worst case of O(N^2), formalized as `cmpEqualitySolutionRequirement` in the campaign Lean repository (goal.md revision 1.1). The directive sharpens the deliverable of outcome 1; it does not weaken the acceptance standard of section 7.9, and it does not bias the campaign toward outcome 1: the impartiality principle above stands without change, and a resolution of outcome 1 meeting section 7.9 but not the owner's bound counts as a rigorously verified intermediate result toward the deliverable until the required bound is met.
+
 ### 1.1 What this plan does not do
 
 - It does not replace PRN or redesign its architecture.
@@ -302,7 +304,7 @@ A resemblance to a known barrier is not enough to reject a proof. The analysis m
 
 ## 7. Formalization roadmap in Lean 4
 
-Lean 4 is the formal verification backend already used by PRN. Complexity-theory formalization should be added within the existing formal project and follow its established engineering, documentation, toolchain, and zero-unproven-obligation policies.
+Lean 4 is the formal verification backend already used by PRN. Complexity-theory formalization lives in the campaign Lean repository (its `formal/` project) by the campaign owner's wave 2 relocation directive of 2026-12-18 (plan revision 1.1): the Complexity tree built and reviewed in the PRN repository's wave 1 moved to the campaign Lean repository byte-identical, and every later formal wave builds there. The formalization follows the established engineering, documentation, toolchain, and zero-unproven-obligation policies of the PRN formal project it was built in, and this repository's CI holds the same gates.
 
 The module names below are proposed organizational names, not a mandate to duplicate existing definitions. Before implementation, inspect the current formal tree and reuse existing Mathlib or PRN definitions wherever appropriate.
 
@@ -842,20 +844,28 @@ Do not begin the main theorem attempt before the foundational definitions and re
 
 ## 15. Deliverables
 
-The campaign should maintain the following deliverables within the existing PRN repository, following its current organization and documentation conventions:
+By the campaign owner's wave 2 relocation directive of 2026-12-18 (plan revision 1.1), the campaign maintains the following deliverables across its two repositories, following each repository's existing organization and documentation conventions.
+
+In the campaign Lean repository:
 
 - `plan.md` — this governing campaign plan.
-- A formal complexity-theory development under the existing `formal/` project.
-- A documented correspondence between formal definitions and standard complexity-theory definitions.
+- `goal.md` — the model's goal declaration (GOAL-001).
+- A formal complexity-theory development under the `formal/` project (the Complexity tree, relocated byte-identical from the PRN repository's wave 1 revision).
+- Lean-checked statements and proofs for established campaign results, including the equality branch solution requirement of section 1's owner directive.
+
+In the PRN repository:
+
+- `plan.md` — the byte-identical mirror of this governing campaign plan.
+- A documented correspondence between the campaign's formal definitions and standard complexity-theory definitions (`docs/correspondence.md`, extended to the campaign's Complexity modules by the wave 2 relocation note).
 - A complexity-theory reference corpus with source provenance.
 - A reproducible SAT/circuit/proof-complexity experiment suite.
-- A research hypothesis and result ledger.
+- A research hypothesis and result ledger (`docs/campaign.md`, the campaign record).
 - Barrier-analysis records for major lower-bound proposals.
-- Lean-checked statements and proofs for established campaign results.
 - Research reports for new algorithms, lower bounds, and intermediate theorems.
 - A final resolution report only if a complete proof is established.
+- The trained hypothesis model's parameters under `docs/weights/`, with their training provenance (goal.md requirement 7).
 
-These are deliverables within PRN, not a separate system. Existing code and documentation conventions take precedence over creating redundant infrastructure.
+These are deliverables of one campaign across two repositories, not a second system. Existing code and documentation conventions take precedence over creating redundant infrastructure.
 
 ## 16. Governing principles
 
@@ -890,3 +900,12 @@ The following works provide core definitions, classical results, and major proof
 8. Sanjeev Arora and Boaz Barak, ***Computational Complexity: A Modern Approach***, Cambridge University Press, 2009. Broad reference for complexity theory, circuits, pseudorandomness, and proof barriers.
 
 The references are a starting bibliography, not an exhaustive literature review. Before asserting that a result is new, PRN's research process must search for equivalent statements, stronger results, and relevant subsequent work.
+
+---
+
+## Revision history
+
+| Version | Date | Description |
+|---|---|---|
+| 1.0 | 2026-12-18 | Initial governing plan of the campaign (the wave 1 baseline; mirrored byte-identical into the PRN repository per section 15). |
+| 1.1 | 2026-12-18 | The campaign owner's wave 2 directives recorded: the formal complexity-theory development relocates from the PRN repository to the campaign Lean repository, byte-identical (section 7 and section 15 amended), and the outcome 1 deliverable requirement (a best case of O(1) and a worst case of O(N^2)) is recorded in section 1 and formalized as `cmpEqualitySolutionRequirement` in the campaign Lean repository. No phase, gate, or acceptance standard is weakened; the impartiality principle stands. The PRN repository's `plan.md` mirror is updated to stay byte-identical with this revision. |

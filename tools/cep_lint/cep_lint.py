@@ -358,10 +358,10 @@ def strip_comments_and_strings(lines, prefix):
 
 # CEP:ID: CS-038
 # CEP:WHAT: Extracts top-level and nested Python function definitions with their body statement counts.
-# CEP:WHY: The FUNC-BLOCK, STUB-BODY, CONSTANT-RETURN, and NAMING-FUNC checks operate on definitions (standard.md 50.3 limits: definitions with default arguments are not recognized; lambdas are exempt unless configured).
+# CEP:WHY: The FUNC-BLOCK, STUB-BODY, CONSTANT-RETURN, and NAMING-FUNC checks operate on definitions (standard.md 50.3 limits: definitions with default arguments are not recognized; lambdas are exempt unless configured); single line docstrings close on their own opening line so the body scan resumes on the next line instead of consuming the file (the wave 2 review round's engine fix).
 # CEP:STATUS: complete
 # CEP:FAILURE: none.
-# CEP:ASSUMES: four-space indentation, no brace-style one-liners beyond 'def ...:'.
+# CEP:ASSUMES: four-space indentation, no brace-style one-liners beyond 'def ...:', docstrings either single line (closing quotes on the opening line) or multi-line (closing quotes on a later line).
 # CEP:COST: linear.
 # CEP:EVIDENCE: FUNC-BLOCK scenarios.
 # CEP:SECURITY: none.
@@ -392,6 +392,16 @@ def python_functions(lines):
                 body += 1
                 continue
             if stripped.startswith(('"""', "'''")):
+                quote = stripped[:3]
+                # A docstring that closes on its own opening line (a single
+                # line docstring) ends here; the earlier form consumed the
+                # whole rest of the file looking for a closing quote that had
+                # already passed, hiding every statement of such functions
+                # from the definition policies (the wave 2 review round's
+                # engine finding, closed with the two manifest scenarios).
+                if quote in stripped[3:]:
+                    body += 1
+                    continue
                 body += 1
                 while body < len(lines) and '"""' not in lines[body] and "'''" not in lines[body]:
                     body += 1

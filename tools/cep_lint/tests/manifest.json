@@ -251,6 +251,20 @@
       "suffix": ".py",
       "body": "# The compliant counterpart runs the same live gate; the manifest ships both entries so every configured rule has its scenario pair per standard.md 50.6.\n",
       "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-STUB-BODY",
+      "name": "inline-docstring-not-stub",
+      "suffix": ".py",
+      "body": "def computed():\n    \"\"\"One line.\"\"\"\n    return 1 + 1\n",
+      "expected_findings": 0
+    },
+    {
+      "rule": "CEP-LINT-FUNC-BLOCK",
+      "name": "inline-docstring-body-seen",
+      "suffix": ".py",
+      "body": "def computed():\n    \"\"\"One line.\"\"\"\n    a = 1\n    b = 2\n    return a + b\n",
+      "expected_findings": 1
     }
   ]
 }
